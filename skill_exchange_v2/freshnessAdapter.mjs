@@ -31,7 +31,7 @@ export function freshnessResultToOrderDraft(result) {
   if (result.ttlSeconds !== FRESHNESS_TTL_SECONDS) {
     throw new Error("unexpected freshness TTL");
   }
-  if (typeof result.symbol !== "string" || !/^[A-Z0-9]{5,20}$/.test(result.symbol)) {
+  if (typeof result.symbol !== "string" || result.symbol !== result.symbol.toUpperCase() || !/^[A-Z0-9]{5,20}$/.test(result.symbol)) {
     throw new TypeError("invalid market symbol");
   }
 
@@ -43,7 +43,7 @@ export function freshnessResultToOrderDraft(result) {
       throw new TypeError(`${name} must be a non-negative safe integer`);
     }
   }
-  if (eventTimestampMs > checkedAtMs || ageMs !== checkedAtMs - eventTimestampMs) {
+  if (checkedAtMs <= 0 || eventTimestampMs <= 0 || eventTimestampMs > checkedAtMs || ageMs !== checkedAtMs - eventTimestampMs) {
     throw new Error("freshness timestamps are inconsistent");
   }
   if (ageMs > FRESHNESS_TTL_SECONDS * 1000 ||
