@@ -131,6 +131,7 @@ def analyze_series_v32(values: list[float]) -> dict:
         "regime": "STORM_EXPANSION" if (storm_ratio > 2.5 or abs(mu_bar) / (sig_bar + 1e-6) > 3.0) else "NORMAL_FLOW",
         "popcnt_bullish_bits": f"{popcnt_active}/32",
         "organic_trust_score": organic_score,
+        "is_bot_pattern": organic_score < 20,
     }
     result["sha256_attestation"] = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
     return result
