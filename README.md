@@ -1,26 +1,7 @@
-# bnb-data-engine
+# SwarmSpeed Data API
 
-BNB Data Engine — freshness monitoring for BNB Chain RPC endpoints.
-
-## What it does
-
-Polls BSC JSON-RPC endpoints, fetches the latest block, and measures its age
-(timestamp of the block vs current time). Reports per-endpoint status as JSON.
-
-## BNB Chain integration
-
-- Default endpoints: official public BSC dataseed nodes (mainnet).
-- Override with `BNB_RPC_ENDPOINTS` (comma-separated list).
-- Freshness threshold: `BNB_FRESH_LIMIT_S` (default 15 s — one block slot).
-- Poll interval: `BNB_POLL_INTERVAL_S` (default 30 s).
-
-## Usage
-
-    npm start            # continuous monitoring
-    node src/engine.mjs --once   # single check, JSON to stdout
-
-## Status
-
-v0.1.0 — freshness monitor. Planned: WebSocket subscriptions, log indexing,
-freshness-guaranteed data API (see docs).
-
+* Repo: https://github.com/Andrei0181/bnb-data-engine
+* Solana Repo: https://github.com/Andrei0181/solana-ai-swarm-agent
+* API: POST https://bnb-data-engine.onrender.com/v1/analyze
+* MCP Discovery: GET https://bnb-data-engine.onrender.com/mcp
+* Escrow (BSC Testnet 97): 0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085
