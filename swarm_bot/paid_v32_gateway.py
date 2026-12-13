@@ -128,7 +128,7 @@ def analyze_series_v32(values: list[float]) -> dict:
         "forecast_delta": round(mu_bar, 6),
         "volatility_sigma": round(sig_bar, 6),
         "storm_ratio": storm_ratio,
-        "regime": "STORM_EXPANSION" if storm_ratio > 2.5 else "NORMAL_FLOW",
+        "regime": "STORM_EXPANSION" if (storm_ratio > 2.5 or abs(mu_bar) / (sig_bar + 1e-6) > 3.0) else "NORMAL_FLOW",
         "popcnt_bullish_bits": f"{popcnt_active}/32",
         "organic_trust_score": organic_score,
     }
