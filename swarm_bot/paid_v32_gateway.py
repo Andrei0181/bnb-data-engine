@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ESCROW_ADDRESS = os.environ.get("ESCROW_ADDRESS", "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085")
 BSC_RPC_URL = os.environ.get("BSC_RPC_URL", "https://bnbchain.org")
 DEMO_KEY = os.environ.get("DEMO_KEY", "swarm-trial-2026")
+RAPIDAPI_SECRET = os.environ.get("RAPIDAPI_PROXY_SECRET", "")
 VERIFIED_TX = set()
 
 class AnchoredWindowOLS:
@@ -193,7 +194,9 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "")
         demo_key = self.headers.get("X-Demo-Key", "")
-        if demo_key != DEMO_KEY and not (verify_bnb_escrow_tx(tx_hash) or verify_solana_tx(tx_hash)):
+        rapid_secret = self.headers.get("X-RapidAPI-Proxy-Secret", "").strip()
+        is_rapid_paid = bool(RAPIDAPI_SECRET and rapid_secret == RAPIDAPI_SECRET)
+        if demo_key != DEMO_KEY and not is_rapid_paid and not (verify_bnb_escrow_tx(tx_hash) or verify_solana_tx(tx_hash)):
             return self._send(402, {
                 "error": "Payment Required",
                 "escrow_address": ESCROW_ADDRESS, "solana_receiver": SOL_RECEIVER,

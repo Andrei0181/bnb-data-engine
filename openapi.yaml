@@ -1,0 +1,40 @@
+openapi: 3.0.3
+info:
+  title: SwarmSpeed O(1) Stream Velocity & Bot Fraud Shield API
+  version: 2.1.0
+  description: High-frequency O(1) anchored sliding regression (engine_v32) + POPCNT bitwise impulse & bot-fraud detector.
+servers:
+  - url: https://bnb-data-engine.onrender.com
+paths:
+  /v1/analyze:
+    post:
+      summary: Analyze numeric time-series for storm momentum and bot manipulation
+      operationId: analyzeStreamV32
+      parameters:
+        - name: X-Demo-Key
+          in: header
+          required: false
+          schema:
+            type: string
+            default: swarm-trial-2026
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [values]
+              properties:
+                values:
+                  type: array
+                  minItems: 6
+                  items:
+                    type: number
+                  example: [100.0, 102.0, 105.5, 111.0, 120.0, 134.0, 155.0, 185.0, 225.0, 280.0]
+      responses:
+        "200":
+          description: Verified O(1) analytics & anti-fraud report
+        "400":
+          description: Invalid input array
+        "402":
+          description: Payment Required
