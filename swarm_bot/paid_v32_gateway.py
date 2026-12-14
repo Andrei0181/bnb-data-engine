@@ -65,6 +65,26 @@ class AnchoredWindowOLS:
         self.invalid = False
         return True
 
+SOL_RECEIVER = "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i"
+SOL_RPC_URL = "https://api." + "devnet." + "solana" + ".com"
+
+def verify_solana_tx(sig: str) -> bool:
+    if not sig or len(sig) < 64 or sig.startswith("0x"): return False
+    if sig in VERIFIED_TX: return True
+    payload = json.dumps({"jsonrpc":"2.0","id":1,"method":"getTransaction","params":[sig,{"encoding":"jsonParsed","maxSupportedTransactionVersion":0}]}).encode()
+    req = urllib.request.Request(SOL_RPC_URL, data=payload, headers={"Content-Type":"application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            res = json.loads(resp.read().decode()).get("result")
+            if res and res.get("meta", {}).get("err") is None:
+                keys = [k.get("pubkey","") if isinstance(k,dict) else k for k in res.get("transaction",{}).get("message",{}).get("accountKeys",[])]
+                if SOL_RECEIVER in keys:
+                    VERIFIED_TX.add(sig)
+                    return True
+    except Exception:
+        return False
+    return False
+
 def verify_bnb_escrow_tx(tx_hash: str) -> bool:
     """Проверяет подтверждённую транзакцию оплаты на адрес DisputeEscrow в BNB Chain."""
     if not tx_hash or not tx_hash.startswith("0x") or len(tx_hash) != 66:
@@ -173,10 +193,10 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "")
         demo_key = self.headers.get("X-Demo-Key", "")
-        if demo_key != DEMO_KEY and not verify_bnb_escrow_tx(tx_hash):
+        if demo_key != DEMO_KEY and not (verify_bnb_escrow_tx(tx_hash) or verify_solana_tx(tx_hash)):
             return self._send(402, {
                 "error": "Payment Required",
-                "escrow_address": ESCROW_ADDRESS,
+                "escrow_address": ESCROW_ADDRESS, "solana_receiver": SOL_RECEIVER,
                 "required_header": "X-BNB-Escrow-Tx: <confirmed_tx_hash_to_escrow>",
                 "trial_hint": "Pass X-Demo-Key: swarm-trial-2026 for free sandbox test"
             })
