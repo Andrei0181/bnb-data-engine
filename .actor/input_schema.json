@@ -1,0 +1,63 @@
+{
+  "title": "SwarmSpeed Batch Series Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "streams": {
+      "title": "Data Streams (List of objects with name and values)",
+      "type": "array",
+      "description": "Each item must have a label/name and at least 6 numeric points.",
+      "editor": "json",
+      "default": [
+        {
+          "name": "Viral_Shorts_Channel_A",
+          "values": [
+            100,
+            102,
+            105.5,
+            111,
+            120,
+            134,
+            155,
+            185,
+            225,
+            280
+          ]
+        },
+        {
+          "name": "Bot_Farm_Channel_B",
+          "values": [
+            50,
+            50,
+            50,
+            50,
+            50,
+            50,
+            500,
+            500,
+            500,
+            500
+          ]
+        },
+        {
+          "name": "Steady_Market_C",
+          "values": [
+            100.0,
+            100.4,
+            100.9,
+            101.3,
+            101.8,
+            102.2,
+            102.7,
+            103.1,
+            103.6,
+            104.0
+          ]
+        }
+      ]
+    }
+  },
+  "required": [
+    "streams"
+  ]
+}

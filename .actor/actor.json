@@ -1,0 +1,8 @@
+{
+  "actorSpecification": 1,
+  "name": "swarmspeed-v32-velocity-bot-shield",
+  "title": "SwarmSpeed O(1) Stream Velocity & Bot Fraud Shield",
+  "description": "Batch O(1) anchored sliding regression (engine_v32) + POPCNT bot-fraud detector for crypto pools, YouTube/TikTok velocity, and marketplace price surges.",
+  "version": "1.0.0",
+  "dockerfile": "../Dockerfile"
+}
