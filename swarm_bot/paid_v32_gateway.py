@@ -145,7 +145,21 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def _send_html(self, file_rel: str):
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        fpath = os.path.join(base_dir, file_rel)
+        raw = open(fpath, "rb").read()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
     def do_GET(self):
+        if self.path == "/mcp":
+            return self._send_html("web/mcp.html")
+        if self.path in ("/", "/index.html"):
+            return self._send_html("web/index.html")
         self._send(200, {
             "service": "BNB SwarmSpeed Data Gateway (v32 + POPCNT)",
             "escrow_contract": ESCROW_ADDRESS,
