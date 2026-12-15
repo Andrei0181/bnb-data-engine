@@ -173,29 +173,31 @@ def analyze_series_v32(values: list[float]) -> dict:
     return result
 
 def collect_polymarket_v32(limit=5):
-    url = "https://gamma-api.polymarket.com/markets?active=true&closed=false&limit=6&order=volume24hr&ascending=false"
-    req = urllib.request.Request(url, headers={"User-Agent": "SwarmSpeed-Polymarket/1.0"})
+    hdrs = {"User-Agent": "Mozilla/5.0 SwarmSpeed-A2A/2.2", "Accept": "application/json"}
+    url = "https://gamma-api.polymarket.com/events?active=true&closed=false&limit=10&order=volume24hr&ascending=false"
     try:
-        markets = json.loads(urllib.request.urlopen(req, timeout=5).read().decode())
+        events = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers=hdrs), timeout=6).read().decode())
     except Exception as e:
-        return [{"error": f"Polymarket gamma feed error: {e}"}]
+        return [{"error": f"Polymarket feed error: {e}"}]
     out = []
-    for m in markets[:limit]:
-        try:
-            q = m.get("question", "Unknown Market")
-            raw_ids = m.get("clobTokenIds", "[]")
-            tids = json.loads(raw_ids) if isinstance(raw_ids, str) else raw_ids
-            if not tids:
+    for ev in events:
+        if len(out) >= limit: break
+        for m in ev.get("markets", []):
+            if len(out) >= limit: break
+            try:
+                q = m.get("question") or ev.get("title", "Unknown Market")
+                raw_ids = m.get("clobTokenIds", "[]")
+                tids = json.loads(raw_ids) if isinstance(raw_ids, str) else raw_ids
+                vals = []
+                if tids:
+                    h_url = f"https://clob.polymarket.com/prices-history?market={tids[0]}&interval=1w&fidelity=60"
+                    hist = json.loads(urllib.request.urlopen(urllib.request.Request(h_url, headers=hdrs), timeout=5).read().decode()).get("history", [])
+                    vals = [float(pt["p"]) for pt in hist if "p" in pt]
+                if len(vals) >= 6:
+                    res = analyze_series_v32(vals)
+                    out.append({"question": q, "yes_probability": round(vals[-1]*100, 2), "volume_24h": round(float(m.get("volume24hr") or 0), 2), "points": len(vals), **res})
+            except Exception:
                 continue
-            h_url = f"https://clob.polymarket.com/prices-history?market={tids[0]}&interval=max&fidelity=60"
-            h_req = urllib.request.Request(h_url, headers={"User-Agent": "SwarmSpeed-Polymarket/1.0"})
-            hist = json.loads(urllib.request.urlopen(h_req, timeout=5).read().decode()).get("history", [])
-            vals = [float(pt["p"]) for pt in hist if "p" in pt]
-            if len(vals) >= 6:
-                res = analyze_series_v32(vals)
-                out.append({"question": q, "yes_probability": round(vals[-1]*100, 2), "points": len(vals), **res})
-        except Exception:
-            continue
     return out
 
 class PaidGatewayHandler(BaseHTTPRequestHandler):
