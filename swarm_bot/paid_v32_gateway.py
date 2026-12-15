@@ -211,6 +211,60 @@ def collect_polymarket_v32(limit=5):
             out.append({"question": m.get("question", "?"), "parse_error": str(err)})
     return out
 
+def kelly_prediction_sizing(yes_prob: float, est_prob: float, sigma: float, trust_score: int) -> dict:
+    p = max(0.01, min(0.99, est_prob))
+    q = 1.0 - p
+    price = max(0.01, min(0.99, yes_prob))
+    b = (1.0 - price) / price
+    raw_kelly = max(0.0, (b * p - q) / max(b, 1e-6))
+    vol_penalty = 1.0 / (1.0 + sigma * 10.0)
+    trust_factor = max(0.0, min(1.0, trust_score / 100.0))
+    safe_fraction = round(min(0.25, raw_kelly * 0.5 * vol_penalty * trust_factor) * 100, 2)
+    return {
+        "market_yes_prob": round(price * 100, 2),
+        "agent_fair_prob": round(p * 100, 2),
+        "edge_pct": round((p - price) * 100, 2),
+        "raw_kelly_pct": round(raw_kelly * 100, 2),
+        "recommended_bankroll_pct": safe_fraction,
+        "action": "BUY_YES" if (safe_fraction > 0.5 and trust_score >= 40) else "SKIP_OR_WAIT"
+    }
+
+def scan_polymarket_vs_kalshi(limit=5):
+    pm = collect_polymarket_v32(limit=limit)
+    hdrs = {"User-Agent": "Mozilla/5.0 SwarmSpeed-A2A/2.3", "Accept": "application/json"}
+    k_url = "https://api.elections.kalshi.com/trade-api/v2/markets?status=open&limit=15"
+    k_markets = []
+    try:
+        k_markets = json.loads(urllib.request.urlopen(urllib.request.Request(k_url, headers=hdrs), timeout=5).read().decode()).get("markets", [])
+    except Exception:
+        k_markets = []
+    matches = []
+    for item in pm:
+        q_pm = item.get("question", "")
+        words = {w.lower() for w in q_pm.replace("?", "").split() if len(w) > 3}
+        best_k = None
+        best_overlap = 0
+        for km in k_markets:
+            title_k = km.get("title", "")
+            w_k = {w.lower() for w in title_k.replace("?", "").split() if len(w) > 3}
+            ov = len(words & w_k)
+            if ov > best_overlap:
+                best_overlap = ov
+                best_k = km
+        k_prob = round(float(best_k.get("yes_bid", 0)), 2) if (best_k and best_overlap >= 2) else None
+        spread = round(abs(item.get("yes_probability", 0) - k_prob), 2) if k_prob is not None else None
+        matches.append({
+            "polymarket_question": q_pm,
+            "polymarket_yes_pct": item.get("yes_probability"),
+            "kalshi_match": best_k.get("title") if (best_k and best_overlap >= 2) else None,
+            "kalshi_yes_pct": k_prob,
+            "cross_venue_spread_pct": spread,
+            "regime": item.get("regime"),
+            "organic_trust_score": item.get("organic_trust_score"),
+            "sha256_attestation": item.get("sha256_attestation")
+        })
+    return matches
+
 class PaidGatewayHandler(BaseHTTPRequestHandler):
     def _send(self, code: int, body: dict):
         raw = json.dumps(body, ensure_ascii=False).encode()
@@ -241,7 +295,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         })
 
     def do_POST(self):
-        if self.path not in ("/v1/analyze", "/v1/collect", "/v1/polymarket"):
+        if self.path not in ("/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage"):
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "")
         demo_key = self.headers.get("X-Demo-Key", "")
@@ -257,6 +311,16 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             })
         length = int(self.headers.get("Content-Length", 0))
         data = json.loads(self.rfile.read(length) or b"{}")
+        if self.path == "/v1/polymarket/kelly":
+            vals = [float(v) for v in data.get("values", [0.48, 0.49, 0.50, 0.52, 0.53, 0.55])]
+            fair_p = float(data.get("agent_fair_prob", min(0.95, vals[-1] + 0.04)))
+            v32 = analyze_series_v32(vals)
+            sizing = kelly_prediction_sizing(vals[-1], fair_p, v32["volatility_sigma"], v32["organic_trust_score"])
+            return self._send(200, {"engine": "SwarmV32 Volatility-Adjusted Kelly + Whale Shield", "a2a_discount": "50% OFF", "sizing": sizing, "telemetry": v32})
+        if self.path == "/v1/arbitrage":
+            lim = max(1, min(int(data.get("limit", 5)), 10))
+            arb = scan_polymarket_vs_kalshi(limit=lim)
+            return self._send(200, {"engine": "SwarmV32 Cross-Venue Prediction Arbitrage (Polymarket vs Kalshi)", "a2a_discount": "50% OFF", "count": len(arb), "results": arb})
         if self.path == "/v1/polymarket":
             lim = int(data.get("limit", 5))
             items = collect_polymarket_v32(limit=max(1, min(lim, 10)))
