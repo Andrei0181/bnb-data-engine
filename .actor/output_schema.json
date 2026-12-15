@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "SwarmSpeed O(1) Stream Velocity & Bot Shield Output",
+  "description": "O(1) regression forecast, storm expansion regime, POPCNT organic trust score, and SHA-256 attestation.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Stream Analytics & Anti-Fraud Results",
+      "description": "Verified JSON/CSV/Excel table of time-series velocity and bot-pattern scores.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
