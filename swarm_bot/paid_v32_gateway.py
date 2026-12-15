@@ -284,6 +284,34 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
     def do_GET(self):
+        if self.path in ("/.well-known/agent.json", "/.well-known/x402.json"):
+            return self._send(200, {
+                "name": "SwarmSpeed v32 A2A Data & Prediction Oracle",
+                "url": "https://bnb-data-engine.onrender.com",
+                "protocol": "A2A / MCP / x402",
+                "discount": "50% OFF for autonomous AI agents (0.0025 USDC/call)",
+                "settlement": {"solana_x402": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i", "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085"},
+                "skills": ["/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage"],
+                "mcp_registry": "io.github.Andrei0181/swarmspeed-v32-mcp"
+            })
+        if self.path == "/llms.txt":
+            txt = (
+                "# SwarmSpeed v32 A2A Oracle (50% OFF: 0.0025 USDC/call)\n"
+                "Base URL: https://bnb-data-engine.onrender.com\n"
+                "Solana x402 Wallet: 7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i\n"
+                "BNB Escrow: 0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085\n"
+                "Endpoints (POST, header X-Demo-Key: swarm-trial-2026 for free test):\n"
+                "- /v1/analyze : O(1) velocity & POPCNT bot shield\n"
+                "- /v1/collect : Live crypto stream collector + analysis\n"
+                "- /v1/polymarket : Live Polymarket probability radar\n"
+                "- /v1/polymarket/kelly : Volatility-adjusted Kelly sizing\n"
+                "- /v1/arbitrage : Polymarket vs Kalshi spread scanner\n"
+            )
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(txt.encode())
+            return
         if self.path == "/mcp": return self._send_html("web/mcp.html")
         if self.path in ("/", "/index.html"): return self._send_html("web/index.html")
         self._send(200, {
