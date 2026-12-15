@@ -1,4 +1,4 @@
-from swarm_bot.live_collector import collect_and_analyze
+from live_collector import collect_and_analyze
 import os, json, math, time, hashlib, urllib.request
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
