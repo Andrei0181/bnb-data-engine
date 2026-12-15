@@ -187,7 +187,7 @@ def collect_polymarket_v32(limit=5):
             tids = json.loads(raw_ids) if isinstance(raw_ids, str) else raw_ids
             if not tids:
                 continue
-            h_url = f"https://clob.polymarket.com/prices-history?market={tids[0]}&interval=1d&fidelity=15"
+            h_url = f"https://clob.polymarket.com/prices-history?market={tids[0]}&interval=max&fidelity=60"
             h_req = urllib.request.Request(h_url, headers={"User-Agent": "SwarmSpeed-Polymarket/1.0"})
             hist = json.loads(urllib.request.urlopen(h_req, timeout=5).read().decode()).get("history", [])
             vals = [float(pt["p"]) for pt in hist if "p" in pt]
