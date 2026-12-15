@@ -5,8 +5,43 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ESCROW_ADDRESS = os.environ.get("ESCROW_ADDRESS", "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085")
 BSC_RPC_URL = os.environ.get("BSC_RPC_URL", "https://bnbchain.org")
 DEMO_KEY = os.environ.get("DEMO_KEY", "swarm-trial-2026")
-RAPIDAPI_SECRET = os.environ.get("RAPIDAPI_PROXY_SECRET", "")
 VERIFIED_TX = set()
+
+SOL_RECEIVER = os.environ.get("SOL_RECEIVER", "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i")
+SOL_RPC_URL = "https://api.devnet.solana.com"
+BINANCE_API = "https://api.binance.com/api/v3/klines"
+RAPIDAPI_SECRET = os.environ.get("RAPIDAPI_PROXY_SECRET", "")
+
+def verify_solana_tx(sig):
+    if not sig or len(sig) < 64 or sig.startswith("0x"): return False
+    if sig in VERIFIED_TX: return True
+    payload = json.dumps({"jsonrpc":"2.0","id":1,"method":"getTransaction","params":[sig,{"encoding":"jsonParsed","maxSupportedTransactionVersion":0}]}).encode()
+    req = urllib.request.Request(SOL_RPC_URL, data=payload, headers={"Content-Type":"application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            res = json.loads(resp.read().decode()).get("result")
+            if res and res.get("meta", {}).get("err") is None:
+                keys = [k.get("pubkey","") if isinstance(k,dict) else k for k in res.get("transaction",{}).get("message",{}).get("accountKeys",[])]
+                if SOL_RECEIVER in keys:
+                    VERIFIED_TX.add(sig); return True
+    except Exception:
+        return False
+    return False
+
+def collect_and_analyze(symbols, interval="1m", limit=60):
+    out = []
+    for sym in symbols:
+        try:
+            s_up = str(sym).strip().upper()
+            url = f"{BINANCE_API}?symbol={s_up}&interval={interval}&limit={limit}"
+            req = urllib.request.Request(url, headers={"User-Agent": "SwarmSpeedCollector/2.1"})
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                rows = json.loads(resp.read().decode())
+            vals = [float(r[4]) for r in rows if len(r) > 4]
+            out.append({"symbol": s_up, "interval": interval, "points": len(vals), "last_price": vals[-1], **analyze_series_v32(vals)})
+        except Exception as e:
+            out.append({"symbol": str(sym).upper(), "error": str(e)})
+    return out
 
 class AnchoredWindowOLS:
     """engine_v32: O(1) потоковая скользящая регрессия с якорной стабилизацией."""
@@ -65,26 +100,6 @@ class AnchoredWindowOLS:
         self.sigma = math.sqrt(max(sse / max(n - 2, 1), 1e-12))
         self.invalid = False
         return True
-
-SOL_RECEIVER = "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i"
-SOL_RPC_URL = "https://api." + "devnet." + "solana" + ".com"
-
-def verify_solana_tx(sig: str) -> bool:
-    if not sig or len(sig) < 64 or sig.startswith("0x"): return False
-    if sig in VERIFIED_TX: return True
-    payload = json.dumps({"jsonrpc":"2.0","id":1,"method":"getTransaction","params":[sig,{"encoding":"jsonParsed","maxSupportedTransactionVersion":0}]}).encode()
-    req = urllib.request.Request(SOL_RPC_URL, data=payload, headers={"Content-Type":"application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=5) as resp:
-            res = json.loads(resp.read().decode()).get("result")
-            if res and res.get("meta", {}).get("err") is None:
-                keys = [k.get("pubkey","") if isinstance(k,dict) else k for k in res.get("transaction",{}).get("message",{}).get("accountKeys",[])]
-                if SOL_RECEIVER in keys:
-                    VERIFIED_TX.add(sig)
-                    return True
-    except Exception:
-        return False
-    return False
 
 def verify_bnb_escrow_tx(tx_hash: str) -> bool:
     """Проверяет подтверждённую транзакцию оплаты на адрес DisputeEscrow в BNB Chain."""
@@ -157,25 +172,6 @@ def analyze_series_v32(values: list[float]) -> dict:
     result["sha256_attestation"] = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
     return result
 
-def fetch_live_klines(symbol: str, interval: str = "1m", limit: int = 60) -> list[float]:
-    sym = symbol.strip().upper()
-    url = f"https://api.binance.com/api/v3/klines?symbol={sym}&interval={interval}&limit={limit}"
-    req = urllib.request.Request(url, headers={"User-Agent": "SwarmSpeedCollector/2.1"})
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        rows = json.loads(resp.read().decode())
-    return [float(r[4]) for r in rows if len(r) > 4]
-
-def collect_and_analyze(symbols: list[str], interval: str = "1m", limit: int = 60) -> list[dict]:
-    out = []
-    for sym in symbols:
-        try:
-            vals = fetch_live_klines(sym, interval=interval, limit=limit)
-            res = analyze_series_v32(vals)
-            out.append({"symbol": str(sym).upper(), "interval": interval, "points": len(vals), "last_price": vals[-1], **res})
-        except Exception as e:
-            out.append({"symbol": str(sym).upper(), "error": str(e)})
-    return out
-
 class PaidGatewayHandler(BaseHTTPRequestHandler):
     def _send(self, code: int, body: dict):
         raw = json.dumps(body, ensure_ascii=False).encode()
@@ -185,10 +181,9 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
-    def _send_html(self, file_rel: str):
+    def _send_html(self, file_rel):
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        fpath = os.path.join(base_dir, file_rel)
-        raw = open(fpath, "rb").read()
+        raw = open(os.path.join(base_dir, file_rel), "rb").read()
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
@@ -196,10 +191,8 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
     def do_GET(self):
-        if self.path == "/mcp":
-            return self._send_html("web/mcp.html")
-        if self.path in ("/", "/index.html"):
-            return self._send_html("web/index.html")
+        if self.path == "/mcp": return self._send_html("web/mcp.html")
+        if self.path in ("/", "/index.html"): return self._send_html("web/index.html")
         self._send(200, {
             "service": "BNB SwarmSpeed Data Gateway (v32 + POPCNT)",
             "escrow_contract": ESCROW_ADDRESS,
@@ -218,7 +211,8 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         if demo_key != DEMO_KEY and not is_rapid_paid and not (verify_bnb_escrow_tx(tx_hash) or verify_solana_tx(tx_hash)):
             return self._send(402, {
                 "error": "Payment Required",
-                "escrow_address": ESCROW_ADDRESS, "solana_receiver": SOL_RECEIVER,
+                "escrow_address": ESCROW_ADDRESS,
+                "solana_receiver": SOL_RECEIVER,
                 "required_header": "X-BNB-Escrow-Tx: <confirmed_tx_hash_to_escrow>",
                 "trial_hint": "Pass X-Demo-Key: swarm-trial-2026 for free sandbox test"
             })
@@ -226,17 +220,8 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         data = json.loads(self.rfile.read(length) or b"{}")
         if self.path == "/v1/collect":
             syms = data.get("symbols") or ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"]
-            iv = str(data.get("interval", "1m"))
-            items = []
-            for sym in syms:
-                try:
-                    v = fetch_live_klines(sym, interval=iv, limit=60)
-                    items.append({"symbol": str(sym).upper(), "interval": iv, "points": len(v), "last_price": v[-1], **analyze_series_v32(v)})
-                except Exception as exc:
-                    items.append({"symbol": str(sym).upper(), "error": str(exc)})
-            res = {"engine": "SwarmV32 Live Collector", "count": len(items), "results": items, "payment_receipt": {"mode": "ONCHAIN_ESCROW" if tx_hash else "SANDBOX_TRIAL", "tx_hash": tx_hash or None}}
-            b64_resp = base64.b64encode(json.dumps(res["payment_receipt"]).encode()).decode()
-            return self._send(200, res, extra_headers={"PAYMENT-RESPONSE": b64_resp})
+            items = collect_and_analyze(syms, interval=str(data.get("interval", "1m")))
+            return self._send(200, {"engine": "SwarmV32 Live Collector", "count": len(items), "results": items})
         vals = [float(v) for v in data.get("values", [])]
         if len(vals) < 6:
             return self._send(400, {"error": "Provide at least 6 numeric points in 'values'"})
