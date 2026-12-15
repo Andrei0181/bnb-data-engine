@@ -1,4 +1,3 @@
-from live_collector import fetch_live_klines
 import os, json, math, time, hashlib, urllib.request
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -157,6 +156,25 @@ def analyze_series_v32(values: list[float]) -> dict:
     }
     result["sha256_attestation"] = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
     return result
+
+def fetch_live_klines(symbol: str, interval: str = "1m", limit: int = 60) -> list[float]:
+    sym = symbol.strip().upper()
+    url = f"https://api.binance.com/api/v3/klines?symbol={sym}&interval={interval}&limit={limit}"
+    req = urllib.request.Request(url, headers={"User-Agent": "SwarmSpeedCollector/2.1"})
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        rows = json.loads(resp.read().decode())
+    return [float(r[4]) for r in rows if len(r) > 4]
+
+def collect_and_analyze(symbols: list[str], interval: str = "1m", limit: int = 60) -> list[dict]:
+    out = []
+    for sym in symbols:
+        try:
+            vals = fetch_live_klines(sym, interval=interval, limit=limit)
+            res = analyze_series_v32(vals)
+            out.append({"symbol": str(sym).upper(), "interval": interval, "points": len(vals), "last_price": vals[-1], **res})
+        except Exception as e:
+            out.append({"symbol": str(sym).upper(), "error": str(e)})
+    return out
 
 class PaidGatewayHandler(BaseHTTPRequestHandler):
     def _send(self, code: int, body: dict):
