@@ -190,6 +190,24 @@ def collect_polymarket_v32(limit=5):
             out.append({"question": q, "yes_probability": round(vals[-1]*100, 2), "points": len(vals), **res})
     return out
 
+def collect_polymarket_v32(limit=5):
+    req = urllib.request.Request("https://gamma-api.polymarket.com/markets?active=true&closed=false&limit=5&order=volume24hr&ascending=false", headers={"User-Agent": "SwarmSpeed-Polymarket/1.0"})
+    markets = json.loads(urllib.request.urlopen(req, timeout=12).read().decode())
+    out = []
+    for m in markets[:limit]:
+        q = m.get("question", "Unknown Market")
+        raw_ids = m.get("clobTokenIds", "[]")
+        tids = json.loads(raw_ids) if isinstance(raw_ids, str) else raw_ids
+        if not tids: continue
+        h_url = f"https://clob.polymarket.com/prices-history?market={tids[0]}&interval=1d&fidelity=15"
+        h_req = urllib.request.Request(h_url, headers={"User-Agent": "SwarmSpeed-Polymarket/1.0"})
+        hist = json.loads(urllib.request.urlopen(h_req, timeout=12).read().decode()).get("history", [])
+        vals = [float(pt["p"]) for pt in hist if "p" in pt]
+        if len(vals) >= 6:
+            res = analyze_series_v32(vals)
+            out.append({"question": q, "yes_probability": round(vals[-1]*100, 2), "points": len(vals), **res})
+    return out
+
 class PaidGatewayHandler(BaseHTTPRequestHandler):
     def _send(self, code: int, body: dict):
         raw = json.dumps(body, ensure_ascii=False).encode()
@@ -236,6 +254,10 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             })
         length = int(self.headers.get("Content-Length", 0))
         data = json.loads(self.rfile.read(length) or b"{}")
+        if self.path == "/v1/polymarket":
+            lim = int(data.get("limit", 5))
+            items = collect_polymarket_v32(limit=max(1, min(lim, 10)))
+            return self._send(200, {"engine": "SwarmV32 Prediction Market Radar (Polymarket)", "a2a_discount": "50% OFF", "count": len(items), "results": items})
         if self.path == "/v1/polymarket":
             lim = int(data.get("limit", 5))
             items = collect_polymarket_v32(limit=max(1, min(lim, 10)))
