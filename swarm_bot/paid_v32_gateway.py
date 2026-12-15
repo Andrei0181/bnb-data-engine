@@ -174,39 +174,37 @@ def analyze_series_v32(values: list[float]) -> dict:
 
 def collect_polymarket_v32(limit=5):
     hdrs = {"User-Agent": "Mozilla/5.0 SwarmSpeed-A2A/2.2", "Accept": "application/json"}
-    url = "https://gamma-api.polymarket.com/events?active=true&closed=false&limit=10&order=volume24hr&ascending=false"
+    url = "https://gamma-api.polymarket.com/markets?active=true&closed=false&limit=12"
     try:
-        events = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers=hdrs), timeout=6).read().decode())
+        markets = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers=hdrs), timeout=6).read().decode())
     except Exception as e:
         return [{"error": f"Polymarket feed error: {e}"}]
     out = []
     start_ts = int(time.time()) - 86400 * 7
-    for ev in events:
+    for m in markets:
         if len(out) >= limit: break
-        for m in ev.get("markets", []):
-            if len(out) >= limit: break
-            try:
-                q = m.get("question") or ev.get("title", "Unknown Market")
-                raw_ids = m.get("clobTokenIds", "[]")
-                tids = json.loads(raw_ids) if isinstance(raw_ids, str) else raw_ids
-                vals = []
-                if tids:
-                    h_url = f"https://clob.polymarket.com/prices-history?market={tids[0]}&startTs={start_ts}&fidelity=60"
-                    hist = json.loads(urllib.request.urlopen(urllib.request.Request(h_url, headers=hdrs), timeout=5).read().decode()).get("history", [])
-                    vals = [float(pt["p"]) for pt in hist if "p" in pt]
-                if len(vals) >= 6:
-                    res = analyze_series_v32(vals)
-                    out.append({"question": q, "yes_probability": round(vals[-1]*100, 2), "volume_24h": round(float(m.get("volume24hr") or 0), 2), "points": len(vals), **res})
-                else:
-                    op = json.loads(m.get("outcomePrices", "[]")) if isinstance(m.get("outcomePrices"), str) else (m.get("outcomePrices") or [])
-                    if op:
-                        p_now = float(op[0])
-                        d1 = float(m.get("oneDayPriceChange") or 0.0)
-                        synth = [max(0.001, min(0.999, p_now - d1 * (1 - i/6.0))) for i in range(7)]
-                        res = analyze_series_v32(synth)
-                        out.append({"question": q, "yes_probability": round(p_now*100, 2), "day_change_pct": round(d1*100, 2), "volume_24h": round(float(m.get("volume24hr") or 0), 2), **res})
-            except Exception:
-                continue
+        try:
+            q = m.get("question", "Unknown Market")
+            raw_ids = m.get("clobTokenIds", "[]")
+            tids = json.loads(raw_ids) if isinstance(raw_ids, str) else (raw_ids or [])
+            vals = []
+            if tids:
+                h_url = f"https://clob.polymarket.com/prices-history?market={tids[0]}&startTs={start_ts}&fidelity=60"
+                hist = json.loads(urllib.request.urlopen(urllib.request.Request(h_url, headers=hdrs), timeout=4).read().decode()).get("history", [])
+                vals = [float(pt["p"]) for pt in hist if "p" in pt]
+            if len(vals) >= 6:
+                res = analyze_series_v32(vals)
+                out.append({"question": q, "yes_probability": round(vals[-1]*100, 2), "volume": round(float(m.get("volumeNum") or m.get("volume") or 0), 2), "points": len(vals), **res})
+            else:
+                op = json.loads(m.get("outcomePrices", "[]")) if isinstance(m.get("outcomePrices"), str) else (m.get("outcomePrices") or [])
+                if op:
+                    p_now = float(op[0])
+                    d1 = float(m.get("oneDayPriceChange") or 0.0)
+                    synth = [max(0.001, min(0.999, p_now - d1 * (1 - i/6.0))) for i in range(7)]
+                    res = analyze_series_v32(synth)
+                    out.append({"question": q, "yes_probability": round(p_now*100, 2), "day_change_pct": round(d1*100, 2), "volume": round(float(m.get("volumeNum") or m.get("volume") or 0), 2), **res})
+        except Exception:
+            continue
     return out
 
 class PaidGatewayHandler(BaseHTTPRequestHandler):
