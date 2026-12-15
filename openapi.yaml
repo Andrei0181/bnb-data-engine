@@ -69,3 +69,27 @@ paths:
           description: Live collected market series with v32 + POPCNT analysis
         "402":
           description: Payment Required
+  /v1/polymarket:
+    post:
+      summary: Live Polymarket prediction market O(1) velocity & manipulation radar (50% A2A OFF)
+      operationId: collectPolymarketV32
+      parameters:
+        - name: X-Demo-Key
+          in: header
+          required: false
+          schema:
+            type: string
+            default: swarm-trial-2026
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                limit:
+                  type: integer
+                  default: 5
+      responses:
+        "200":
+          description: Live Polymarket events with probability velocity & anti-fraud attestation
