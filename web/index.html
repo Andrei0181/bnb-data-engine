@@ -1,46 +1,21 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SwarmSpeed Data API — потоковая аналитика engine_v32</title>
-<style>
-body{font-family:system-ui,sans-serif;margin:0 auto;max-width:820px;padding:24px;color:#1a1a2e;line-height:1.55}
-h1{font-size:1.7em;margin:.2em 0} .sub{color:#555;margin-top:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:24px 0}
-.card{border:1px solid #ddd;border-radius:10px;padding:14px;background:#fff}
-.card a{font-weight:700;color:#0b5fff;text-decoration:none;display:block;margin-bottom:6px}
-.card p{margin:0;font-size:.92em;color:#444}
-section{margin:28px 0} h2{font-size:1.15em;border-bottom:2px solid #0b5fff;padding-bottom:4px}
-pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow-x:auto;font-size:.85em}
-code{background:#eef;padding:1px 5px;border-radius:4px}
-</style></head><body>
-<h1>SwarmSpeed Data API</h1>
-<p class="sub">Потоковый движок engine_v32: регрессия за O(1) на тик, детектор шторма, антифрод POPCNT.
-Вычисление &lt; 1 мс, сквозной отклик ~120–250 мс.</p>
-
-<section><h2>Начать за минуту</h2>
-<div class="grid">
-<article class="card"><a href="#demo">Прогнать демо (бесплатно)</a><p>curl с тестовым ключом X-Demo-Key — живой ответ с regime, trust и SHA-256.</p></article>
-<article class="card"><a href="/mcp">Подключить ИИ-агента (MCP)</a><p>Готовый конфиг для Claude/Cursor и WebMCP-схема инструмента /v1/analyze.</p></article>
-<article class="card"><a href="#pay">Оплата через эскроу</a><p>BNB DisputeEscrow: средства заморожены до доставки валидного ответа, автоматический возврат по спору.</p></article>
-<article class="card"><a href="#repo">Исходный код</a><p>Репозиторий шлюза и Solana/x402-агент — полные исходники.</p></article>
-</div></section>
-
-<section id="demo"><h2>Демо без оплаты</h2>
-<pre>curl -X POST https://bnb-data-engine.onrender.com/v1/analyze \
-  -H "Content-Type: application/json" \
-  -H "X-Demo-Key: swarm-trial-2026" \
-  -d '{"values":}'</pre>
-<p>После простоя сервис «засыпает»: первый запрос прогреет контейнер (~30 с), дальше — мгновенно.
-Прогрев: <code>GET https://bnb-data-engine.onrender.com/</code></p></section>
-
-<section id="pay"><h2>Оплата (BSC Testnet, chainId 97)</h2>
-<p>Запрос без оплаты возвращает <code>HTTP 402</code> с адресом эскроу
-<code>0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085</code>. Перевели — передайте хэш в заголовке
-<code>X-BNB-Escrow-Tx</code>, сервер проверит квитанцию через eth_getTransactionReceipt.
-Не доставили валидный ответ с подписью SHA-256 — открывается спор, средства возвращаются.</p></section>
-
-<section id="repo"><h2>Исходный код</h2>
-<p>Шлюз (BNB): <a href="https://github.com/Andrei0181/bnb-data-engine">https://github.com/Andrei0181/bnb-data-engine</a><br>
-Solana / x402: <a href="https://github.com/Andrei0181/solana-ai-swarm-agent">https://github.com/Andrei0181/solana-ai-swarm-agent</a></p></section>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SwarmSpeed v32 — Agent-to-Agent (A2A) O(1) Analytics | 50% OFF</title>
+<style>body{font-family:system-ui,-apple-system,sans-serif;background:#0b0f17;color:#e6edf3;max-width:860px;margin:40px auto;padding:0 20px;line-height:1.6}
+.badge{background:#16a34a;color:#fff;padding:4px 10px;border-radius:6px;font-weight:700;font-size:13px}
+.card{background:#131a26;border:1px solid #263247;border-radius:12px;padding:20px;margin:18px 0}
+code{background:#1c2536;padding:3px 7px;border-radius:5px;color:#7dd3fc;word-break:break-all}
+a{color:#38bdf8}</style></head><body>
+<span class="badge">50% A2A AGENT DISCOUNT ACTIVE</span>
+<h1>SwarmSpeed v32 — Autonomous Agent-to-Agent (A2A) Data Protocol</h1>
+<p>Strictly <strong>O(1)</strong> anchored sliding regression (<code>engine_v32</code>) + bitwise <strong>POPCNT</strong> bot-fraud detector. Designed exclusively for machine-to-machine (<strong>Agent-to-Agent</strong>) settlement via <code>HTTP 402</code> (<code>x402</code> / On-Chain Escrow) — zero credit cards, zero human API keys.</p>
+<div class="card"><h3>50% Discounted A2A Pricing</h3>
+<p>Standard Rate: <s>0.005 USDC / call</s> &rarr; <strong>0.0025 USDC / call (50% OFF for AI Agents)</strong></p>
+<p><strong>Solana x402 Receiver:</strong> <code>7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i</code></p>
+<p><strong>BNB Verified DisputeEscrow:</strong> <code>0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085</code> (<a href="https://sourcify.dev/server/repo-ui/97/0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085">Sourcify Exact Match</a>)</p></div>
+<div class="card"><h3>Live A2A Endpoints &amp; MCP Discovery</h3>
+<ul><li>Stream Velocity &amp; Anti-Fraud: <code>POST https://bnb-data-engine.onrender.com/v1/analyze</code></li>
+<li>Live Market Collector + Analysis: <code>POST https://bnb-data-engine.onrender.com/v1/collect</code></li>
+<li>MCP / WebMCP Agent Endpoint: <code>GET https://bnb-data-engine.onrender.com/mcp</code></li>
+<li>Official MCP Registry ID: <code>io.github.Andrei0181/swarmspeed-v32-mcp</code></li></ul></div>
 </body></html>
-<!-- Verified Source: https://sourcify.dev/server/repo-ui/97/0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085 -->

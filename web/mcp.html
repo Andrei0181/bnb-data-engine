@@ -1,41 +1,8 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SwarmSpeed — подключение ИИ-агента</title>
-<style>body{font-family:system-ui,sans-serif;margin:0 auto;max-width:760px;padding:24px;line-height:1.55}
-pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;overflow-x:auto;font-size:.85em}
-h2{font-size:1.1em;border-bottom:2px solid #0b5fff;padding-bottom:4px} button{margin:4px 0 8px;padding:6px 14px;cursor:pointer}</style></head><body>
-<h1>Подключение ИИ-агента к SwarmSpeed API</h1>
-<p>API совместим с агентным стеком: MCP-конфиг, WebMCP-схема и прямой REST.</p>
-
-<h2>1. Конфиг MCP-клиента (Claude Desktop / Cursor)</h2>
-<pre id="cfg">{
-  "mcpServers": {
-    "swarmspeed": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://bnb-data-engine.onrender.com"]
-    }
-  }
-}</pre>
-<button onclick="navigator.clipboard.writeText(document.getElementById('cfg').textContent)">Скопировать конфиг</button>
-
-<h2>2. WebMCP-схема инструмента (для браузерных агентов)</h2>
-<pre id="webmcp">document.modelContext.registerTool({
-  name: "analyze_timeseries",
-  description: "Анализ временного ряда: прогноз сдвига, волатильность, режим (шторм/флэт), индекс органичности трафика",
-  inputSchema: {type:"object", properties:{values:{type:"array", items:{type:"number"}, minItems:3}}, required:["values"]},
-  execute: async ({values}) => {
-    const r = await fetch("https://bnb-data-engine.onrender.com/v1/analyze", {
-      method:"POST", headers:{"Content-Type":"application/json","X-Demo-Key":"swarm-trial-2026"},
-      body: JSON.stringify({values})});
-    return await r.json();
-  }
-});</pre>
-<button onclick="navigator.clipboard.writeText(document.getElementById('webmcp').textContent)">Скопировать сниппет</button>
-
-<h2>3. Прямой REST (без агента)</h2>
-<pre>POST https://bnb-data-engine.onrender.com/v1/analyze
-Header: X-Demo-Key: swarm-trial-2026
-Body:   {"values": [ ... ]}</pre>
-<p><a href="/">← На главную витрину SwarmSpeed</a></p>
+<html lang="en"><head><meta charset="utf-8"><title>SwarmSpeed MCP & WebMCP A2A Endpoint (50% OFF)</title></head>
+<body style="font-family:monospace;background:#0b0f17;color:#e6edf3;padding:24px">
+<h2>SwarmSpeed v32 — Agent-to-Agent MCP Discovery (50% OFF)</h2>
+<p>Registry ID: <strong>io.github.Andrei0181/swarmspeed-v32-mcp</strong></p>
+<p>A2A Settlement: <strong>50% OFF (0.0025 USDC/call)</strong> via Solana x402 (<code>7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i</code>) or BNB Escrow (<code>0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085</code>)</p>
+<p>Endpoints: <code>POST https://bnb-data-engine.onrender.com/v1/analyze</code> | <code>POST https://bnb-data-engine.onrender.com/v1/collect</code></p>
 </body></html>
