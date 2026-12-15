@@ -180,6 +180,7 @@ def collect_polymarket_v32(limit=5):
     except Exception as e:
         return [{"error": f"Polymarket feed error: {e}"}]
     out = []
+    start_ts = int(time.time()) - 86400 * 7
     for ev in events:
         if len(out) >= limit: break
         for m in ev.get("markets", []):
@@ -190,12 +191,20 @@ def collect_polymarket_v32(limit=5):
                 tids = json.loads(raw_ids) if isinstance(raw_ids, str) else raw_ids
                 vals = []
                 if tids:
-                    h_url = f"https://clob.polymarket.com/prices-history?market={tids[0]}&interval=1w&fidelity=60"
+                    h_url = f"https://clob.polymarket.com/prices-history?market={tids[0]}&startTs={start_ts}&fidelity=60"
                     hist = json.loads(urllib.request.urlopen(urllib.request.Request(h_url, headers=hdrs), timeout=5).read().decode()).get("history", [])
                     vals = [float(pt["p"]) for pt in hist if "p" in pt]
                 if len(vals) >= 6:
                     res = analyze_series_v32(vals)
                     out.append({"question": q, "yes_probability": round(vals[-1]*100, 2), "volume_24h": round(float(m.get("volume24hr") or 0), 2), "points": len(vals), **res})
+                else:
+                    op = json.loads(m.get("outcomePrices", "[]")) if isinstance(m.get("outcomePrices"), str) else (m.get("outcomePrices") or [])
+                    if op:
+                        p_now = float(op[0])
+                        d1 = float(m.get("oneDayPriceChange") or 0.0)
+                        synth = [max(0.001, min(0.999, p_now - d1 * (1 - i/6.0))) for i in range(7)]
+                        res = analyze_series_v32(synth)
+                        out.append({"question": q, "yes_probability": round(p_now*100, 2), "day_change_pct": round(d1*100, 2), "volume_24h": round(float(m.get("volume24hr") or 0), 2), **res})
             except Exception:
                 continue
     return out
