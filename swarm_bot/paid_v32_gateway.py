@@ -190,9 +190,12 @@ def collect_polymarket_v32(limit=5):
             tids = json.loads(raw_ids) if isinstance(raw_ids, str) else (raw_ids or [])
             vals = []
             if tids:
-                h_url = f"{c_base}?market={tids[0]}&startTs={start_ts}&fidelity=60"
-                hist = json.loads(urllib.request.urlopen(urllib.request.Request(h_url, headers=hdrs), timeout=4).read().decode()).get("history", [])
-                vals = [float(pt["p"]) for pt in hist if "p" in pt]
+                try:
+                    h_url = f"{c_base}?market={tids[0]}&interval=1w&fidelity=60"
+                    hist = json.loads(urllib.request.urlopen(urllib.request.Request(h_url, headers=hdrs), timeout=4).read().decode()).get("history", [])
+                    vals = [float(pt["p"]) for pt in hist if "p" in pt]
+                except Exception:
+                    vals = []
             if len(vals) >= 6:
                 res = analyze_series_v32(vals)
                 out.append({"question": q, "yes_probability": round(vals[-1]*100, 2), "volume": round(float(m.get("volumeNum") or m.get("volume") or 0), 2), "points": len(vals), **res})
