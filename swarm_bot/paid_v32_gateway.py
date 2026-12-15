@@ -1,4 +1,4 @@
-from live_collector import collect_and_analyze
+from live_collector import fetch_live_klines
 import os, json, math, time, hashlib, urllib.request
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -209,7 +209,13 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         if self.path == "/v1/collect":
             syms = data.get("symbols") or ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"]
             iv = str(data.get("interval", "1m"))
-            items = collect_and_analyze(syms, interval=iv)
+            items = []
+            for sym in syms:
+                try:
+                    v = fetch_live_klines(sym, interval=iv, limit=60)
+                    items.append({"symbol": str(sym).upper(), "interval": iv, "points": len(v), "last_price": v[-1], **analyze_series_v32(v)})
+                except Exception as exc:
+                    items.append({"symbol": str(sym).upper(), "error": str(exc)})
             res = {"engine": "SwarmV32 Live Collector", "count": len(items), "results": items, "payment_receipt": {"mode": "ONCHAIN_ESCROW" if tx_hash else "SANDBOX_TRIAL", "tx_hash": tx_hash or None}}
             b64_resp = base64.b64encode(json.dumps(res["payment_receipt"]).encode()).decode()
             return self._send(200, res, extra_headers={"PAYMENT-RESPONSE": b64_resp})
