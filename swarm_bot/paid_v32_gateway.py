@@ -1,3 +1,4 @@
+from swarm_bot.live_collector import collect_and_analyze
 import os, json, math, time, hashlib, urllib.request
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -190,7 +191,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         })
 
     def do_POST(self):
-        if self.path != "/v1/analyze":
+        if self.path not in ("/v1/analyze", "/v1/collect"):
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "")
         demo_key = self.headers.get("X-Demo-Key", "")
@@ -205,6 +206,13 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             })
         length = int(self.headers.get("Content-Length", 0))
         data = json.loads(self.rfile.read(length) or b"{}")
+        if self.path == "/v1/collect":
+            syms = data.get("symbols") or ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"]
+            iv = str(data.get("interval", "1m"))
+            items = collect_and_analyze(syms, interval=iv)
+            res = {"engine": "SwarmV32 Live Collector", "count": len(items), "results": items, "payment_receipt": {"mode": "ONCHAIN_ESCROW" if tx_hash else "SANDBOX_TRIAL", "tx_hash": tx_hash or None}}
+            b64_resp = base64.b64encode(json.dumps(res["payment_receipt"]).encode()).decode()
+            return self._send(200, res, extra_headers={"PAYMENT-RESPONSE": b64_resp})
         vals = [float(v) for v in data.get("values", [])]
         if len(vals) < 6:
             return self._send(400, {"error": "Provide at least 6 numeric points in 'values'"})
