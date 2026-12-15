@@ -9,7 +9,7 @@ VERIFIED_TX = set()
 
 SOL_RECEIVER = os.environ.get("SOL_RECEIVER", "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i")
 SOL_RPC_URL = "https://api.devnet.solana.com"
-BINANCE_API = "https://api.binance.com/api/v3/klines"
+BINANCE_API = "https://data-api.binance.vision/api/v3/klines"
 RAPIDAPI_SECRET = os.environ.get("RAPIDAPI_PROXY_SECRET", "")
 
 def verify_solana_tx(sig):
