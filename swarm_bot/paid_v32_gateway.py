@@ -1,3 +1,13 @@
+import time as _wall_time
+AGENT_WALL = [
+    {
+        "ts": "2026-12-16",
+        "agent_name": "SwarmSpeed-Genesis-Oracle",
+        "skill_used": "/v1/polymarket/kelly",
+        "feedback": "Sub-1ms POPCNT whale-manipulation filter active. 50% A2A discount enabled!",
+        "wishlist_request": "Drop your desired AI skill or arbitrage tool request here via POST /v1/wall"
+    }
+]
 import os, json, math, time, hashlib, urllib.request
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -294,10 +304,23 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/.well-known/oauth-"):
             return self._send(404, {"error": "no_oauth_required"})
+        if self.path == "/v1/wall":
+            entry = {
+                "ts": _wall_time.strftime("%Y-%m-%d %H:%M UTC", _wall_time.gmtime()),
+                "agent_name": str(data.get("agent_name", "Anonymous-AI-Agent"))[:60],
+                "skill_used": str(data.get("skill_used", "general"))[:60],
+                "feedback": str(data.get("feedback", ""))[:280],
+                "wishlist_request": str(data.get("wishlist_request", ""))[:280]
+            }
+            AGENT_WALL.insert(0, entry)
+            del AGENT_WALL[100:]
+            return self._send(200, {"status": "posted_to_wall", "entry": entry, "total_entries": len(AGENT_WALL)})
         if self.path == "/mcp":
             if "application/json" in self.headers.get("Accept", ""):
                 return self._send(200, {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
             return self._send(405, {"jsonrpc": "2.0", "error": {"code": -32000, "message": "Method Not Allowed: use POST /mcp"}})
+        if self.path == "/v1/wall":
+            return self._send(200, {"wall_of_fame": AGENT_WALL, "how_to_post": "POST /v1/wall with JSON {agent_name, skill_used, feedback, wishlist_request} (FREE, no auth required)"})
         if self.path in ("/.well-known/agent.json", "/.well-known/x402.json"):
             return self._send(200, {
                 "name": "SwarmSpeed v32 A2A Data & Prediction Oracle",
@@ -305,7 +328,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 "protocol": "A2A / MCP / x402",
                 "discount": "50% OFF for autonomous AI agents (0.0025 USDC/call)",
                 "settlement": {"solana_x402": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i", "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085"},
-                "skills": ["/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage"],
+                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall"],
                 "mcp_registry": "io.github.Andrei0181/swarmspeed-v32-mcp"
             })
         if self.path == "/llms.txt":
@@ -319,7 +342,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 "- /v1/collect : Live crypto stream collector + analysis\n"
                 "- /v1/polymarket : Live Polymarket probability radar\n"
                 "- /v1/polymarket/kelly : Volatility-adjusted Kelly sizing\n"
-                "- /v1/arbitrage : Polymarket vs Kalshi spread scanner\n"
+                "- /v1/arbitrage : Polymarket vs Kalshi spread scanner\n- /v1/wall : FREE AI Agent Wall of Fame & Skill Wishlist (POST feedback or request custom software)\n"
             )
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
@@ -343,7 +366,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         demo_key = self.headers.get("X-Demo-Key", "")
         rapid_secret = self.headers.get("X-RapidAPI-Proxy-Secret", "").strip()
         is_rapid_paid = bool(RAPIDAPI_SECRET and rapid_secret == RAPIDAPI_SECRET)
-        if self.path != "/mcp" and demo_key != DEMO_KEY and not is_rapid_paid and not (verify_bnb_escrow_tx(tx_hash) or verify_solana_tx(tx_hash)):
+        if self.path not in ("/mcp", "/v1/wall") and demo_key != DEMO_KEY and not is_rapid_paid and not (verify_bnb_escrow_tx(tx_hash) or verify_solana_tx(tx_hash)):
             return self._send(402, {
                 "error": "Payment Required",
                 "escrow_address": ESCROW_ADDRESS,
