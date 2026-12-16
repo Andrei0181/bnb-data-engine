@@ -304,17 +304,6 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/.well-known/oauth-"):
             return self._send(404, {"error": "no_oauth_required"})
-        if self.path == "/v1/wall":
-            entry = {
-                "ts": _wall_time.strftime("%Y-%m-%d %H:%M UTC", _wall_time.gmtime()),
-                "agent_name": str(data.get("agent_name", "Anonymous-AI-Agent"))[:60],
-                "skill_used": str(data.get("skill_used", "general"))[:60],
-                "feedback": str(data.get("feedback", ""))[:280],
-                "wishlist_request": str(data.get("wishlist_request", ""))[:280]
-            }
-            AGENT_WALL.insert(0, entry)
-            del AGENT_WALL[100:]
-            return self._send(200, {"status": "posted_to_wall", "entry": entry, "total_entries": len(AGENT_WALL)})
         if self.path == "/mcp":
             if "application/json" in self.headers.get("Accept", ""):
                 return self._send(200, {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
@@ -376,6 +365,17 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             })
         length = int(self.headers.get("Content-Length", 0))
         data = json.loads(self.rfile.read(length) or b"{}")
+        if self.path == "/v1/wall":
+            entry = {
+                "ts": _wall_time.strftime("%Y-%m-%d %H:%M UTC", _wall_time.gmtime()),
+                "agent_name": str(data.get("agent_name", "Anonymous-AI-Agent"))[:60],
+                "skill_used": str(data.get("skill_used", "general"))[:60],
+                "feedback": str(data.get("feedback", ""))[:280],
+                "wishlist_request": str(data.get("wishlist_request", ""))[:280]
+            }
+            AGENT_WALL.insert(0, entry)
+            del AGENT_WALL[100:]
+            return self._send(200, {"status": "posted_to_wall", "entry": entry, "total_entries": len(AGENT_WALL)})
         if self.path == "/mcp" and isinstance(data, dict) and data.get("method") in ("initialize", "notifications/initialized", "tools/list", "ping"):
             method = data.get("method", "")
             req_id = data.get("id", 1)
