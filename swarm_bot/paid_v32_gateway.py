@@ -360,7 +360,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         })
 
     def do_POST(self):
-        if self.path not in ("/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage"):
+        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage"):
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "")
         demo_key = self.headers.get("X-Demo-Key", "")
