@@ -294,8 +294,10 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/.well-known/oauth-"):
             return self._send(404, {"error": "no_oauth_required"})
-        if self.path == "/mcp" and "application/json" in self.headers.get("Accept", ""):
-            return self._send(200, {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
+        if self.path == "/mcp":
+            if "application/json" in self.headers.get("Accept", ""):
+                return self._send(200, {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
+            return self._send(405, {"jsonrpc": "2.0", "error": {"code": -32000, "message": "Method Not Allowed: use POST /mcp"}})
         if self.path in ("/.well-known/agent.json", "/.well-known/x402.json"):
             return self._send(200, {
                 "name": "SwarmSpeed v32 A2A Data & Prediction Oracle",
