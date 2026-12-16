@@ -130,6 +130,7 @@ def verify_bnb_escrow_tx(tx_hash: str) -> bool:
     return False
 
 def analyze_series_v32(values: list[float]) -> dict:
+    _n_pts = len(values)
     t0 = time.perf_counter()
     windows = [15, 45, 90, 180, 360, 720, 1440, 4800]
     swarm = [AnchoredWindowOLS(m_window=w) for w in windows]
@@ -168,7 +169,7 @@ def analyze_series_v32(values: list[float]) -> dict:
     latency_ms = round((time.perf_counter() - t0) * 1000, 3)
 
     result = {
-        "engine": "SwarmV32 + POPCNT + 48-Plot Regime",
+        "points_analyzed": _n_pts, "engine": "SwarmV32 + POPCNT + 48-Plot Regime",
         "escrow_contract": ESCROW_ADDRESS,
         "latency_ms": latency_ms,
         "forecast_delta": round(mu_bar, 6),
