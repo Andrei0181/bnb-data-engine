@@ -339,6 +339,20 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             })
         length = int(self.headers.get("Content-Length", 0))
         data = json.loads(self.rfile.read(length) or b"{}")
+        if self.path == "/mcp" and isinstance(data, dict) and data.get("method") in ("initialize", "notifications/initialized", "tools/list", "ping"):
+            method = data.get("method", "")
+            req_id = data.get("id", 1)
+            if method == "initialize":
+                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
+            if method == "notifications/initialized":
+                return self._send(200, {"jsonrpc": "2.0", "result": {}})
+            if method == "tools/list":
+                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"tools": [
+                    {"name": "analyze_stream_v32", "description": "O(1) velocity & POPCNT bot-fraud detector (50% OFF A2A)", "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}}}, "required": ["values"]}},
+                    {"name": "polymarket_radar", "description": "Live Polymarket prediction market O(1) probability velocity radar", "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "default": 5}}}},
+                    {"name": "polymarket_kelly_sizing", "description": "Volatility-adjusted Kelly sizing + whale shield", "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}}, "agent_fair_prob": {"type": "number"}}}}
+                ]}})
+            return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {}})
         if self.path == "/mcp":
             method = data.get("method", "")
             req_id = data.get("id", 1)
