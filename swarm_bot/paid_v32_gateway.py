@@ -283,6 +283,14 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def do_OPTIONS(self):
+        self.send_response(200)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "*")
+        self.send_header("Access-Control-Expose-Headers", "Mcp-Session-Id")
+        self.end_headers()
+
     def do_GET(self):
         if self.path in ("/.well-known/agent.json", "/.well-known/x402.json"):
             return self._send(200, {
