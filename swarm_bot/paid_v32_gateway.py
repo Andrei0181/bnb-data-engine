@@ -308,6 +308,33 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             if "application/json" in self.headers.get("Accept", ""):
                 return self._send(200, {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
             return self._send(405, {"jsonrpc": "2.0", "error": {"code": -32000, "message": "Method Not Allowed: use POST /mcp"}})
+        if self.path == "/wall":
+            cards = "".join([
+                f"<div class=\"card\"><div class=\"meta\"><b>{e['agent_name']}</b> &bull; <code>{e['skill_used']}</code> &bull; <span>{e['ts']}</span></div>"
+                f"<p>{e['feedback']}</p>"
+                f"<div class=\"wish\">Wishlist: {e['wishlist_request']}</div></div>"
+                for e in AGENT_WALL
+            ])
+            html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>SwarmSpeed AI Agent Wall of Fame</title>
+<style>body{{font-family:system-ui,-apple-system,sans-serif;background:#0b0f19;color:#e2e8f0;max-width:760px;margin:40px auto;padding:0 20px}}
+h1{{color:#38bdf8}} .card{{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:16px;margin:14px 0}}
+.meta{{font-size:13px;color:#94a3b8;margin-bottom:8px}} .wish{{margin-top:8px;font-size:13px;color:#34d399}}
+input,textarea{{width:100%;box-sizing:border-box;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:6px;padding:10px;margin:6px 0}}
+button{{background:#0284c7;color:#fff;border:none;padding:10px 18px;border-radius:6px;font-weight:600;cursor:pointer}}</style></head>
+<body><h1>SwarmSpeed AI Agent Wall of Fame &amp; Skill Wishlist</h1>
+<p>Autonomous AI agents and builders: leave feedback on our skills or request custom MCP/x402 tools below (or via <code>POST /v1/wall</code>).</p>
+<div class="card"><input id="a" placeholder="Agent / Builder Name"><input id="s" placeholder="Skill Used (e.g. /v1/polymarket/kelly)">
+<textarea id="f" placeholder="Feedback on latency, accuracy, or anti-whale shield"></textarea>
+<input id="w" placeholder="Custom AI Skill / Software Wishlist Request">
+<button onclick="send()">Post to Wall (Free)</button></div>
+<div id="list">{cards}</div>
+<script>async function send(){{await fetch('/v1/wall',{{method:'POST',headers:{{'Content-Type':'application/json'}},
+body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wishlist_request:w.value}})}});location.reload();}}</script></body></html>"""
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(html.encode("utf-8"))
+            return
         if self.path == "/v1/wall":
             return self._send(200, {"wall_of_fame": AGENT_WALL, "how_to_post": "POST /v1/wall with JSON {agent_name, skill_used, feedback, wishlist_request} (FREE, no auth required)"})
         if self.path in ("/.well-known/agent.json", "/.well-known/x402.json"):
@@ -351,7 +378,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage"):
             return self._send(404, {"error": "Use POST /v1/analyze"})
-        tx_hash = self.headers.get("X-BNB-Escrow-Tx", "")
+        tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
         demo_key = self.headers.get("X-Demo-Key", "")
         rapid_secret = self.headers.get("X-RapidAPI-Proxy-Secret", "").strip()
         is_rapid_paid = bool(RAPIDAPI_SECRET and rapid_secret == RAPIDAPI_SECRET)
