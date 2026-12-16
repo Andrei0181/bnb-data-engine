@@ -292,6 +292,8 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        if self.path.startswith("/.well-known/oauth-"):
+            return self._send(404, {"error": "no_oauth_required"})
         if self.path == "/mcp" and "application/json" in self.headers.get("Accept", ""):
             return self._send(200, {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
         if self.path in ("/.well-known/agent.json", "/.well-known/x402.json"):
@@ -355,7 +357,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             if method == "initialize":
                 return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
             if method == "notifications/initialized":
-                return self._send(200, {"jsonrpc": "2.0", "result": {}})
+                return self._send(202, {})
             if method == "tools/list":
                 return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"tools": [
                     {"name": "analyze_stream_v32", "description": "O(1) velocity & POPCNT bot-fraud detector (50% OFF A2A)", "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}}}, "required": ["values"]}},
@@ -369,7 +371,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             if method == "initialize":
                 return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
             if method == "notifications/initialized":
-                return self._send(200, {"jsonrpc": "2.0", "result": {}})
+                return self._send(202, {})
             if method == "tools/list":
                 return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"tools": [
                     {"name": "analyze_stream_v32", "description": "O(1) velocity & POPCNT bot-fraud detector (50% OFF A2A)", "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}}}, "required": ["values"]}},
