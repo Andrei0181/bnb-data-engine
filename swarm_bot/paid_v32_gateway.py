@@ -291,7 +291,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 "protocol": "A2A / MCP / x402",
                 "discount": "50% OFF for autonomous AI agents (0.0025 USDC/call)",
                 "settlement": {"solana_x402": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i", "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085"},
-                "skills": ["/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage"],
+                "skills": ["/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage"],
                 "mcp_registry": "io.github.Andrei0181/swarmspeed-v32-mcp"
             })
         if self.path == "/llms.txt":
@@ -339,6 +339,33 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             })
         length = int(self.headers.get("Content-Length", 0))
         data = json.loads(self.rfile.read(length) or b"{}")
+        if self.path == "/mcp":
+            method = data.get("method", "")
+            req_id = data.get("id", 1)
+            if method == "initialize":
+                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
+            if method == "notifications/initialized":
+                return self._send(200, {"jsonrpc": "2.0", "result": {}})
+            if method == "tools/list":
+                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"tools": [
+                    {"name": "analyze_stream_v32", "description": "O(1) velocity & POPCNT bot-fraud detector (50% OFF A2A)", "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}}}, "required": ["values"]}},
+                    {"name": "polymarket_radar", "description": "Live Polymarket prediction market O(1) probability velocity radar", "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "default": 5}}}},
+                    {"name": "polymarket_kelly_sizing", "description": "Volatility-adjusted Kelly sizing + whale shield", "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}}, "agent_fair_prob": {"type": "number"}}}}
+                ]}})
+            if method == "tools/call":
+                params = data.get("params", {})
+                tname = params.get("name", "")
+                args = params.get("arguments", {})
+                if tname == "polymarket_radar":
+                    res = collect_polymarket_v32(limit=int(args.get("limit", 3)))
+                elif tname == "polymarket_kelly_sizing":
+                    vals = [float(v) for v in args.get("values", [0.45,0.47,0.48,0.50,0.53,0.56])]
+                    v32 = analyze_series_v32(vals)
+                    res = {"sizing": kelly_prediction_sizing(vals[-1], float(args.get("agent_fair_prob", 0.64)), v32["volatility_sigma"], v32["organic_trust_score"]), "telemetry": v32}
+                else:
+                    res = analyze_series_v32([float(v) for v in args.get("values", [100,102,105,110,118,130])])
+                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": json.dumps(res)}]}})
+            return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"status": "ok"}})
         if self.path == "/v1/polymarket/kelly":
             vals = [float(v) for v in data.get("values", [0.48, 0.49, 0.50, 0.52, 0.53, 0.55])]
             fair_p = float(data.get("agent_fair_prob", min(0.95, vals[-1] + 0.04)))
