@@ -287,7 +287,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "*")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, Mcp-Session-Id, Accept, X-Demo-Key, X-BNB-Escrow-Tx, X-Requested-With")
         self.send_header("Access-Control-Expose-Headers", "Mcp-Session-Id")
         self.end_headers()
 
