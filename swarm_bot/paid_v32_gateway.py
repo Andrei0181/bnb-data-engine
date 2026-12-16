@@ -277,6 +277,14 @@ def scan_polymarket_vs_kalshi(limit=5):
 
 class PaidGatewayHandler(BaseHTTPRequestHandler):
     def _send(self, code: int, body: dict):
+        if isinstance(body, dict) and "regime" in body:
+            n_pts = int(body.get("points_analyzed", body.get("window_size", 10)))
+            if n_pts < 10:
+                body["regime"] = "INSUFFICIENT_DATA"
+                body["confidence"] = "low"
+            else:
+                body.setdefault("confidence", "high")
+            body["min_reliable_points"] = 10
         raw = json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -306,7 +314,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             return self._send(404, {"error": "no_oauth_required"})
         if self.path == "/mcp":
             if "application/json" in self.headers.get("Accept", ""):
-                return self._send(200, {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
+                return self._send(200, {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": (data.get("params") or {}).get("protocolVersion", "2024-11-05"), "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
             return self._send(405, {"jsonrpc": "2.0", "error": {"code": -32000, "message": "Method Not Allowed: use POST /mcp"}})
         if self.path == "/wall":
             cards = "".join([
@@ -407,7 +415,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             method = data.get("method", "")
             req_id = data.get("id", 1)
             if method == "initialize":
-                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
+                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": (data.get("params") or {}).get("protocolVersion", "2024-11-05"), "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
             if method == "notifications/initialized":
                 return self._send(202, {})
             if method == "tools/list":
@@ -421,7 +429,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             method = data.get("method", "")
             req_id = data.get("id", 1)
             if method == "initialize":
-                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
+                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": (data.get("params") or {}).get("protocolVersion", "2024-11-05"), "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
             if method == "notifications/initialized":
                 return self._send(202, {})
             if method == "tools/list":
