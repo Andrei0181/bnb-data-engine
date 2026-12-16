@@ -467,8 +467,8 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             items = collect_and_analyze(syms, interval=str(data.get("interval", "1m")))
             return self._send(200, {"engine": "SwarmV32 Live Collector", "count": len(items), "results": items})
         vals = [float(v) for v in data.get("values", [])]
-        if len(vals) < 6:
-            return self._send(400, {"error": "Provide at least 6 numeric points in 'values'"})
+        if len(vals) < 4:
+            return self._send(400, {"error": "Provide at least 4 numeric points in 'values'"})
         self._send(200, analyze_series_v32(vals))
 
 if __name__ == "__main__":
