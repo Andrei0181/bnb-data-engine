@@ -418,14 +418,6 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             self.end_headers()
             self.wfile.write(html.encode("utf-8"))
             return
-        if self.path == "/v1/markdown":
-            target_url = str(data.get("url", "")).strip()
-            if not target_url.startswith(("http://", "https://")):
-                return self._send(400, {"error": "Provide valid http/https 'url' field"})
-            try:
-                return self._send(200, fetch_clean_markdown(target_url, int(data.get("max_chars", 12000))))
-            except Exception as ex:
-                return self._send(502, {"error": f"Fetch failed: {ex}"})
         if self.path == "/v1/wall":
             return self._send(200, {"wall_of_fame": AGENT_WALL, "how_to_post": "POST /v1/wall with JSON {agent_name, skill_used, feedback, wishlist_request} (FREE, no auth required)"})
         if self.path in ("/.well-known/agent.json", "/.well-known/x402.json"):
@@ -494,6 +486,14 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             })
         length = int(self.headers.get("Content-Length", 0))
         data = json.loads(self.rfile.read(length) or b"{}")
+        if self.path == "/v1/markdown":
+            target_url = str(data.get("url", "")).strip()
+            if "://" not in target_url:
+                return self._send(400, {"error": "Provide valid 'url' field"})
+            try:
+                return self._send(200, fetch_clean_markdown(target_url, int(data.get("max_chars", 12000))))
+            except Exception as ex:
+                return self._send(502, {"error": f"Fetch failed: {ex}"})
         if self.path == "/v1/wall":
             entry = {
                 "ts": _wall_time.strftime("%Y-%m-%d %H:%M UTC", _wall_time.gmtime()),
