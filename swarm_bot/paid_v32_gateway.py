@@ -446,7 +446,18 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         is_rapid_paid = bool(RAPIDAPI_SECRET and rapid_secret == RAPIDAPI_SECRET)
         if self.path not in ("/mcp", "/v1/wall") and demo_key != DEMO_KEY and not is_rapid_paid and not (verify_bnb_escrow_tx(tx_hash) or (verify_solana_tx(tx_hash) or verify_solana_usdc_spl(tx_hash))):
             return self._send(402, {
-                "error": "Payment Required",
+                "accepts": [{
+                "scheme": "exact",
+                "network": "solana-mainnet",
+                "maxAmountRequired": "2500",
+                "resource": self.path,
+                "description": "SwarmSpeed AI Risk & Anti-Whale Guardrail (0.0025 USDC)",
+                "mimeType": "application/json",
+                "payTo": SOL_RECEIVER,
+                "maxTimeoutSeconds": 60,
+                "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            }],
+            "error": "Payment Required",
                 "escrow_address": ESCROW_ADDRESS,
                 "solana_receiver": SOL_RECEIVER,
                 "required_header": "X-BNB-Escrow-Tx: <confirmed_tx_hash_to_escrow>",
@@ -475,9 +486,9 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 return self._send(202, {})
             if method == "tools/list":
                 return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"tools": [
-                    {"name": "analyze_stream_v32", "description": "O(1) velocity & POPCNT bot-fraud detector (50% OFF A2A)", "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}}}, "required": ["values"]}},
-                    {"name": "polymarket_radar", "description": "Live Polymarket prediction market O(1) probability velocity radar", "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "default": 5}}}},
-                    {"name": "polymarket_kelly_sizing", "description": "Volatility-adjusted Kelly sizing + whale shield", "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}}, "agent_fair_prob": {"type": "number"}}}}
+                    {"name": "analyze_stream_v32", "description": "O(1) velocity & POPCNT bot-fraud detector (50% OFF A2A)", "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False}, "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}}}, "required": ["values"]}},
+                    {"name": "polymarket_radar", "description": "Live Polymarket prediction market O(1) probability velocity radar", "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False}, "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "default": 5}}}},
+                    {"name": "polymarket_kelly_sizing", "description": "Volatility-adjusted Kelly sizing + whale shield", "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False}, "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}}, "agent_fair_prob": {"type": "number"}}}}
                 ]}})
             return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {}})
         if self.path == "/mcp":
@@ -489,9 +500,9 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 return self._send(202, {})
             if method == "tools/list":
                 return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"tools": [
-                    {"name": "analyze_stream_v32", "description": "O(1) velocity & POPCNT bot-fraud detector (50% OFF A2A)", "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}}}, "required": ["values"]}},
-                    {"name": "polymarket_radar", "description": "Live Polymarket prediction market O(1) probability velocity radar", "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "default": 5}}}},
-                    {"name": "polymarket_kelly_sizing", "description": "Volatility-adjusted Kelly sizing + whale shield", "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}}, "agent_fair_prob": {"type": "number"}}}}
+                    {"name": "analyze_stream_v32", "description": "O(1) velocity & POPCNT bot-fraud detector (50% OFF A2A)", "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False}, "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}}}, "required": ["values"]}},
+                    {"name": "polymarket_radar", "description": "Live Polymarket prediction market O(1) probability velocity radar", "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False}, "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "default": 5}}}},
+                    {"name": "polymarket_kelly_sizing", "description": "Volatility-adjusted Kelly sizing + whale shield", "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False}, "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}}, "agent_fair_prob": {"type": "number"}}}}
                 ]}})
             if method == "tools/call":
                 params = data.get("params", {})
