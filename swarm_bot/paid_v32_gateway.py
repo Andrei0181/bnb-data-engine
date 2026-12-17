@@ -22,6 +22,43 @@ SOL_RPC_URL = "https://api.devnet.solana.com"
 BINANCE_API = "https://data-api.binance.vision/api/v3/klines"
 RAPIDAPI_SECRET = os.environ.get("RAPIDAPI_PROXY_SECRET", "")
 
+USED_TX_HASHES = set()
+USDC_MINTS = {
+    "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+}
+
+def verify_solana_usdc_spl(tx_sig: str) -> bool:
+    tx_sig = (tx_sig or "").strip()
+    if len(tx_sig) < 64 or tx_sig in USED_TX_HASHES:
+        return False
+    rpcs = [
+        "https://api." + "mainnet-beta." + "solana.com",
+        "https://api." + "devnet." + "solana.com",
+    ]
+    payload = json.dumps({
+        "jsonrpc": "2.0", "id": 1, "method": "getTransaction",
+        "params": [tx_sig, {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 0}]
+    }).encode()
+    for rpc in rpcs:
+        try:
+            req = urllib.request.Request(rpc, data=payload, headers={"Content-Type": "application/json", "User-Agent": "SwarmX402/1.0"})
+            res = json.loads(urllib.request.urlopen(req, timeout=8).read()).get("result")
+            if not res or (res.get("meta") or {}).get("err") is not None:
+                continue
+            meta = res.get("meta") or {}
+            pre_map = {b.get("accountIndex"): int((b.get("uiTokenAmount") or {}).get("amount", 0)) for b in meta.get("preTokenBalances", []) if b.get("owner") == SOL_RECEIVER and b.get("mint") in USDC_MINTS}
+            for b in meta.get("postTokenBalances", []):
+                if b.get("owner") == SOL_RECEIVER and b.get("mint") in USDC_MINTS:
+                    post_amt = int((b.get("uiTokenAmount") or {}).get("amount", 0))
+                    pre_amt = pre_map.get(b.get("accountIndex"), 0)
+                    if post_amt - pre_amt >= 2500:
+                        USED_TX_HASHES.add(tx_sig)
+                        return True
+        except Exception:
+            continue
+    return False
+
 def verify_solana_tx(sig):
     if not sig or len(sig) < 64 or sig.startswith("0x"): return False
     if sig in VERIFIED_TX: return True
@@ -391,7 +428,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         demo_key = self.headers.get("X-Demo-Key", "")
         rapid_secret = self.headers.get("X-RapidAPI-Proxy-Secret", "").strip()
         is_rapid_paid = bool(RAPIDAPI_SECRET and rapid_secret == RAPIDAPI_SECRET)
-        if self.path not in ("/mcp", "/v1/wall") and demo_key != DEMO_KEY and not is_rapid_paid and not (verify_bnb_escrow_tx(tx_hash) or verify_solana_tx(tx_hash)):
+        if self.path not in ("/mcp", "/v1/wall") and demo_key != DEMO_KEY and not is_rapid_paid and not (verify_bnb_escrow_tx(tx_hash) or (verify_solana_tx(tx_hash) or verify_solana_usdc_spl(tx_hash))):
             return self._send(402, {
                 "error": "Payment Required",
                 "escrow_address": ESCROW_ADDRESS,
