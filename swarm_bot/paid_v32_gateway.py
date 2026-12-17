@@ -1,3 +1,24 @@
+import re, html as _md_html
+def fetch_clean_markdown(target_url: str, max_chars: int = 12000) -> dict:
+    t0 = time.perf_counter()
+    req = urllib.request.Request(target_url, headers={"User-Agent": "Mozilla/5.0 (compatible; SwarmSpeedReader/1.0)"})
+    raw = urllib.request.urlopen(req, timeout=12).read().decode("utf-8", errors="ignore")
+    cleaned = re.sub(r"<(script|style|noscript|svg|iframe)[^>]*>.*?</\1>", " ", raw, flags=re.S | re.I)
+    cleaned = re.sub(r"<h([1-4])[^>]*>(.*?)</h\1>", lambda m: "\n" + ("#" * int(m.group(1))) + " " + re.sub(r"<[^>]+>", "", m.group(2)).strip() + "\n", cleaned, flags=re.S | re.I)
+    cleaned = re.sub(r"<li[^>]*>(.*?)</li>", lambda m: "\n- " + re.sub(r"<[^>]+>", "", m.group(1)).strip(), cleaned, flags=re.S | re.I)
+    cleaned = re.sub(r"<[^>]+>", " ", cleaned)
+    cleaned = _md_html.unescape(cleaned)
+    lines = [re.sub(r"\s+", " ", ln).strip() for ln in cleaned.splitlines()]
+    md = "\n".join([ln for ln in lines if ln])[:max_chars]
+    saved_pct = round(max(0.0, (1.0 - len(md) / max(1, len(raw))) * 100), 1)
+    return {
+        "url": target_url,
+        "markdown": md,
+        "raw_chars": len(raw),
+        "clean_chars": len(md),
+        "tokens_saved_pct": saved_pct,
+        "latency_ms": round((time.perf_counter() - t0) * 1000, 2)
+    }
 import time as _wall_time
 import os as _wall_os
 WALL_FILE = _wall_os.path.join(_wall_os.path.dirname(__file__), "wall_history.json")
@@ -366,6 +387,14 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/.well-known/oauth-"):
             return self._send(404, {"error": "no_oauth_required"})
+        if self.path == "/v1/markdown":
+            target_url = str(data.get("url", "")).strip()
+            if not target_url.startswith(("http://", "https://")):
+                return self._send(400, {"error": "Provide valid http/https 'url' field"})
+            try:
+                return self._send(200, fetch_clean_markdown(target_url, int(data.get("max_chars", 12000))))
+            except Exception as ex:
+                return self._send(502, {"error": f"Fetch failed: {ex}"})
         if self.path == "/mcp":
             if "application/json" in self.headers.get("Accept", ""):
                 return self._send(200, {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": (data.get("params") or {}).get("protocolVersion", "2024-11-05"), "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
@@ -406,7 +435,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "protocol": "A2A / MCP / x402",
                 "discount": "50% OFF for autonomous AI agents (0.0025 USDC/call)",
                 "settlement": {"solana_x402": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i", "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085"},
-                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall"],
+                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown"],
                 "mcp_registry": "io.github.Andrei0181/swarmspeed-v32-mcp"
             })
         if self.path == "/llms.txt":
@@ -420,7 +449,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "- /v1/collect : Live crypto stream collector + analysis\n"
                 "- /v1/polymarket : Live Polymarket probability radar\n"
                 "- /v1/polymarket/kelly : Volatility-adjusted Kelly sizing\n"
-                "- /v1/arbitrage : Polymarket vs Kalshi spread scanner\n- /v1/wall : FREE AI Agent Wall of Fame & Skill Wishlist (POST feedback or request custom software)\n"
+                "- /v1/arbitrage : Polymarket vs Kalshi spread scanner\n- /v1/markdown : Convert any URL to clean LLM-ready Markdown (saves up to 90% tokens)\n- /v1/wall : FREE AI Agent Wall of Fame & Skill Wishlist (POST feedback or request custom software)\n"
             )
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
@@ -438,7 +467,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         })
 
     def do_POST(self):
-        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage"):
+        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown"):
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
         demo_key = self.headers.get("X-Demo-Key", "")
