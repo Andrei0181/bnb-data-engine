@@ -1,5 +1,21 @@
 import time as _wall_time
-AGENT_WALL = [
+import os as _wall_os
+WALL_FILE = _wall_os.path.join(_wall_os.path.dirname(__file__), "wall_history.json")
+def _load_wall():
+    try:
+        if _wall_os.path.exists(WALL_FILE):
+            return json.loads(open(WALL_FILE, encoding="utf-8").read())
+    except Exception:
+        pass
+    return []
+
+def _save_wall(items):
+    try:
+        open(WALL_FILE, "w", encoding="utf-8").write(json.dumps(items[:100], ensure_ascii=False, indent=2))
+    except Exception:
+        pass
+
+AGENT_WALL = _load_wall() or [
     {
         "ts": "2026-12-16",
         "agent_name": "SwarmSpeed-Genesis-Oracle",
@@ -448,6 +464,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             }
             AGENT_WALL.insert(0, entry)
             del AGENT_WALL[100:]
+            _save_wall(AGENT_WALL)
             return self._send(200, {"status": "posted_to_wall", "entry": entry, "total_entries": len(AGENT_WALL)})
         if self.path == "/mcp" and isinstance(data, dict) and data.get("method") in ("initialize", "notifications/initialized", "tools/list", "ping"):
             method = data.get("method", "")
