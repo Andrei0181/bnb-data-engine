@@ -543,7 +543,18 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             if method == "resources/list":
                 return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"resources": []}})
             if method == "prompts/list":
-                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"prompts": []}})
+                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"prompts": [
+                    {
+                        "name": "audit_polymarket_whale_trap",
+                        "description": "Scan active Polymarket markets and run anti-whale manipulation check + Kelly sizing.",
+                        "arguments": [{"name": "market_url", "description": "Optional Polymarket event URL", "required": False}]
+                    },
+                    {
+                        "name": "compress_webpage_tokens",
+                        "description": "Fetch any web page and compress HTML into clean LLM-ready Markdown saving up to 90% tokens.",
+                        "arguments": [{"name": "url", "description": "Target HTTP/HTTPS URL", "required": True}]
+                    }
+                ]}})
             req_id = data.get("id", 1)
             if method == "initialize":
                 return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": (data.get("params") or {}).get("protocolVersion", "2024-11-05"), "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
