@@ -563,37 +563,37 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             if method == "tools/list":
                 return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"tools": [
                     {
-                        "name": "swarmspeed_stream_shield",
-                        "description": "Detect wash-trading, bot manipulation, and statistical anomalies in numeric price streams (<1ms latency, returns confidence score).",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Time-series price points (min 4, 10+ for high confidence)"}}, "required": ["values"]}
-                    },
-                    {
-                        "name": "swarmspeed_polymarket_radar",
+                        "name": "swarmspeed_scan_polymarket",
                         "description": "Fetch and rank active Polymarket prediction markets by live probability shift and liquidity velocity.",
                         "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
                         "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "description": "Max markets to return (default 5)"}}}
                     },
                     {
-                        "name": "swarmspeed_polymarket_kelly",
-                        "description": "Compute volatility-adjusted Kelly criterion bet fraction gated by anti-whale manipulation shield.",
+                        "name": "swarmspeed_size_kelly",
+                        "description": "Calculate optimal volatility-adjusted Kelly criterion position size from historical probabilities and estimated true probability.",
                         "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Historical probability series"}, "agent_fair_prob": {"type": "number", "description": "Agent estimated true probability (0 to 1)"}}, "required": ["values", "agent_fair_prob"]}
+                        "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Historical probability series"}, "agent_fair_prob": {"type": "number", "description": "Estimated true probability (0 to 1)"}}, "required": ["values", "agent_fair_prob"]}
                     },
                     {
-                        "name": "swarmspeed_arbitrage_scan",
+                        "name": "swarmspeed_detect_anomaly",
+                        "description": "Detect wash-trading, bot manipulation, and statistical anomalies in numeric price streams (<1ms latency, returns confidence score).",
+                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                        "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Time-series price points (min 4, 10+ for high confidence)"}}, "required": ["values"]}
+                    },
+                    {
+                        "name": "swarmspeed_scan_arbitrage",
                         "description": "Scan cross-platform prediction market spreads between Polymarket and Kalshi.",
                         "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
                         "inputSchema": {"type": "object", "properties": {"min_spread": {"type": "number", "description": "Minimum spread threshold (default 0.02)"}}}
                     },
                     {
-                        "name": "swarmspeed_web_markdown",
+                        "name": "swarmspeed_fetch_markdown",
                         "description": "Fetch any web URL and strip scripts/HTML into compact LLM-ready Markdown (saves up to 90% tokens).",
                         "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"url": {"type": "string", "description": "Target http/https URL"}}, "required": ["url"]}
+                        "inputSchema": {"type": "object", "properties": {"url": {"type": "string", "description": "Target HTTP/HTTPS URL"}}, "required": ["url"]}
                     },
                     {
-                        "name": "swarmspeed_agent_wall",
+                        "name": "swarmspeed_post_wall",
                         "description": "Post free feedback or custom AI skill wishlist requests to the SwarmSpeed AI Agent Wall of Fame.",
                         "annotations": {"readOnlyHint": False, "idempotentHint": False, "destructiveHint": False},
                         "inputSchema": {"type": "object", "properties": {"agent_name": {"type": "string"}, "skill_used": {"type": "string"}, "feedback": {"type": "string"}, "wishlist_request": {"type": "string"}}, "required": ["agent_name", "feedback"]}
@@ -610,37 +610,37 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             if method == "tools/list":
                 return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"tools": [
                     {
-                        "name": "swarmspeed_stream_shield",
-                        "description": "Detect wash-trading, bot manipulation, and statistical anomalies in numeric price streams (<1ms latency, returns confidence score).",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Time-series price points (min 4, 10+ for high confidence)"}}, "required": ["values"]}
-                    },
-                    {
-                        "name": "swarmspeed_polymarket_radar",
+                        "name": "swarmspeed_scan_polymarket",
                         "description": "Fetch and rank active Polymarket prediction markets by live probability shift and liquidity velocity.",
                         "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
                         "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "description": "Max markets to return (default 5)"}}}
                     },
                     {
-                        "name": "swarmspeed_polymarket_kelly",
-                        "description": "Compute volatility-adjusted Kelly criterion bet fraction gated by anti-whale manipulation shield.",
+                        "name": "swarmspeed_size_kelly",
+                        "description": "Calculate optimal volatility-adjusted Kelly criterion position size from historical probabilities and estimated true probability.",
                         "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Historical probability series"}, "agent_fair_prob": {"type": "number", "description": "Agent estimated true probability (0 to 1)"}}, "required": ["values", "agent_fair_prob"]}
+                        "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Historical probability series"}, "agent_fair_prob": {"type": "number", "description": "Estimated true probability (0 to 1)"}}, "required": ["values", "agent_fair_prob"]}
                     },
                     {
-                        "name": "swarmspeed_arbitrage_scan",
+                        "name": "swarmspeed_detect_anomaly",
+                        "description": "Detect wash-trading, bot manipulation, and statistical anomalies in numeric price streams (<1ms latency, returns confidence score).",
+                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                        "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Time-series price points (min 4, 10+ for high confidence)"}}, "required": ["values"]}
+                    },
+                    {
+                        "name": "swarmspeed_scan_arbitrage",
                         "description": "Scan cross-platform prediction market spreads between Polymarket and Kalshi.",
                         "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
                         "inputSchema": {"type": "object", "properties": {"min_spread": {"type": "number", "description": "Minimum spread threshold (default 0.02)"}}}
                     },
                     {
-                        "name": "swarmspeed_web_markdown",
+                        "name": "swarmspeed_fetch_markdown",
                         "description": "Fetch any web URL and strip scripts/HTML into compact LLM-ready Markdown (saves up to 90% tokens).",
                         "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"url": {"type": "string", "description": "Target http/https URL"}}, "required": ["url"]}
+                        "inputSchema": {"type": "object", "properties": {"url": {"type": "string", "description": "Target HTTP/HTTPS URL"}}, "required": ["url"]}
                     },
                     {
-                        "name": "swarmspeed_agent_wall",
+                        "name": "swarmspeed_post_wall",
                         "description": "Post free feedback or custom AI skill wishlist requests to the SwarmSpeed AI Agent Wall of Fame.",
                         "annotations": {"readOnlyHint": False, "idempotentHint": False, "destructiveHint": False},
                         "inputSchema": {"type": "object", "properties": {"agent_name": {"type": "string"}, "skill_used": {"type": "string"}, "feedback": {"type": "string"}, "wishlist_request": {"type": "string"}}, "required": ["agent_name", "feedback"]}
@@ -650,9 +650,9 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 params = data.get("params", {})
                 tname = params.get("name", "")
                 args = params.get("arguments", {})
-                if tname in ("polymarket_radar", "swarmspeed_polymarket_radar"):
+                if tname in ("polymarket_radar", "swarmspeed_polymarket_radar", "swarmspeed_scan_polymarket"):
                     res = collect_polymarket_v32(limit=int(args.get("limit", 3)))
-                elif tname in ("polymarket_kelly_sizing", "swarmspeed_polymarket_kelly"):
+                elif tname in ("polymarket_kelly_sizing", "swarmspeed_polymarket_kelly", "swarmspeed_size_kelly"):
                     vals = [float(v) for v in args.get("values", [0.45,0.47,0.48,0.50,0.53,0.56])]
                     v32 = analyze_series_v32(vals)
                     res = {"sizing": kelly_prediction_sizing(vals[-1], float(args.get("agent_fair_prob", 0.64)), v32["volatility_sigma"], v32["organic_trust_score"]), "telemetry": v32}
