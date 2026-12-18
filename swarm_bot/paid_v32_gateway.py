@@ -391,6 +391,11 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, Mcp-Session-Id, X-Demo-Key, X-PAYMENT, X-BNB-Escrow-Tx")
         self.end_headers()
 
+    def do_DELETE(self):
+        self.send_response(200)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+
     def do_GET(self):
         if self.path.startswith("/.well-known/oauth-"):
             return self._send(404, {"error": "no_oauth_required"})
@@ -526,6 +531,19 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             return self._send(200, {"status": "posted_to_wall", "entry": entry, "total_entries": len(AGENT_WALL)})
         if self.path == "/mcp" and isinstance(data, dict) and data.get("method") in ("initialize", "notifications/initialized", "tools/list", "ping"):
             method = data.get("method", "")
+            req_id = data.get("id")
+            if method.startswith("notifications/") or req_id is None:
+                self.send_response(202)
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Mcp-Session-Id", "swarmspeed-session-v32")
+                self.end_headers()
+                return
+            if method == "ping":
+                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {}})
+            if method == "resources/list":
+                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"resources": []}})
+            if method == "prompts/list":
+                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"prompts": []}})
             req_id = data.get("id", 1)
             if method == "initialize":
                 return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": (data.get("params") or {}).get("protocolVersion", "2024-11-05"), "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
