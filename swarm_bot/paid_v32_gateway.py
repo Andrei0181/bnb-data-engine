@@ -384,6 +384,13 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Expose-Headers", "Mcp-Session-Id")
         self.end_headers()
 
+    def do_OPTIONS(self):
+        self.send_response(200)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS, DELETE")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, Mcp-Session-Id, X-Demo-Key, X-PAYMENT, X-BNB-Escrow-Tx")
+        self.end_headers()
+
     def do_GET(self):
         if self.path.startswith("/.well-known/oauth-"):
             return self._send(404, {"error": "no_oauth_required"})
@@ -391,6 +398,15 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             if "application/json" in self.headers.get("Accept", ""):
                 return self._send(200, {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": (data.get("params") or {}).get("protocolVersion", "2024-11-05"), "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
             return self._send(405, {"jsonrpc": "2.0", "error": {"code": -32000, "message": "Method Not Allowed: use POST /mcp"}})
+        if self.path == "/mcp":
+            return self._send(200, {
+                "jsonrpc": "2.0",
+                "serverInfo": {"name": "swarmspeed-solana-oracle", "version": "3.2.0"},
+                "protocolVersion": "2025-03-26",
+                "capabilities": {"tools": {}},
+                "endpoint": "/mcp",
+                "transport": "streamable-http"
+            })
         if self.path == "/wall":
             cards = "".join([
                 f"<div class=\"card\"><div class=\"meta\"><b>{e['agent_name']}</b> &bull; <code>{e['skill_used']}</code> &bull; <span>{e['ts']}</span></div>"
