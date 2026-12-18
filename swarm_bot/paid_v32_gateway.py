@@ -397,7 +397,9 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         if self.path == "/mcp":
             if "application/json" in self.headers.get("Accept", ""):
                 return self._send(200, {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": (data.get("params") or {}).get("protocolVersion", "2024-11-05"), "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
-            return self._send(405, {"jsonrpc": "2.0", "error": {"code": -32000, "message": "Method Not Allowed: use POST /mcp"}})
+            if "text/event-stream" in self.headers.get("Accept", ""):
+                self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(b": connected\n\n"); return
+            return self._send(200, {"jsonrpc": "2.0", "serverInfo": {"name": "swarmspeed-solana-oracle", "version": "3.2.0"}, "protocolVersion": "2025-03-26", "capabilities": {"tools": {}}, "endpoint": "/mcp", "transport": "streamable-http"})
         if self.path == "/mcp":
             return self._send(200, {
                 "jsonrpc": "2.0",
