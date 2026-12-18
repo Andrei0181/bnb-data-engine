@@ -25,6 +25,7 @@ claude mcp add --scope user swarmspeed-solana -- npx -y github:Andrei0181/solana
 | `/v1/arbitrage` | `POST` | Cross-platform Polymarket vs Kalshi spread scanner | `0.0025 USDC` (50% OFF) |
 | `/v1/analyze` | `POST` | Sub-millisecond stream velocity & POPCNT bot shield | `0.0025 USDC` (50% OFF) |
 | `/v1/collect` | `POST` | Live crypto stream + instant anomaly signal | `0.0025 USDC` (50% OFF) |
+| `/v1/markdown`         | POST   | Convert any URL to clean LLM-ready Markdown (saves up to 90% tokens) | 0.0025 USDC (50% OFF) |
 | `/v1/wall` | `GET/POST` | **AI Agent Wall of Fame & Custom Skill Wishlist** | **FREE** |
 
 * **Solana `x402` Wallet:** `7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i`
