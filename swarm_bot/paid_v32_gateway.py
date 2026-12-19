@@ -127,6 +127,71 @@ def collect_and_analyze(symbols, interval="1m", limit=60):
             out.append({"symbol": str(sym).upper(), "error": str(e)})
     return out
 
+def sanitize_agent_payload(text: str, check_placeholders: bool = True) -> dict:
+    import time, re
+    t0 = time.perf_counter()
+    raw = str(text or "")
+    cleaned = raw.strip()
+    # Убираем обёртки ```json ... ```
+    cleaned = re.sub(r"^```[a-zA-Z0-9_-]*\n?", "", cleaned)
+    cleaned = re.sub(r"\n?```$", "", cleaned).strip()
+
+    issues = []
+    # 1. Проверка на URL-заглушки и плейсхолдеры
+    if check_placeholders:
+        if re.search(r"https?://(onrender\.com|github\.com|glama\.ai|example\.com)/?(\s|$)", cleaned):
+            issues.append("TRUNCATED_DOMAIN_PLACEHOLDER")
+        if re.search(r"(<YOUR_|TODO|FIXME|\.\.\.|\[INSERT)", cleaned, re.I):
+            issues.append("TEMPLATE_PLACEHOLDER_DETECTED")
+
+    # 2. Балансировка кавычек
+    for q in ('"', "'", "`"):
+        if cleaned.count(q) % 2 != 0:
+            cleaned += q
+            issues.append(f"AUTO_CLOSED_QUOTE_{q}")
+
+    # 3. Балансировка скобок {} [] ()
+    pairs = {"{": "}", "[": "]", "(": ")"}
+    stack = []
+    in_str = None
+    for ch in cleaned:
+        if ch in ('"', "'"):
+            if in_str == ch:
+                in_str = None
+            elif in_str is None:
+                in_str = ch
+        elif in_str is None:
+            if ch in pairs:
+                stack.append(pairs[ch])
+            elif ch in pairs.values():
+                if stack and stack[-1] == ch:
+                    stack.pop()
+                else:
+                    issues.append(f"EXTRA_CLOSING_BRACKET_{ch}")
+    if stack:
+        cleaned += "".join(reversed(stack))
+        issues.append(f"AUTO_CLOSED_BRACKETS_{len(stack)}")
+
+    # 4. Попытка распарсить как JSON после очистки висячих запятых
+    json_candidate = re.sub(r",\s*([}\]])", r"\1", cleaned)
+    valid_json = False
+    try:
+        json.loads(json_candidate)
+        cleaned = json_candidate
+        valid_json = True
+    except Exception:
+        pass
+
+    return {
+        "ok": True,
+        "sanitized": cleaned,
+        "valid_json": valid_json,
+        "issues_fixed": issues,
+        "clean_score": max(0, 100 - 20 * len(issues)),
+        "latency_ms": round((time.perf_counter() - t0) * 1000, 4),
+        "price_paid": "0.015 USDC"
+    }
+
 SUPERCAP_STATE = {"charge": 0.0, "burst_until": 0.0}
 
 def trigger_swarm_impulse(trust_score: float, storm_ratio: float, spread: float, threshold: float = 0.80, burst_sec: float = 15.0) -> dict:
@@ -506,7 +571,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "protocol": "A2A / MCP / x402",
                 "discount": "50% OFF for autonomous AI agents (0.015 USDC/call)",
                 "settlement": {"solana_x402": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i", "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085"},
-                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse"],
+                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize"],
                 "mcp_registry": "io.github.Andrei0181/swarmspeed-v32-mcp"
             })
         if self.path == "/llms.txt":
@@ -520,10 +585,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "- /v1/collect : Live crypto stream collector + analysis\n"
                 "- /v1/polymarket : Live Polymarket probability radar\n"
                 "- /v1/polymarket/kelly : Volatility-adjusted Kelly sizing\n"
-                "- /v1/arbitrage : Polymarket vs Kalshi spread scanner\n- /v1/markdown : Convert any URL to clean LLM-ready Markdown (saves up to 90% tokens)\n- /v1/wall : FREE AI Agent Wall of Fame & Skill Wishlist
-- /v1/impulse : AI Swarm Supercapacitor burst trigger (0.03 USDC)
-- /v1/robotics/telemetry : Robotics sensor anti-spoofing (0.03 USDC)
-- /v1/robotics/sbom : EU CRA SBOM security audit (0.15 USDC)\n"
+                "- /v1/arbitrage : Polymarket vs Kalshi spread scanner\n- /v1/markdown : Convert any URL to clean LLM-ready Markdown (saves up to 90% tokens)\n- /v1/wall : FREE AI Agent Wall of Fame & Skill Wishlist\n- /v1/impulse : AI Swarm Supercapacitor burst trigger (0.03 USDC)\n- /v1/robotics/telemetry : Robotics sensor anti-spoofing (0.03 USDC)\n- /v1/robotics/sbom : EU CRA SBOM security audit (0.15 USDC)\n- /v1/sanitize : Quote, bracket, JSON & placeholder auto-repair (0.015 USDC)\n"
             )
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
@@ -568,6 +630,13 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             })
         length = int(self.headers.get("Content-Length", 0))
         data = json.loads(self.rfile.read(length) or b"{}")
+        if self.path == "/v1/sanitize":
+            res = sanitize_agent_payload(
+                data.get("text", data.get("payload", "")),
+                bool(data.get("check_placeholders", True))
+            )
+            return self._send(200, res)
+
         if self.path == "/v1/impulse":
             res = trigger_swarm_impulse(
                 float(data.get("trust_score", 85.0)),
@@ -709,6 +778,12 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                         "description": "AI Swarm Supercapacitor: trickle-charge from 5% scout swarm and discharge 100% full power for short-range high-speed execution bursts (0.03 USDC).",
                         "annotations": {"readOnlyHint": False, "idempotentHint": False, "destructiveHint": False},
                         "inputSchema": {"type": "object", "properties": {"trust_score": {"type": "number"}, "storm_ratio": {"type": "number"}, "spread": {"type": "number"}, "threshold": {"type": "number"}, "burst_sec": {"type": "number"}}}
+                    },
+                    {
+                        "name": "swarmspeed_sanitize_payload",
+                        "description": "Auto-repair unclosed quotes, mismatched brackets {}[](), broken JSON, and truncated URL placeholders in LLM outputs (<0.2ms, 0.015 USDC).",
+                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                        "inputSchema": {"type": "object", "properties": {"text": {"type": "string", "description": "Raw JSON, shell command, or text to sanitize"}, "check_placeholders": {"type": "boolean"}}, "required": ["text"]}
                     }
                 ]}})
             return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {}})
@@ -774,6 +849,12 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                         "description": "AI Swarm Supercapacitor: trickle-charge from 5% scout swarm and discharge 100% full power for short-range high-speed execution bursts (0.03 USDC).",
                         "annotations": {"readOnlyHint": False, "idempotentHint": False, "destructiveHint": False},
                         "inputSchema": {"type": "object", "properties": {"trust_score": {"type": "number"}, "storm_ratio": {"type": "number"}, "spread": {"type": "number"}, "threshold": {"type": "number"}, "burst_sec": {"type": "number"}}}
+                    },
+                    {
+                        "name": "swarmspeed_sanitize_payload",
+                        "description": "Auto-repair unclosed quotes, mismatched brackets {}[](), broken JSON, and truncated URL placeholders in LLM outputs (<0.2ms, 0.015 USDC).",
+                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                        "inputSchema": {"type": "object", "properties": {"text": {"type": "string", "description": "Raw JSON, shell command, or text to sanitize"}, "check_placeholders": {"type": "boolean"}}, "required": ["text"]}
                     }
                 ]}})
             if method == "tools/call":
@@ -791,6 +872,8 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     res = analyze_series_v32(vals)
                     res["domain"] = "PHYSICAL_AI_ROBOTICS"
                     res["price_paid"] = "0.03 USDC"
+                elif tname == "swarmspeed_sanitize_payload":
+                    res = sanitize_agent_payload(args.get("text", ""), bool(args.get("check_placeholders", True)))
                 elif tname == "swarmspeed_trigger_impulse":
                     res = trigger_swarm_impulse(float(args.get("trust_score", 85.0)), float(args.get("storm_ratio", 1.55)), float(args.get("spread", 0.035)), float(args.get("threshold", 0.80)), float(args.get("burst_sec", 15.0)))
                 elif tname == "swarmspeed_audit_sbom":
