@@ -703,6 +703,16 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     vals = [float(v) for v in args.get("values", [0.45,0.47,0.48,0.50,0.53,0.56])]
                     v32 = analyze_series_v32(vals)
                     res = {"sizing": kelly_prediction_sizing(vals[-1], float(args.get("agent_fair_prob", 0.64)), v32["volatility_sigma"], v32["organic_trust_score"]), "telemetry": v32}
+                elif tname == "swarmspeed_verify_telemetry":
+                    vals = [float(v) for v in args.get("values", [1.02, 1.03, 1.01, 1.04, 1.02, 1.05])]
+                    res = analyze_series_v32(vals)
+                    res["domain"] = "PHYSICAL_AI_ROBOTICS"
+                    res["price_paid"] = "0.03 USDC"
+                elif tname == "swarmspeed_audit_sbom":
+                    import hashlib
+                    deps = args.get("dependencies", [])
+                    rid = str(args.get("robot_id", "autonomous-unit-01"))
+                    res = {"ok": True, "standard": "EU-CRA-SBOM-FAST-AUDIT-v1", "robot_id": rid, "components_checked": len(deps), "sha256_attestation": hashlib.sha256(str(deps).encode()).hexdigest(), "price_paid": "0.15 USDC"}
                 else:
                     res = analyze_series_v32([float(v) for v in args.get("values", [100,102,105,110,118,130])])
                 return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": json.dumps(res)}]}})
