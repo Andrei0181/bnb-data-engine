@@ -2,7 +2,7 @@
 
 ## 1. Полная визитка (для письма / форума / GitHub)
 
-**SwarmSpeed AI Oracle** — антифрод-щит от манипуляций китов, безопасный расчёт ставки Келли и сжатие веб-страниц в Markdown для ИИ-агентов (`<1 мс`, `0.0025 USDC` за вызов).
+**SwarmSpeed AI Oracle** — антифрод-щит от манипуляций китов, безопасный расчёт ставки Келли и сжатие веб-страниц в Markdown для ИИ-агентов (`<1 мс`, `0.015 USDC` за вызов).
 
 ### Проверенные ссылки (всё онлайн 24/7)
 - **Облачный API-шлюз и витрина:** https://bnb-data-engine.onrender.com
@@ -12,7 +12,7 @@
 - **Репозиторий MCP-пакета и плагинов (ElizaOS / Solana Agent Kit):** https://github.com/Andrei0181/solana-ai-swarm-agent
 - **Репозиторий ядра шлюза:** https://github.com/Andrei0181/bnb-data-engine
 
-### 6 активных MCP-инструментов и REST-эндпоинтов (`0.0025 USDC/вызов`)
+### 6 активных MCP-инструментов и REST-эндпоинтов (`0.015 USDC/вызов`)
 1. `swarmspeed_polymarket_kelly` (`POST /v1/polymarket/kelly`) — расчёт безопасной ставки Келли с фильтром манипуляций китов.
 2. `swarmspeed_stream_shield` (`POST /v1/analyze`) — детектор накрутки ботов и аномалий в потоках цен (**минимум 4 точки; от 10 точек — `confidence: high`**).
 3. `swarmspeed_polymarket_radar` (`POST /v1/polymarket`) — радар скорости изменения вероятностей на Polymarket.
@@ -27,7 +27,7 @@
 
 ## 2. Короткая визитка для мессенджера (Telegram / X / Discord)
 
-🛡️ **SwarmSpeed AI Oracle** — защита ботов от манипуляций китов, безопасный Kelly sizing и сжатие сайтов в Markdown для ИИ-агентов (`<1 мс`, `0.0025 USDC/вызов`).
+🛡️ **SwarmSpeed AI Oracle** — защита ботов от манипуляций китов, безопасный Kelly sizing и сжатие сайтов в Markdown для ИИ-агентов (`<1 мс`, `0.015 USDC/вызов`).
 
 • **API и витрина:** https://bnb-data-engine.onrender.com
 • **MCP в 1 строку:** `claude mcp add --scope user swarmspeed-solana -- npx -y github:Andrei0181/solana-ai-swarm-agent`
