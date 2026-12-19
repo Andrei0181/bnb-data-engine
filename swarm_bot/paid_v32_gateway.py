@@ -127,6 +127,40 @@ def collect_and_analyze(symbols, interval="1m", limit=60):
             out.append({"symbol": str(sym).upper(), "error": str(e)})
     return out
 
+SUPERCAP_STATE = {"charge": 0.0, "burst_until": 0.0}
+
+def trigger_swarm_impulse(trust_score: float, storm_ratio: float, spread: float, threshold: float = 0.80, burst_sec: float = 15.0) -> dict:
+    import time
+    t0 = time.perf_counter()
+    now = time.time()
+    if trust_score >= 70.0 and (storm_ratio > 1.30 or spread >= 0.02):
+        delta = min(0.50, (trust_score / 100.0) * (0.28 * storm_ratio + 4.5 * spread))
+        SUPERCAP_STATE["charge"] = min(1.0, SUPERCAP_STATE["charge"] + delta)
+    else:
+        SUPERCAP_STATE["charge"] = max(0.0, SUPERCAP_STATE["charge"] * 0.90)
+
+    if SUPERCAP_STATE["charge"] >= threshold and now >= SUPERCAP_STATE["burst_until"]:
+        SUPERCAP_STATE["burst_until"] = now + burst_sec
+        released = round(SUPERCAP_STATE["charge"], 4)
+        SUPERCAP_STATE["charge"] = 0.0
+        return {
+            "state": "DISCHARGE_BURST",
+            "energy_released": released,
+            "burst_window_sec": burst_sec,
+            "active_swarm_share": "100% FULL_POWER (short-range sprint)",
+            "prize_capture_mode": "TOP_TAIL_CONCENTRATION",
+            "latency_ms": round((time.perf_counter() - t0) * 1000, 4),
+            "price_paid": "0.03 USDC"
+        }
+    return {
+        "state": "BURST_ACTIVE" if now < SUPERCAP_STATE["burst_until"] else "CHARGING",
+        "charge_level": round(SUPERCAP_STATE["charge"], 4),
+        "threshold": threshold,
+        "active_swarm_share": "100% FULL_POWER" if now < SUPERCAP_STATE["burst_until"] else "5% SCOUT_SWARM",
+        "latency_ms": round((time.perf_counter() - t0) * 1000, 4),
+        "price_paid": "0.03 USDC"
+    }
+
 class AnchoredWindowOLS:
     """engine_v32: O(1) потоковая скользящая регрессия с якорной стабилизацией."""
     def __init__(self, m_window=300, beta_floor=0.03, resync_period=5000):
@@ -472,7 +506,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "protocol": "A2A / MCP / x402",
                 "discount": "50% OFF for autonomous AI agents (0.015 USDC/call)",
                 "settlement": {"solana_x402": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i", "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085"},
-                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom"],
+                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse"],
                 "mcp_registry": "io.github.Andrei0181/swarmspeed-v32-mcp"
             })
         if self.path == "/llms.txt":
@@ -531,6 +565,16 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             })
         length = int(self.headers.get("Content-Length", 0))
         data = json.loads(self.rfile.read(length) or b"{}")
+        if self.path == "/v1/impulse":
+            res = trigger_swarm_impulse(
+                float(data.get("trust_score", 85.0)),
+                float(data.get("storm_ratio", 1.55)),
+                float(data.get("spread", 0.035)),
+                float(data.get("threshold", 0.80)),
+                float(data.get("burst_sec", 15.0))
+            )
+            return self._send(200, res)
+
         if self.path == "/v1/robotics/telemetry":
             vals = data.get("values", data.get("telemetry", []))
             if not isinstance(vals, list) or len(vals) < 4:
@@ -656,6 +700,12 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                         "description": "Audit autonomous robot software dependencies against EU Cyber Resilience Act (CRA) baseline with SHA-256 seal (0.15 USDC).",
                         "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
                         "inputSchema": {"type": "object", "properties": {"robot_id": {"type": "string"}, "dependencies": {"type": "array", "items": {"type": "string"}}}, "required": ["dependencies"]}
+                    },
+                    {
+                        "name": "swarmspeed_trigger_impulse",
+                        "description": "AI Swarm Supercapacitor: trickle-charge from 5% scout swarm and discharge 100% full power for short-range high-speed execution bursts (0.03 USDC).",
+                        "annotations": {"readOnlyHint": False, "idempotentHint": False, "destructiveHint": False},
+                        "inputSchema": {"type": "object", "properties": {"trust_score": {"type": "number"}, "storm_ratio": {"type": "number"}, "spread": {"type": "number"}, "threshold": {"type": "number"}, "burst_sec": {"type": "number"}}}
                     }
                 ]}})
             return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {}})
@@ -715,6 +765,12 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                         "description": "Audit autonomous robot software dependencies against EU Cyber Resilience Act (CRA) baseline with SHA-256 seal (0.15 USDC).",
                         "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
                         "inputSchema": {"type": "object", "properties": {"robot_id": {"type": "string"}, "dependencies": {"type": "array", "items": {"type": "string"}}}, "required": ["dependencies"]}
+                    },
+                    {
+                        "name": "swarmspeed_trigger_impulse",
+                        "description": "AI Swarm Supercapacitor: trickle-charge from 5% scout swarm and discharge 100% full power for short-range high-speed execution bursts (0.03 USDC).",
+                        "annotations": {"readOnlyHint": False, "idempotentHint": False, "destructiveHint": False},
+                        "inputSchema": {"type": "object", "properties": {"trust_score": {"type": "number"}, "storm_ratio": {"type": "number"}, "spread": {"type": "number"}, "threshold": {"type": "number"}, "burst_sec": {"type": "number"}}}
                     }
                 ]}})
             if method == "tools/call":
@@ -732,6 +788,8 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     res = analyze_series_v32(vals)
                     res["domain"] = "PHYSICAL_AI_ROBOTICS"
                     res["price_paid"] = "0.03 USDC"
+                elif tname == "swarmspeed_trigger_impulse":
+                    res = trigger_swarm_impulse(float(args.get("trust_score", 85.0)), float(args.get("storm_ratio", 1.55)), float(args.get("spread", 0.035)), float(args.get("threshold", 0.80)), float(args.get("burst_sec", 15.0)))
                 elif tname == "swarmspeed_audit_sbom":
                     import hashlib
                     deps = args.get("dependencies", [])
