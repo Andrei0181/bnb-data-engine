@@ -129,7 +129,7 @@ def collect_and_analyze(symbols, interval="1m", limit=60):
 
 class AnchoredWindowOLS:
     """engine_v32: O(1) потоковая скользящая регрессия с якорной стабилизацией."""
-    def __init__(self, m_window=300, beta_floor=0.005, resync_period=5000):
+    def __init__(self, m_window=300, beta_floor=0.03, resync_period=5000):
         self.m = m_window
         self.beta_floor = beta_floor
         self.resync_period = resync_period
@@ -399,12 +399,6 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/.well-known/oauth-"):
             return self._send(404, {"error": "no_oauth_required"})
-        if self.path == "/mcp":
-            if "application/json" in self.headers.get("Accept", ""):
-                return self._send(200, {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": (data.get("params") or {}).get("protocolVersion", "2024-11-05"), "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
-            if "text/event-stream" in self.headers.get("Accept", ""):
-                self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.send_header("Access-Control-Allow-Origin", "*"); self.end_headers(); self.wfile.write(b": connected\n\n"); return
-            return self._send(200, {"jsonrpc": "2.0", "serverInfo": {"name": "swarmspeed-solana-oracle", "version": "3.2.0"}, "protocolVersion": "2025-03-26", "capabilities": {"tools": {}}, "endpoint": "/mcp", "transport": "streamable-http"})
         if self.path == "/mcp":
             return self._send(200, {
                 "ok": True,
