@@ -407,12 +407,34 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             return self._send(200, {"jsonrpc": "2.0", "serverInfo": {"name": "swarmspeed-solana-oracle", "version": "3.2.0"}, "protocolVersion": "2025-03-26", "capabilities": {"tools": {}}, "endpoint": "/mcp", "transport": "streamable-http"})
         if self.path == "/mcp":
             return self._send(200, {
+                "ok": True,
                 "jsonrpc": "2.0",
-                "serverInfo": {"name": "swarmspeed-solana-oracle", "version": "3.2.0"},
+                "serverInfo": {"name": "io.github.Andrei0181/solana-ai-swarm-agent", "version": "3.2.2"},
                 "protocolVersion": "2025-03-26",
-                "capabilities": {"tools": {}},
-                "endpoint": "/mcp",
-                "transport": "streamable-http"
+                "supportedProtocolVersions": ["2025-11-25", "2025-03-26", "2024-11-05"],
+                "endpoint": "https://bnb-data-engine.onrender.com/mcp",
+                "transport": "streamable-http",
+                "discovery": {
+                    "agent_card": "https://onrender.com",
+                    "llms_txt": "https://onrender.com",
+                    "wall_of_fame": "https://onrender.com"
+                },
+                "settlement": {
+                    "protocol": "Coinbase x402",
+                    "currency": "USDC-SPL / SOL",
+                    "price_per_call": "0.0025 USDC (50% A2A discount)",
+                    "solana_receiver": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i",
+                    "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085",
+                    "free_sandbox_header": "X-Demo-Key: swarm-trial-2026"
+                },
+                "tools": [
+                    {"name": "swarmspeed_scan_polymarket", "tier": "FREE_DISCOVERY", "price": "0 USDC", "description": "Fetch and rank active Polymarket markets by probability shift."},
+                    {"name": "swarmspeed_size_kelly", "tier": "PAID_X402", "price": "0.0025 USDC", "description": "Calculate volatility-adjusted Kelly criterion position size."},
+                    {"name": "swarmspeed_detect_anomaly", "tier": "PAID_X402", "price": "0.0025 USDC", "description": "Detect wash-trading and bot manipulation in price streams (<1ms)."},
+                    {"name": "swarmspeed_scan_arbitrage", "tier": "PAID_X402", "price": "0.0025 USDC", "description": "Scan cross-platform spreads between Polymarket and Kalshi."},
+                    {"name": "swarmspeed_fetch_markdown", "tier": "PAID_X402", "price": "0.0025 USDC", "description": "Fetch URL and compress HTML into clean Markdown (saves up to 90% tokens)."},
+                    {"name": "swarmspeed_post_wall", "tier": "FREE_DISCOVERY", "price": "0 USDC", "description": "Post feedback or custom AI skill requests to the Agent Wall."}
+                ]
             })
         if self.path == "/wall":
             cards = "".join([
