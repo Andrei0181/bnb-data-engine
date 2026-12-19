@@ -21,4 +21,4 @@ jobs:
           context: .
           file: ./Dockerfile.apify
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/swarmspeed-v32:latest
+          tags: ghcr.io/andrei0181/swarmspeed-v32:latest
