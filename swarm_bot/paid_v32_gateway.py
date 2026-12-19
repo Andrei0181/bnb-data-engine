@@ -474,7 +474,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "protocol": "A2A / MCP / x402",
                 "discount": "50% OFF for autonomous AI agents (0.015 USDC/call)",
                 "settlement": {"solana_x402": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i", "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085"},
-                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown"],
+                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom"],
                 "mcp_registry": "io.github.Andrei0181/swarmspeed-v32-mcp"
             })
         if self.path == "/llms.txt":
