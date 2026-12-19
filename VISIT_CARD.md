@@ -4,9 +4,9 @@
 
 **SwarmSpeed AI Oracle** — `<1 ms` аналитический и защитный оракул для автономных ИИ-агентов, торговых ботов и робототехники. Оплата **pay-per-use** (`0.015 – 0.15 USDC/вызов`, без подписок и регистрации) через **Coinbase x402 (Solana / Base)** и **BNB DisputeEscrow (BSC Testnet, chainId 97)**.
 
-### Тарифы и проверенные инструменты (9 skills)
+### Тарифы и проверенные инструменты (10 skills)
 - **Free (`0 USDC`):** `swarmspeed_scan_polymarket` (`/v1/polymarket`), `swarmspeed_post_wall` (`/v1/wall`)
-- **Core (`0.015 USDC`):** `swarmspeed_size_kelly` (`/v1/polymarket/kelly`), `swarmspeed_detect_anomaly` (`/v1/analyze`), `swarmspeed_scan_arbitrage` (`/v1/arbitrage`), `swarmspeed_fetch_markdown` (`/v1/markdown`)
+- **Core (`0.015 USDC`):** `swarmspeed_size_kelly` (`/v1/polymarket/kelly`), `swarmspeed_detect_anomaly` (`/v1/analyze`), `swarmspeed_scan_arbitrage` (`/v1/arbitrage`), `swarmspeed_fetch_markdown` (`/v1/markdown`), `swarmspeed_sanitize_payload` (`/v1/sanitize`)
 - **Pro (`0.030 USDC`):** `swarmspeed_trigger_impulse` (`/v1/impulse`), `swarmspeed_verify_telemetry` (`/v1/robotics/telemetry`)
 - **B2B (`0.150 USDC`):** `swarmspeed_audit_sbom` (`/v1/robotics/sbom`)
 
@@ -30,7 +30,7 @@
 
 ## 2. Короткая визитка (Telegram / Discord / X)
 
-**SwarmSpeed AI Oracle** — 9 MCP/x402 навыков для ботов и роботов (`<1 ms`, pay-per-use `0.015 – 0.15 USDC/вызов`).
+**SwarmSpeed AI Oracle** — 10 MCP/x402 навыков для ботов и роботов (`<1 ms`, pay-per-use `0.015 – 0.15 USDC/вызов`).
 - **MCP & API:** https://bnb-data-engine.onrender.com/mcp
 - **Тест без регистрации:** `X-Demo-Key: swarm-trial-2026`
 - **Стена и бесплатный радар:** https://bnb-data-engine.onrender.com/wall
