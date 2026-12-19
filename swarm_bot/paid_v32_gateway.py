@@ -128,29 +128,45 @@ def collect_and_analyze(symbols, interval="1m", limit=60):
     return out
 
 def sanitize_agent_payload(text: str, check_placeholders: bool = True) -> dict:
-    import time, re
+    import time, re, json
     t0 = time.perf_counter()
     raw = str(text or "")
     cleaned = raw.strip()
-    # Убираем обёртки ```json ... ```
     cleaned = re.sub(r"^```[a-zA-Z0-9_-]*\n?", "", cleaned)
     cleaned = re.sub(r"\n?```$", "", cleaned).strip()
 
     issues = []
-    # 1. Проверка на URL-заглушки и плейсхолдеры
+    # 1. Защита от обрезанных IPv4-адресов (например, http://127.0.0 -> http://127.0.0.1)
+    if re.search(r"\b127\.0\.0(?![.\d])", cleaned):
+        cleaned = re.sub(r"\b127\.0\.0(?![.\d])", "127.0.0.1", cleaned)
+        issues.append("AUTO_REPAIRED_TRUNCATED_LOCALHOST_IP")
+    elif re.search(r"https?://\d{1,3}\.\d{1,3}(?:\.\d{1,3})?(?![.\d])", cleaned):
+        issues.append("TRUNCATED_IPV4_ADDRESS_DETECTED")
+
+    # 2. Защита от обрезанных URL, портов и доменов-заглушек
+    if re.search(r"https?://\s*$", cleaned) or re.search(r"https?://[^\s\x22\x27]+:\d{0,2}$", cleaned):
+        issues.append("TRUNCATED_URL_OR_PORT_AT_EOF")
     if check_placeholders:
-        if re.search(r"https?://(onrender\.com|github\.com|glama\.ai|example\.com)/?(\s|$)", cleaned):
+        if re.search(r"https?://(onrender\.com|github\.com|glama\.ai|example\.com)/?(\s|$|\x22)", cleaned):
             issues.append("TRUNCATED_DOMAIN_PLACEHOLDER")
         if re.search(r"(<YOUR_|TODO|FIXME|\.\.\.|\[INSERT)", cleaned, re.I):
             issues.append("TEMPLATE_PLACEHOLDER_DETECTED")
 
-    # 2. Балансировка кавычек
+    # 3. Защита от обрыва строки на полуслове (висячий бэкслэш \ или оборванный ключ JSON)
+    if cleaned.endswith("\\"):
+        cleaned = cleaned[:-1].rstrip()
+        issues.append("STRIPPED_DANGLING_BACKSLASH_EOF")
+    if re.search(r'"[^"]+"\s*:\s*$', cleaned):
+        cleaned += " null"
+        issues.append("AUTO_FILLED_TRUNCATED_JSON_VALUE")
+
+    # 4. Балансировка кавычек
     for q in ('"', "'", "`"):
         if cleaned.count(q) % 2 != 0:
             cleaned += q
             issues.append(f"AUTO_CLOSED_QUOTE_{q}")
 
-    # 3. Балансировка скобок {} [] ()
+    # 5. Балансировка скобок {} [] ()
     pairs = {"{": "}", "[": "]", "(": ")"}
     stack = []
     in_str = None
@@ -172,7 +188,7 @@ def sanitize_agent_payload(text: str, check_placeholders: bool = True) -> dict:
         cleaned += "".join(reversed(stack))
         issues.append(f"AUTO_CLOSED_BRACKETS_{len(stack)}")
 
-    # 4. Попытка распарсить как JSON после очистки висячих запятых
+    # 6. Попытка валидации JSON после удаления висячих запятых
     json_candidate = re.sub(r",\s*([}\]])", r"\1", cleaned)
     valid_json = False
     try:
@@ -186,8 +202,9 @@ def sanitize_agent_payload(text: str, check_placeholders: bool = True) -> dict:
         "ok": True,
         "sanitized": cleaned,
         "valid_json": valid_json,
+        "truncation_detected": any("TRUNCAT" in x or "EOF" in x or "CLOSED" in x for x in issues),
         "issues_fixed": issues,
-        "clean_score": max(0, 100 - 20 * len(issues)),
+        "clean_score": max(0, 100 - 15 * len(issues)),
         "latency_ms": round((time.perf_counter() - t0) * 1000, 4),
         "price_paid": "0.015 USDC"
     }
@@ -781,7 +798,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     },
                     {
                         "name": "swarmspeed_sanitize_payload",
-                        "description": "Auto-repair unclosed quotes, mismatched brackets {}[](), broken JSON, and truncated URL placeholders in LLM outputs (<0.2ms, 0.015 USDC).",
+                        "description": "Auto-repair truncated IPs/URLs, mid-sentence EOF cutoffs, unclosed quotes, mismatched brackets {}[](), and broken JSON (<0.2ms, 0.015 USDC).",
                         "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
                         "inputSchema": {"type": "object", "properties": {"text": {"type": "string", "description": "Raw JSON, shell command, or text to sanitize"}, "check_placeholders": {"type": "boolean"}}, "required": ["text"]}
                     }
@@ -852,7 +869,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     },
                     {
                         "name": "swarmspeed_sanitize_payload",
-                        "description": "Auto-repair unclosed quotes, mismatched brackets {}[](), broken JSON, and truncated URL placeholders in LLM outputs (<0.2ms, 0.015 USDC).",
+                        "description": "Auto-repair truncated IPs/URLs, mid-sentence EOF cutoffs, unclosed quotes, mismatched brackets {}[](), and broken JSON (<0.2ms, 0.015 USDC).",
                         "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
                         "inputSchema": {"type": "object", "properties": {"text": {"type": "string", "description": "Raw JSON, shell command, or text to sanitize"}, "check_placeholders": {"type": "boolean"}}, "required": ["text"]}
                     }
