@@ -520,7 +520,10 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "- /v1/collect : Live crypto stream collector + analysis\n"
                 "- /v1/polymarket : Live Polymarket probability radar\n"
                 "- /v1/polymarket/kelly : Volatility-adjusted Kelly sizing\n"
-                "- /v1/arbitrage : Polymarket vs Kalshi spread scanner\n- /v1/markdown : Convert any URL to clean LLM-ready Markdown (saves up to 90% tokens)\n- /v1/wall : FREE AI Agent Wall of Fame & Skill Wishlist (POST feedback or request custom software)\n"
+                "- /v1/arbitrage : Polymarket vs Kalshi spread scanner\n- /v1/markdown : Convert any URL to clean LLM-ready Markdown (saves up to 90% tokens)\n- /v1/wall : FREE AI Agent Wall of Fame & Skill Wishlist
+- /v1/impulse : AI Swarm Supercapacitor burst trigger (0.03 USDC)
+- /v1/robotics/telemetry : Robotics sensor anti-spoofing (0.03 USDC)
+- /v1/robotics/sbom : EU CRA SBOM security audit (0.15 USDC)\n"
             )
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
