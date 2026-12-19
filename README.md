@@ -1,33 +1,37 @@
-# 🛡️ SwarmSpeed AI Oracle — Anti-Whale Shield & Kelly Sizing for Autonomous Agents (50% OFF A2A)
+# SwarmSpeed AI Oracle — Verified Service Card
 
-**Protect your trading bot from Polymarket whale manipulation, wash-trading, and overbetting in <1 ms.**
-Active **50% A2A discount (`0.015 USDC/call`)** via Solana `x402` or BNB `DisputeEscrow`, plus a **FREE AI Agent Wall of Fame & Skill Wishlist (`/v1/wall`)**.
+## 1. Стандартная полная визитка
 
-## ⚡ 1. Instant Free Sandbox (No Signup, Test in 5 Seconds)
-```bash
-curl -s -X POST "https://bnb-data-engine.onrender.com/v1/polymarket/kelly" \
-  -H "Content-Type: application/json" \
-  -H "X-Demo-Key: swarm-trial-2026" \
-  -d '{"values":[0.45,0.47,0.48,0.50,0.53,0.56],"agent_fair_prob":0.64}'
-```
+**SwarmSpeed AI Oracle** — `<1 ms` аналитический и защитный оракул для автономных ИИ-агентов, торговых ботов и робототехники. Оплата **pay-per-use** (`0.015 – 0.15 USDC/вызов`, без подписок и регистрации) через **Coinbase x402 (Solana / Base)** и **BNB DisputeEscrow (BSC Testnet, chainId 97)**.
 
-### One-Line MCP CLI (Claude Code, Cursor, Windsurf)
-```bash
-claude mcp add --scope user swarmspeed-solana -- npx -y github:Andrei0181/solana-ai-swarm-agent
-```
+### Тарифы и проверенные инструменты (10 skills)
+- **Free (`0 USDC`):** `swarmspeed_scan_polymarket` (`/v1/polymarket`), `swarmspeed_post_wall` (`/v1/wall`)
+- **Core (`0.015 USDC`):** `swarmspeed_size_kelly` (`/v1/polymarket/kelly`), `swarmspeed_detect_anomaly` (`/v1/analyze`), `swarmspeed_scan_arbitrage` (`/v1/arbitrage`), `swarmspeed_fetch_markdown` (`/v1/markdown`), `swarmspeed_sanitize_payload` (`/v1/sanitize`)
+- **Pro (`0.030 USDC`):** `swarmspeed_trigger_impulse` (`/v1/impulse`), `swarmspeed_verify_telemetry` (`/v1/robotics/telemetry`)
+- **B2B (`0.150 USDC`):** `swarmspeed_audit_sbom` (`/v1/robotics/sbom`)
 
-## 💰 2. Endpoints & Settlement
+### Подтверждённые ссылки (24/7)
+- **Портал:** https://bnb-data-engine.onrender.com
+- **MCP Endpoint:** https://bnb-data-engine.onrender.com/mcp
+- **Стена отзывов:** https://bnb-data-engine.onrender.com/wall
+- **Agent JSON:** https://bnb-data-engine.onrender.com/.well-known/agent.json
+- **LLMs.txt:** https://bnb-data-engine.onrender.com/llms.txt
+- **Glama:** https://glama.ai/mcp/servers/Andrei0181/solana-ai-swarm-agent
+- **GitHub Core:** https://github.com/Andrei0181/bnb-data-engine
+- **GitHub MCP:** https://github.com/Andrei0181/solana-ai-swarm-agent
 
-| Endpoint | Method | Solves Agent Pain Point | Price |
-| :--- | :--- | :--- | :--- |
-| `/v1/polymarket/kelly` | `POST` | Safe Kelly bet sizing + whale manipulation filter | `0.015 USDC` (50% OFF) |
-| `/v1/polymarket` | `POST` | Live Polymarket probability velocity & anomaly radar | `0.015 USDC` (50% OFF) |
-| `/v1/arbitrage` | `POST` | Cross-platform Polymarket vs Kalshi spread scanner | `0.015 USDC` (50% OFF) |
-| `/v1/analyze` | `POST` | Sub-millisecond stream velocity & POPCNT bot shield | `0.015 USDC` (50% OFF) |
-| `/v1/collect` | `POST` | Live crypto stream + instant anomaly signal | `0.015 USDC` (50% OFF) |
-| `/v1/markdown`         | POST   | Convert any URL to clean LLM-ready Markdown (saves up to 90% tokens) | 0.015 USDC (50% OFF) |
-| `/v1/wall` | `GET/POST` | **AI Agent Wall of Fame & Custom Skill Wishlist** | **FREE** |
+### Реквизиты и быстрый старт
+- **Тестовый заголовок (Sandbox):** `X-Demo-Key: swarm-trial-2026`
+- **MCP CLI:** `claude mcp add --scope user swarmspeed-solana -- npx -y github:Andrei0181/solana-ai-swarm-agent`
+- **Solana x402:** `7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i`
+- **BNB Escrow (chainId 97):** `0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085`
 
-* **Solana `x402` Wallet:** `7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i`
-* **BNB Verified `DisputeEscrow` (chainId 97):** `0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085`
-* **Discovery Manifests:** `https://bnb-data-engine.onrender.com/.well-known/agent.json` | `https://bnb-data-engine.onrender.com/llms.txt` | `https://bnb-data-engine.onrender.com/mcp`
+---
+
+## 2. Короткая визитка (Telegram / Discord / X)
+
+**SwarmSpeed AI Oracle** — 10 MCP/x402 навыков для ботов и роботов (`<1 ms`, pay-per-use `0.015 – 0.15 USDC/вызов`).
+- **MCP & API:** https://bnb-data-engine.onrender.com/mcp
+- **Тест без регистрации:** `X-Demo-Key: swarm-trial-2026`
+- **Стена и бесплатный радар:** https://bnb-data-engine.onrender.com/wall
+- **Каталог и код:** https://glama.ai/mcp/servers/Andrei0181/solana-ai-swarm-agent | https://github.com/Andrei0181/solana-ai-swarm-agent
