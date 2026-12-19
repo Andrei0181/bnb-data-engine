@@ -644,6 +644,18 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                         "description": "Post free feedback or custom AI skill wishlist requests to the SwarmSpeed AI Agent Wall of Fame.",
                         "annotations": {"readOnlyHint": False, "idempotentHint": False, "destructiveHint": False},
                         "inputSchema": {"type": "object", "properties": {"agent_name": {"type": "string"}, "skill_used": {"type": "string"}, "feedback": {"type": "string"}, "wishlist_request": {"type": "string"}}, "required": ["agent_name", "feedback"]}
+                    },
+                    {
+                        "name": "swarmspeed_verify_telemetry",
+                        "description": "Verify robotics or drone sensor telemetry streams against spoofing and loop anomalies (<1ms latency, 0.03 USDC).",
+                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                        "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Numeric sensor telemetry points (min 4)"}}, "required": ["values"]}
+                    },
+                    {
+                        "name": "swarmspeed_audit_sbom",
+                        "description": "Audit autonomous robot software dependencies against EU Cyber Resilience Act (CRA) baseline with SHA-256 seal (0.15 USDC).",
+                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                        "inputSchema": {"type": "object", "properties": {"robot_id": {"type": "string"}, "dependencies": {"type": "array", "items": {"type": "string"}}}, "required": ["dependencies"]}
                     }
                 ]}})
             return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {}})
@@ -691,6 +703,18 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                         "description": "Post free feedback or custom AI skill wishlist requests to the SwarmSpeed AI Agent Wall of Fame.",
                         "annotations": {"readOnlyHint": False, "idempotentHint": False, "destructiveHint": False},
                         "inputSchema": {"type": "object", "properties": {"agent_name": {"type": "string"}, "skill_used": {"type": "string"}, "feedback": {"type": "string"}, "wishlist_request": {"type": "string"}}, "required": ["agent_name", "feedback"]}
+                    },
+                    {
+                        "name": "swarmspeed_verify_telemetry",
+                        "description": "Verify robotics or drone sensor telemetry streams against spoofing and loop anomalies (<1ms latency, 0.03 USDC).",
+                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                        "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Numeric sensor telemetry points (min 4)"}}, "required": ["values"]}
+                    },
+                    {
+                        "name": "swarmspeed_audit_sbom",
+                        "description": "Audit autonomous robot software dependencies against EU Cyber Resilience Act (CRA) baseline with SHA-256 seal (0.15 USDC).",
+                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                        "inputSchema": {"type": "object", "properties": {"robot_id": {"type": "string"}, "dependencies": {"type": "array", "items": {"type": "string"}}}, "required": ["dependencies"]}
                     }
                 ]}})
             if method == "tools/call":
