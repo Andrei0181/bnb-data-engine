@@ -415,9 +415,9 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 "endpoint": "https://bnb-data-engine.onrender.com/mcp",
                 "transport": "streamable-http",
                 "discovery": {
-                    "agent_card": "https://onrender.com",
-                    "llms_txt": "https://onrender.com",
-                    "wall_of_fame": "https://onrender.com"
+                    "agent_card": "https://bnb-data-engine.onrender.com/.well-known/agent.json",
+                    "llms_txt": "https://bnb-data-engine.onrender.com/llms.txt",
+                    "wall_of_fame": "https://bnb-data-engine.onrender.com/wall"
                 },
                 "settlement": {
                     "protocol": "Coinbase x402",
