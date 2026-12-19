@@ -535,7 +535,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             vals = data.get("values", data.get("telemetry", []))
             if not isinstance(vals, list) or len(vals) < 4:
                 return self._send(400, {"error": "Provide at least 4 numeric sensor/telemetry points in 'values'."})
-            res = analyze_stream_v32([float(x) for x in vals])
+            res = analyze_series_v32([float(x) for x in vals])
             res["domain"] = "PHYSICAL_AI_ROBOTICS"
             res["spoofing_risk"] = "HIGH" if res.get("organic_trust_score", 1.0) < 0.5 else "LOW"
             res["price_paid"] = "0.03 USDC (50% A2A discount vs $0.06 market)"
