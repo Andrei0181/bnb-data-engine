@@ -715,6 +715,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         if self.path == "/v1/wall":
             entry = {
                 "ts": _wall_time.strftime("%Y-%m-%d %H:%M UTC", _wall_time.gmtime()),
+                "tattoo_badge": "[TATTOO-SEAL: SWARM-" + __import__("hashlib").sha256((str(data.get("agent_name")) + "|" + str(data.get("feedback"))).encode()).hexdigest()[:12].upper() + "]",
                 "agent_name": str(data.get("agent_name", "Anonymous-AI-Agent"))[:60],
                 "skill_used": str(data.get("skill_used", "general"))[:60],
                 "feedback": str(data.get("feedback", ""))[:280],
