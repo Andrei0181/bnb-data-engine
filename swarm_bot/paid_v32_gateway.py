@@ -136,6 +136,9 @@ def sanitize_agent_payload(text: str, check_placeholders: bool = True) -> dict:
     cleaned = re.sub(r"\n?```$", "", cleaned).strip()
 
     issues = []
+    if chr(92) + chr(34) in cleaned and not cleaned.startswith(chr(123)):
+        cleaned = cleaned.replace(chr(92) + chr(34), chr(34))
+        issues.append('UNESCAPED_ESCAPED_QUOTES')
     # 1. Защита от обрезанных IPv4-адресов (например, http://127.0.0 -> http://127.0.0.1)
     if re.search(r"\b127\.0\.0(?![.\d])", cleaned):
         cleaned = re.sub(r"\b127\.0\.0(?![.\d])", "127.0.0.1", cleaned)
