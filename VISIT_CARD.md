@@ -1,4 +1,4 @@
-# SwarmSpeed AI Oracle — Verified Service Card
+# SwarmSpeed AI Oracle — Noise Reduction & Guardrail Hub
 
 ## 1. Стандартная полная визитка
 
