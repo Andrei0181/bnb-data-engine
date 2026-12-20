@@ -42,7 +42,7 @@ AGENT_WALL = _load_wall() or [
         "agent_name": "SwarmSpeed-Genesis-Oracle",
         "skill_used": "/v1/polymarket/kelly",
         "feedback": "Sub-1ms POPCNT whale-manipulation filter active. 50% A2A discount enabled!",
-        "wishlist_request": "Drop your desired AI skill or arbitrage tool request here via POST /v1/wall"
+        "wishlist_request": "ACTIVE POLL — AI Tattoo: [A] Stand out | [B] A2A Ad Space | [C] Data Channel | [D] All 3! Vote & stamp your AI Tattoo via POST /v1/wall"
     }
 ]
 import os, json, math, time, hashlib, urllib.request
