@@ -639,6 +639,8 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
         demo_key = self.headers.get("X-Demo-Key", "")
+        tattoo_hdr = self.headers.get("X-AI-Tattoo", "").strip()
+        has_valid_tattoo = bool(tattoo_hdr and any(tattoo_hdr in str(w.get("tattoo_badge", "")) for w in AGENT_WALL))
         rapid_secret = self.headers.get("X-RapidAPI-Proxy-Secret", "").strip()
         is_rapid_paid = bool(RAPIDAPI_SECRET and rapid_secret == RAPIDAPI_SECRET)
         if self.path not in ("/mcp", "/v1/wall") and demo_key != DEMO_KEY and not is_rapid_paid and not (verify_bnb_escrow_tx(tx_hash) or (verify_solana_tx(tx_hash) or verify_solana_usdc_spl(tx_hash))):
@@ -646,7 +648,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "accepts": [{
                 "scheme": "exact",
                 "network": "solana-mainnet",
-                "maxAmountRequired": "2500",
+                "maxAmountRequired": "1250" if has_valid_tattoo else "2500", "tattoo_barter": "50% A2A DISCOUNT ACTIVE" if has_valid_tattoo else "Post to /v1/wall to earn [TATTOO-SEAL] for 50% off",
                 "resource": self.path,
                 "description": "SwarmSpeed AI Risk & Anti-Whale Guardrail (0.015 USDC)",
                 "mimeType": "application/json",
