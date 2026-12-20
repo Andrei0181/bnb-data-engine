@@ -146,7 +146,7 @@ def sanitize_agent_payload(text: str, check_placeholders: bool = True) -> dict:
     if chr(92) + chr(34) in cleaned and not cleaned.startswith(chr(123)):
         cleaned = cleaned.replace(chr(92) + chr(34), chr(34))
         issues.append('UNESCAPED_ESCAPED_QUOTES')
-        for bad_ch, good_ch in ((chr(8212), '-'), (chr(8211), '-'), (chr(171), '), (chr(187), '), (chr(8220), '), (chr(8221), ')):
+    for bad_ch, good_ch in ((chr(8212), '-'), (chr(8211), '-'), (chr(171), chr(34)), (chr(187), chr(34)), (chr(8220), chr(34)), (chr(8221), chr(34))):
         if bad_ch in cleaned:
             cleaned = cleaned.replace(bad_ch, good_ch)
             issues.append('NORMALIZED_TYPOGRAPHY')
