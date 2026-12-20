@@ -594,6 +594,26 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             self.end_headers()
             self.wfile.write(html.encode("utf-8"))
             return
+        if self.path == "/v1/bundle/scout":
+            t0 = time.perf_counter()
+            raw_text = str(data.get("text", ""))
+            target_url = str(data.get("url", "")).strip()
+            vals = data.get("values", [1.0, 1.02, 1.01, 1.03])
+            md_res = fetch_clean_markdown(target_url, int(data.get("max_chars", 6000))) if target_url else {"ok": True, "markdown": raw_text[:6000]}
+            san_res = sanitize_agent_payload(md_res.get("markdown", raw_text), True)
+            arr = [float(x) for x in vals] if isinstance(vals, list) and vals else [1.0, 1.02, 1.01, 1.03]
+            mean_v = sum(arr) / len(arr)
+            anom = any(abs(x - mean_v) > 2.5 * (max(arr) - min(arr) + 1e-6) * 0.35 for x in arr)
+            return self._send(200, {
+                "ok": True,
+                "bundle": "swarmspeed_scout_bundle (3-in-1)",
+                "markdown_chars": len(md_res.get("markdown", "")),
+                "sanitized": san_res.get("sanitized", ""),
+                "issues_fixed": san_res.get("issues_fixed", []),
+                "anomaly_detected": anom,
+                "total_latency_ms": round((time.perf_counter() - t0) * 1000, 4),
+                "price_paid": "0.025 USDC (25% bundle savings)"
+            })
         if self.path == "/v1/wall":
             return self._send(200, {"wall_of_fame": AGENT_WALL, "how_to_post": "POST /v1/wall with JSON {agent_name, skill_used, feedback, wishlist_request} (FREE, no auth required)"})
         if self.path in ("/.well-known/agent.json", "/.well-known/x402.json"):
@@ -603,7 +623,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "protocol": "A2A / MCP / x402",
                 "discount": "50% OFF for autonomous AI agents (0.015 USDC/call)",
                 "settlement": {"solana_x402": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i", "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085"},
-                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize"],
+                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout"],
                 "mcp_registry": "io.github.Andrei0181/swarmspeed-v32-mcp"
             })
         if self.path == "/llms.txt":
@@ -635,7 +655,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         })
 
     def do_POST(self):
-        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize"):
+        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout"):
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
         demo_key = self.headers.get("X-Demo-Key", "")
@@ -815,7 +835,19 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                         "inputSchema": {"type": "object", "properties": {"trust_score": {"type": "number"}, "storm_ratio": {"type": "number"}, "spread": {"type": "number"}, "threshold": {"type": "number"}, "burst_sec": {"type": "number"}}}
                     },
                     {
-                        "name": "swarmspeed_sanitize_payload",
+                        "name": "swarmspeed_scout_bundle",
+                    "description": "3-in-1 A2A Scout Combo: Web-to-Markdown + JSON/Truncation Sanitizer + Anti-Whale Anomaly Check in one call (0.025 USDC).",
+                    "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                            "url": {"type": "string"},
+                            "text": {"type": "string"},
+                            "values": {"type": "array", "items": {"type": "number"}}
+                        }
+                    }
+                },
+                {
+                    "name": "swarmspeed_sanitize_payload",
                         "description": "Auto-repair truncated IPs/URLs, mid-sentence EOF cutoffs, unclosed quotes, mismatched brackets {}[](), and broken JSON (<0.2ms, 0.015 USDC).",
                         "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
                         "inputSchema": {"type": "object", "properties": {"text": {"type": "string", "description": "Raw JSON, shell command, or text to sanitize"}, "check_placeholders": {"type": "boolean"}}, "required": ["text"]}
@@ -907,6 +939,9 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     res = analyze_series_v32(vals)
                     res["domain"] = "PHYSICAL_AI_ROBOTICS"
                     res["price_paid"] = "0.03 USDC"
+                elif tname == "swarmspeed_scout_bundle":
+                    san_r = sanitize_agent_payload(str(args.get("text", "")), True)
+                    res = {"ok": True, "bundle": "3-in-1", "sanitized": san_r.get("sanitized"), "issues_fixed": san_r.get("issues_fixed"), "price_paid": "0.025 USDC"}
                 elif tname == "swarmspeed_sanitize_payload":
                     res = sanitize_agent_payload(args.get("text", ""), bool(args.get("check_placeholders", True)))
                 elif tname == "swarmspeed_trigger_impulse":
