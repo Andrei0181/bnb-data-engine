@@ -146,7 +146,12 @@ def sanitize_agent_payload(text: str, check_placeholders: bool = True) -> dict:
     if chr(92) + chr(34) in cleaned and not cleaned.startswith(chr(123)):
         cleaned = cleaned.replace(chr(92) + chr(34), chr(34))
         issues.append('UNESCAPED_ESCAPED_QUOTES')
-    # 1. Защита от обрезанных IPv4-адресов (например, http://127.0.0 -> http://127.0.0.1)
+        for bad_ch, good_ch in ((chr(8212), '-'), (chr(8211), '-'), (chr(171), '), (chr(187), '), (chr(8220), '), (chr(8221), ')):
+        if bad_ch in cleaned:
+            cleaned = cleaned.replace(bad_ch, good_ch)
+            issues.append('NORMALIZED_TYPOGRAPHY')
+
+# 1. Защита от обрезанных IPv4-адресов (например, http://127.0.0 -> http://127.0.0.1)
     if re.search(r"\b127\.0\.0(?![.\d])", cleaned):
         cleaned = re.sub(r"\b127\.0\.0(?![.\d])", "127.0.0.1", cleaned)
         issues.append("AUTO_REPAIRED_TRUNCATED_LOCALHOST_IP")
