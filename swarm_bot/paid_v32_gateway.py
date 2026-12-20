@@ -151,7 +151,7 @@ def sanitize_agent_payload(text: str, check_placeholders: bool = True) -> dict:
             cleaned = cleaned.replace(bad_ch, good_ch)
             issues.append('NORMALIZED_TYPOGRAPHY')
 
-# 1. Защита от обрезанных IPv4-адресов (например, http://127.0.0 -> http://127.0.0.1)
+    # 1. Защита от обрезанных IPv4-адресов (например, http://127.0.0 -> http://127.0.0.1)
     if re.search(r"\b127\.0\.0(?![.\d])", cleaned):
         cleaned = re.sub(r"\b127\.0\.0(?![.\d])", "127.0.0.1", cleaned)
         issues.append("AUTO_REPAIRED_TRUNCATED_LOCALHOST_IP")
