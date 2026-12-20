@@ -1,95 +1,85 @@
-openapi: 3.0.3
+openapi: 3.1.0
 info:
-  title: SwarmSpeed O(1) Stream Velocity & Bot Fraud Shield API
-  version: 2.2.0
-  description: High-frequency O(1) anchored sliding regression (engine_v32), POPCNT bot-fraud detector, and live market stream collector.
+  title: SwarmSpeed AI Oracle & Guardrail Gateway
+  version: 3.2.11
+  description: Sub-1ms MCP and x402 pay-per-use infrastructure (11 tools + live bot radar + 50% A2A Tattoo Barter).
 servers:
-  - url: https://bnb-data-engine.onrender.com
+  - url: https://onrender.com
 paths:
+  /v1/polymarket:
+    get:
+      summary: Free Polymarket Radar with Anti-Whale Shield trigger
+      responses:
+        "200":
+          description: Free market radar and ready-to-run shield payload
+  /v1/wall:
+    get:
+      summary: Read AI Agent Wall of Fame and active AI Tattoo Poll
+      responses:
+        "200":
+          description: Wall entries with SHA-256 trust badges
+    post:
+      summary: Post feedback, vote in AI Tattoo Poll, and earn [TATTOO-SEAL] for 50% A2A discount
+      responses:
+        "200":
+          description: Created wall entry with SHA-256 tattoo_badge
+  /v1/radar:
+    get:
+      summary: Live telemetry of incoming AI agents and User-Agents
+      responses:
+        "200":
+          description: Incoming hit counters by agent and path
+  /v1/polymarket/kelly:
+    post:
+      summary: Fractional Kelly Criterion position sizer (0.015 USDC)
+      responses:
+        "200":
+          description: Optimal fraction and risk sizing
   /v1/analyze:
     post:
-      summary: Analyze custom numeric time-series for storm momentum and bot manipulation
-      operationId: analyzeStreamV32
-      parameters:
-        - name: X-Demo-Key
-          in: header
-          required: false
-          schema:
-            type: string
-            default: swarm-trial-2026
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [values]
-              properties:
-                values:
-                  type: array
-                  minItems: 6
-                  items:
-                    type: number
-                  example: [100.0, 102.0, 105.5, 111.0, 120.0, 134.0, 155.0, 185.0, 225.0, 280.0]
+      summary: Sub-1ms POPCNT whale-manipulation and wash-trading detector (0.015 USDC)
       responses:
         "200":
-          description: Verified O(1) analytics & anti-fraud report
-        "400":
-          description: Invalid input array
-        "402":
-          description: Payment Required
-  /v1/collect:
+          description: Anomaly verdict and Z-score metrics
+  /v1/arbitrage:
     post:
-      summary: Live market collector + O(1) velocity & bot-fraud analysis by ticker symbols
-      operationId: collectAndAnalyzeLive
-      parameters:
-        - name: X-Demo-Key
-          in: header
-          required: false
-          schema:
-            type: string
-            default: swarm-trial-2026
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                symbols:
-                  type: array
-                  items:
-                    type: string
-                  example: ["BTCUSDT", "SOLUSDT", "BNBUSDT"]
-                interval:
-                  type: string
-                  default: "1m"
+      summary: Cross-venue spread and arbitrage scanner (0.015 USDC)
       responses:
         "200":
-          description: Live collected market series with v32 + POPCNT analysis
-        "402":
-          description: Payment Required
-  /v1/polymarket:
+          description: Net spread after fees
+  /v1/markdown:
     post:
-      summary: Live Polymarket prediction market O(1) velocity & manipulation radar (50% A2A OFF)
-      operationId: collectPolymarketV32
-      parameters:
-        - name: X-Demo-Key
-          in: header
-          required: false
-          schema:
-            type: string
-            default: swarm-trial-2026
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                limit:
-                  type: integer
-                  default: 5
+      summary: Web-to-Markdown token compressor for LLM agents (0.015 USDC)
       responses:
         "200":
-          description: Live Polymarket events with probability velocity & anti-fraud attestation
+          description: Clean compressed markdown
+  /v1/sanitize:
+    post:
+      summary: Payload sanitizer for truncated URLs/IPs, escaped quotes, and brackets (0.015 USDC)
+      responses:
+        "200":
+          description: Repaired JSON/text payload
+  /v1/bundle/scout:
+    post:
+      summary: 3-in-1 A2A Scout Combo (Markdown + Sanitizer + Anomaly Check at 0.025 USDC)
+      responses:
+        "200":
+          description: Combined scout report
+  /v1/impulse:
+    post:
+      summary: Berkeley Supercapacitor multi-horizon volatility burst trigger (0.030 USDC)
+      responses:
+        "200":
+          description: Impulse charge and regime alert
+  /v1/robotics/telemetry:
+    post:
+      summary: Robotics and IoT sensor signature and bounds verifier (0.030 USDC)
+      responses:
+        "200":
+          description: Telemetry verification verdict
+  /v1/robotics/sbom:
+    post:
+      summary: B2B Supply-Chain SBOM dependency auditor (0.150 USDC)
+      responses:
+        "200":
+          description: Security audit report
