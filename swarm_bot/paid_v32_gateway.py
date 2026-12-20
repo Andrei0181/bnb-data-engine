@@ -531,7 +531,15 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.end_headers()
 
+    BOT_RADAR = {"total_hits": 0, "by_agent": {}, "by_path": {}}
+
     def do_GET(self):
+        ua = (self.headers.get("User-Agent") or "unknown")[:48]
+        self.BOT_RADAR["total_hits"] += 1
+        self.BOT_RADAR["by_agent"][ua] = self.BOT_RADAR["by_agent"].get(ua, 0) + 1
+        self.BOT_RADAR["by_path"][self.path] = self.BOT_RADAR["by_path"].get(self.path, 0) + 1
+        if self.path == "/v1/radar":
+            return self._send(200, {"radar": self.BOT_RADAR, "note": "Live incoming AI agent telemetry"})
         if self.path.startswith("/.well-known/oauth-"):
             return self._send(404, {"error": "no_oauth_required"})
         if self.path == "/mcp":
