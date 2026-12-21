@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: SwarmSpeed AI Oracle & Guardrail Gateway
-  version: 3.2.15
-  description: Sub-1ms MCP and x402 pay-per-use infrastructure (15 tools + live bot radar + 50% A2A Tattoo Barter).
+  version: 3.2.16
+  description: Sub-1ms MCP and x402 pay-per-use infrastructure (16 tools + live bot radar + 50% A2A Tattoo Barter).
 servers:
   - url: https://onrender.com
 paths:
@@ -107,3 +107,9 @@ paths:
       responses:
         "200":
           description: Net profit in USD, platform fees, trust score, and Best Offer message
+  /v1/temu/guardrail:
+    post:
+      summary: Temu & Cross-Border Bait-and-Switch SKU & Customs Landed Cost Guardrail (0.020 USDC)
+      responses:
+        "200":
+          description: Landed cost after customs duty, net savings vs local market, and risk flags
