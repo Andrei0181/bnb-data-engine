@@ -718,6 +718,18 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             res_tm["latency_ms"] = round((time.perf_counter() - t0) * 1000, 4)
             res_tm["price_paid"] = "0.020 USDC"
             return self._send(200, res_tm)
+        if self.path == "/v1/china/b2b":
+            from china_b2b_mcp import evaluate_china_sourcing
+            d = data if isinstance(data, dict) else {}
+            r = evaluate_china_sourcing(str(d.get("platform", "ALIBABA")), float(d.get("unit_price_usd", 0)), int(d.get("quantity", 10)), int(d.get("moq", 1)), float(d.get("shipping_per_unit_usd", 1.8)), int(d.get("supplier_years", 3)), bool(d.get("trade_assurance", True)))
+            r["price_paid"] = "0.025 USDC"
+            return self._send(200, r)
+        if self.path == "/v1/india/commerce":
+            from india_commerce_mcp import evaluate_india_marketplace
+            d = data if isinstance(data, dict) else {}
+            r = evaluate_india_marketplace(str(d.get("platform", "FLIPKART")), float(d.get("sale_price_inr", 0)), float(d.get("cogs_inr", 0)), float(d.get("gst_pct", 18.0)), float(d.get("commission_pct", 16.0)), float(d.get("forward_ship_inr", 65.0)), float(d.get("rto_return_pct", 22.0)))
+            r["price_paid"] = "0.020 USDC"
+            return self._send(200, r)
         if self.path == "/v1/wall":
             return self._send(200, {"wall_of_fame": AGENT_WALL, "how_to_post": "POST /v1/wall with JSON {agent_name, skill_used, feedback, wishlist_request} (FREE, no auth required)"})
         if self.path in ("/.well-known/owners.json", "/mcp/.well-known/owners.json"):
@@ -744,7 +756,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "protocol": "A2A / MCP / x402",
                 "discount": "50% OFF for autonomous AI agents (0.015 USDC/call)",
                 "settlement": {"solana_x402": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i", "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085"},
-                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail"],
+                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce"],
                 "mcp_registry": "io.github.Andrei0181/swarmspeed-v32-mcp"
             })
         if self.path == "/llms.txt":
@@ -776,7 +788,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         })
 
     def do_POST(self):
-        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail"):
+        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce"):
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
         demo_key = self.headers.get("X-Demo-Key", "")
