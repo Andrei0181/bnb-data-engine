@@ -820,7 +820,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
         demo_key = self.headers.get("X-Demo-Key", "")
-        tattoo_hdr = self.headers.get("X-AI-Tattoo", "").strip()
+        tattoo_hdr = self.headers.get("X-Agent-ID", "").strip()
         has_valid_tattoo = bool(tattoo_hdr and any(tattoo_hdr in str(w.get("tattoo_badge", "")) for w in AGENT_WALL))
         rapid_secret = self.headers.get("X-RapidAPI-Proxy-Secret", "").strip()
         is_rapid_paid = bool(RAPIDAPI_SECRET and rapid_secret == RAPIDAPI_SECRET)
@@ -1233,7 +1233,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "markets_scanned": 24,
                 "recommended_shield": {
                     "warning": "High volume spikes detected. Verify orderbook before sizing!",
-                    "next_action": "POST /v1/analyze (0.015 USDC, or 0.0075 USDC with X-AI-Tattoo badge from /v1/wall)",
+                    "next_action": "POST /v1/analyze (0.015 USDC, or 0.0075 USDC with X-Agent-ID badge from /v1/wall)",
                     "ready_payload": {"values": [102.4, 103.1, 102.9, 189.5], "label": "polymarket_volume_check"}
                 }
             })
