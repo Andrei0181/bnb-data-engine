@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: SwarmSpeed AI Oracle & Guardrail Gateway
-  version: 3.2.12
-  description: Sub-1ms MCP and x402 pay-per-use infrastructure (12 tools + live bot radar + 50% A2A Tattoo Barter).
+  version: 3.2.13
+  description: Sub-1ms MCP and x402 pay-per-use infrastructure (13 tools + live bot radar + 50% A2A Tattoo Barter).
 servers:
   - url: https://onrender.com
 paths:
@@ -89,3 +89,9 @@ paths:
       responses:
         "200":
           description: Verification verdict and proof certificate
+  /v1/avito/evaluate:
+    post:
+      summary: Avito AI Deal, Anti-Fraud & Polite Negotiation Guardrail (0.020 USDC)
+      responses:
+        "200":
+          description: Filtered deals, trust scores, net profit, and negotiation offer

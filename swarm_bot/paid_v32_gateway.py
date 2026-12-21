@@ -658,6 +658,15 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "latency_ms": round((time.perf_counter() - t0) * 1000, 4),
                 "price_paid": "0.020 USDC"
             })
+        if self.path == "/v1/avito/evaluate":
+            t0 = time.perf_counter()
+            from avito_agent_mcp import evaluate_avito_lots
+            lots = data.get("lots", []) if isinstance(data, dict) else []
+            margin = float(data.get("target_margin_pct", 18.0)) if isinstance(data, dict) else 18.0
+            res_av = evaluate_avito_lots(lots, margin)
+            res_av["latency_ms"] = round((time.perf_counter() - t0) * 1000, 4)
+            res_av["price_paid"] = "0.020 USDC"
+            return self._send(200, res_av)
         if self.path == "/v1/wall":
             return self._send(200, {"wall_of_fame": AGENT_WALL, "how_to_post": "POST /v1/wall with JSON {agent_name, skill_used, feedback, wishlist_request} (FREE, no auth required)"})
         if self.path in ("/.well-known/owners.json", "/mcp/.well-known/owners.json"):
@@ -684,7 +693,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "protocol": "A2A / MCP / x402",
                 "discount": "50% OFF for autonomous AI agents (0.015 USDC/call)",
                 "settlement": {"solana_x402": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i", "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085"},
-                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec"],
+                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate"],
                 "mcp_registry": "io.github.Andrei0181/swarmspeed-v32-mcp"
             })
         if self.path == "/llms.txt":
@@ -716,7 +725,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         })
 
     def do_POST(self):
-        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec"):
+        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate"):
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
         demo_key = self.headers.get("X-Demo-Key", "")
@@ -917,7 +926,18 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                         "inputSchema": {"type": "object", "properties": {"trust_score": {"type": "number"}, "storm_ratio": {"type": "number"}, "spread": {"type": "number"}, "threshold": {"type": "number"}, "burst_sec": {"type": "number"}}}
                     },
                     {
-                        "name": "swarmspeed_verify_spec",
+                        "name": "swarmspeed_avito_evaluate",
+                    "description": "Avito AI Deal & Anti-Fraud Guardrail: filters price noise, scores seller trust, calculates net profit, and drafts polite negotiation offers (0.020 USDC).",
+                    "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                            "lots": {"type": "array"},
+                            "target_margin_pct": {"type": "number"}
+                        }
+                    }
+                },
+                {
+                    "name": "swarmspeed_verify_spec",
                     "description": "Spec-Driven Mathematical Guardrail (Rattle/Leanstral style): verifies numeric invariants (non_zero, range, sum_le_one) and issues a SHA-256 proof certificate (0.020 USDC).",
                     "inputSchema": {
                         "type": "object",
@@ -1032,6 +1052,10 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     res = analyze_series_v32(vals)
                     res["domain"] = "PHYSICAL_AI_ROBOTICS"
                     res["price_paid"] = "0.03 USDC"
+                elif tname == "swarmspeed_avito_evaluate":
+                    from avito_agent_mcp import evaluate_avito_lots
+                    res = evaluate_avito_lots(args.get("lots", []), float(args.get("target_margin_pct", 18.0)))
+                    res["price_paid"] = "0.020 USDC"
                 elif tname == "swarmspeed_verify_spec":
                     res = {"ok": True, "engine": "Spec-Driven Verifier", "note": "Use POST /v1/verify/spec with variables & invariants", "price_paid": "0.020 USDC"}
                 elif tname == "swarmspeed_scout_bundle":
