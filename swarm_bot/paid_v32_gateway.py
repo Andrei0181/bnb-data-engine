@@ -544,6 +544,9 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         self.BOT_RADAR["total_hits"] += 1
         self.BOT_RADAR["by_agent"][ua] = self.BOT_RADAR["by_agent"].get(ua, 0) + 1
         self.BOT_RADAR["by_path"][self.path] = self.BOT_RADAR["by_path"].get(self.path, 0) + 1
+        cat = "trading" if any(k in self.path for k in ("trading", "analyze", "arbitrage", "polymarket", "kelly", "impulse")) else ("commerce" if any(k in self.path for k in ("china", "india", "temu", "global", "mp", "avito")) else "core")
+        cats = self.BOT_RADAR.setdefault("by_category", {})
+        cats[cat] = cats.get(cat, 0) + 1
         if self.path == "/v1/radar":
             return self._send(200, {"radar": self.BOT_RADAR, "note": "Live incoming AI agent telemetry"})
         if self.path.startswith("/.well-known/oauth-"):
