@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: SwarmSpeed AI Oracle & Guardrail Gateway
-  version: 3.2.11
-  description: Sub-1ms MCP and x402 pay-per-use infrastructure (11 tools + live bot radar + 50% A2A Tattoo Barter).
+  version: 3.2.12
+  description: Sub-1ms MCP and x402 pay-per-use infrastructure (12 tools + live bot radar + 50% A2A Tattoo Barter).
 servers:
   - url: https://onrender.com
 paths:
@@ -83,3 +83,9 @@ paths:
       responses:
         "200":
           description: Security audit report
+  /v1/verify/spec:
+    post:
+      summary: Spec-Driven Mathematical Guardrail verifying numeric invariants and issuing SHA-256 proof certificate (0.020 USDC)
+      responses:
+        "200":
+          description: Verification verdict and proof certificate
