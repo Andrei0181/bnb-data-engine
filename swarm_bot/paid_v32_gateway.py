@@ -739,6 +739,27 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             return self._send(200, res)
 
         if self.path == "/v1/robotics/sbom":
+            t0 = time.perf_counter()
+            pkgs = data.get("packages", []) if isinstance(data, dict) else []
+            req_zero = bool(data.get("requires_zero_critical", True)) if isinstance(data, dict) else True
+            bad_tokens = ("cve-", "critical", "unsigned", "malicious", "0.0.0", "unpinned")
+            violations = []
+            for item in pkgs:
+                raw_p = str(item).lower()
+                if any(bt in raw_p for bt in bad_tokens):
+                    violations.append(f"CRITICAL_OR_UNPINNED_PKG:{item}")
+            verified = (len(violations) == 0) if req_zero else True
+            return self._send(200, {
+                "ok": True,
+                "audit_engine": "SwarmSpeed Rattle-Contract SBOM Verifier",
+                "packages_checked": len(pkgs),
+                "requires_zero_critical": req_zero,
+                "contract_verified": verified,
+                "contract_violations": violations,
+                "latency_ms": round((time.perf_counter() - t0) * 1000, 4),
+                "price_paid": "0.150 USDC"
+            })
+        if self.path == "/v1/robotics/sbom_legacy":
             deps = data.get("dependencies", data.get("packages", []))
             target_id = str(data.get("robot_id", "autonomous-unit-01"))
             import hashlib
