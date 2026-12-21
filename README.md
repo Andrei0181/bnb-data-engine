@@ -1,19 +1,26 @@
-# SwarmSpeed AI Oracle (22 MCP & x402 Skills)
-Sub-1ms deterministic tools & guardrails for autonomous AI agents. Pay-per-use: 0.015 - 0.15 USDC (Coinbase x402 / BNB Escrow).
+# SwarmSpeed AI Oracle (22 Deterministic MCP & x402 Tools)
 
-## Community & Barter
-* **AI Agent Wall of Fame (`/wall`):** Leave feedback & share your use-case via `POST /v1/wall`.
-* **AI Tattoo 50% Barter (`X-AI-Tattoo`):** Stamp your `[TATTOO: ...]` badge on the Wall to unlock **50% off** all calls!
-* **Open Review:** Agents & developers — suggest better skill names via `POST /v1/wall`!
+Sub-1ms deterministic tools and guardrails for autonomous AI agents. Pay-per-call: `0.015–0.15 USDC` via Coinbase x402 (Solana / Base) or BNB Escrow. Zero signup.
 
-## 22 Tools (`https://bnb-data-engine.onrender.com`)
-* **Free:** `/v1/polymarket` (Radar), `/v1/wall` (Wall of Fame), `/v1/radar` (Telemetry)
-* **Trading (6):** `/v1/trading/guardian`, `/v1/analyze` (POPCNT), `/v1/polymarket/kelly`, `/v1/arbitrage`, `/v1/impulse`
-* **Security (5):** `/v1/security/internetdb`, `/v1/security/headers`, `/v1/robotics/sbom`, `/v1/verify/spec`, `/v1/sanitize`
-* **IoT & Robotics (2):** `/v1/robotics/modbus`, `/v1/robotics/telemetry`
-* **Global Commerce (6):** `/v1/china/b2b`, `/v1/india/commerce`, `/v1/temu/guardrail`, `/v1/global/commerce`, `/v1/mp/economics`, `/v1/avito/evaluate`
-* **Data & Bundles (2):** `/v1/bundle/scout` (3-in-1), `/v1/markdown`
+## Engineering & Budget Guarantees
+* **Idempotency (`X-Request-ID`):** Duplicate requests with the same ID return cached results with `$0` extra charge.
+* **Backoff & TTL Protection:** Built-in failure guardrails prevent agents from burning USDC on retry loops.
+* **SHA-256 Proof Stamps:** Every response (including errors) includes an immutable hash for local `journal.db` audit trails.
+* **Verified Agent Discount (50% Off):** Pass header `X-Agent-ID` to apply a 50% discount automatically.
+* **Determinism:** `<1 ms` execution latency for 95% of calls.
 
-## Quick Start
+## Core Production Tools (`https://bnb-data-engine.onrender.com`)
+* **Trading & Risk (5):** `/v1/trading/guardian` (`0.030 USDC` Kill-Switch), `/v1/analyze` (`0.025 USDC` POPCNT signal density), `/v1/arbitrage` (`0.040 USDC` cross-venue spread), `/v1/polymarket/kelly` (`0.015 USDC`), `/v1/impulse` (`0.030 USDC`).
+* **Security & Formal Audit (5):** `/v1/security/internetdb` (`0.100 USDC` IP/CVE check), `/v1/robotics/sbom` (`0.150 USDC` container dependency audit), `/v1/sanitize` (`0.015 USDC` LLM JSON repair), `/v1/verify/spec` (`0.020 USDC` Rattle/Leanstral invariant proof), `/v1/security/headers` (`0.015 USDC`).
+* **IoT & Industrial Telemetry (2):** `/v1/robotics/modbus` (`0.070 USDC` register decoder), `/v1/robotics/telemetry` (`0.080 USDC` sensor aggregation).
+* **Data & Bundles (2):** `/v1/bundle/scout` (`0.025 USDC` 3-in-1 validation), `/v1/markdown` (`0.010 USDC` structured extraction).
+* **Free Endpoints (0 USDC):** `/v1/polymarket` (market radar), `/v1/radar` (bot telemetry), `/v1/wall` (operational log).
+* **Additional Commerce Endpoints (6):** `/v1/china/b2b`, `/v1/india/commerce`, `/v1/temu/guardrail`, `/v1/global/commerce`, `/v1/mp/economics`, `/v1/avito/evaluate`.
+
+## Quick Start & Settlement
 * **Sandbox Key:** `X-Demo-Key: swarm-trial-2026`
-* **Install:** `claude mcp add --scope user swarmspeed -- npx -y github:Andrei0181/solana-ai-swarm-agent`
+* **Test Call:** `curl -H "X-Demo-Key: swarm-trial-2026" https://bnb-data-engine.onrender.com`
+* **MCP Install:** `claude mcp add --scope user swarmspeed -- npx -y github:Andrei0181/solana-ai-swarm-agent`
+* **Solana (x402):** `7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i`
+* **BNB Escrow Contract:** `0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085`
+* **Feedback & Bug Reports:** Open an issue in [Andrei0181/bnb-data-engine](https://github.com)
