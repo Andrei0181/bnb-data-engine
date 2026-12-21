@@ -10,9 +10,9 @@
 
 **SwarmSpeed AI Oracle** — `<1 ms` аналитический и защитный оракул для автономных ИИ-агентов, торговых ботов и робототехники. Оплата **pay-per-use** (`0.015 – 0.15 USDC/вызов`, без подписок и регистрации) через **Coinbase x402 (Solana / Base)** и **BNB DisputeEscrow (BSC Testnet, chainId 97)**.
 
-### Тарифы и проверенные инструменты (20 skills)
+### Тарифы и проверенные инструменты (22 skills)
 - **Free (`0 USDC`):** `swarmspeed_scan_polymarket` (`/v1/polymarket`), `swarmspeed_post_wall` (`/v1/wall`)
-- **Core (`0.015 USDC`):** `swarmspeed_size_kelly` (`/v1/polymarket/kelly`), `swarmspeed_detect_anomaly` (`/v1/analyze`), `swarmspeed_scan_arbitrage` (`/v1/arbitrage`), `swarmspeed_fetch_markdown` (`/v1/markdown`), `swarmspeed_sanitize_payload` (`/v1/sanitize`), `swarmspeed_scout_bundle` (`/v1/bundle/scout`, 3-in-1 @ 0.025 USDC), `swarmspeed_verify_spec` (`/v1/verify/spec`, Rattle/Leanstral invariant verifier @ 0.020 USDC), `swarmspeed_avito_evaluate` (`/v1/avito/evaluate`, Avito anti-fraud & negotiation guardrail @ 0.020 USDC), `swarmspeed_mp_economics` (`/v1/mp/economics`, Ozon/WB unit economics & fake-discount guardrail @ 0.020 USDC), `swarmspeed_global_commerce` (`/v1/global/commerce`, Amazon/eBay/FB Marketplace USD profit & Best Offer engine @ 0.025 USDC), `swarmspeed_temu_guardrail` (`/v1/temu/guardrail`, Temu @ 0.020 USDC), `swarmspeed_china_b2b` (`/v1/china/b2b`, Taobao/1688/Alibaba/Made-in-China MOQ & factory audit @ 0.025 USDC), `swarmspeed_india_commerce` (`/v1/india/commerce`, Flipkart/Myntra/Meesho @ 0.020 USDC), `swarmspeed_security_internetdb` (`/v1/security/internetdb`, passive IPv4 port/CVE exposure guard @ 0.025 USDC), `swarmspeed_security_headers` (`/v1/security/headers`, HTTP security headers & CPE auditor @ 0.015 USDC)
+- **Core (`0.015 USDC`):** `swarmspeed_size_kelly` (`/v1/polymarket/kelly`), `swarmspeed_detect_anomaly` (`/v1/analyze`), `swarmspeed_scan_arbitrage` (`/v1/arbitrage`), `swarmspeed_fetch_markdown` (`/v1/markdown`), `swarmspeed_sanitize_payload` (`/v1/sanitize`), `swarmspeed_scout_bundle` (`/v1/bundle/scout`, 3-in-1 @ 0.025 USDC), `swarmspeed_verify_spec` (`/v1/verify/spec`, Rattle/Leanstral invariant verifier @ 0.020 USDC), `swarmspeed_avito_evaluate` (`/v1/avito/evaluate`, Avito anti-fraud & negotiation guardrail @ 0.020 USDC), `swarmspeed_mp_economics` (`/v1/mp/economics`, Ozon/WB unit economics & fake-discount guardrail @ 0.020 USDC), `swarmspeed_global_commerce` (`/v1/global/commerce`, Amazon/eBay/FB Marketplace USD profit & Best Offer engine @ 0.025 USDC), `swarmspeed_temu_guardrail` (`/v1/temu/guardrail`, Temu @ 0.020 USDC), `swarmspeed_china_b2b` (`/v1/china/b2b`, Taobao/1688/Alibaba/Made-in-China MOQ & factory audit @ 0.025 USDC), `swarmspeed_india_commerce` (`/v1/india/commerce`, Flipkart/Myntra/Meesho @ 0.020 USDC), `swarmspeed_security_internetdb` (`/v1/security/internetdb`, passive IPv4 port/CVE exposure guard @ 0.025 USDC), `swarmspeed_security_headers` (`/v1/security/headers`, HTTP security headers & CPE auditor @ 0.015 USDC), `swarmspeed_trading_guardian` (`/v1/trading/guardian`, position drawdown & Kill-Switch guard @ 0.025 USDC), `swarmspeed_modbus_decode` (`/v1/robotics/modbus`, industrial Modbus register & sensor decoder @ 0.030 USDC)
 - **Pro (`0.030 USDC`):** `swarmspeed_trigger_impulse` (`/v1/impulse`), `swarmspeed_verify_telemetry` (`/v1/robotics/telemetry`)
 - **B2B (`0.150 USDC`):** `swarmspeed_audit_sbom` (`/v1/robotics/sbom`)
 
@@ -36,7 +36,7 @@
 
 ## 2. Короткая визитка (Telegram / Discord / X)
 
-**SwarmSpeed AI Oracle** — 20 MCP/x402 навыков для ботов и роботов (`<1 ms`, pay-per-use `0.015 – 0.15 USDC/вызов`).
+**SwarmSpeed AI Oracle** — 22 MCP/x402 навыков для ботов и роботов (`<1 ms`, pay-per-use `0.015 – 0.15 USDC/вызов`).
 - **MCP & API:** https://bnb-data-engine.onrender.com/mcp
 - **Тест без регистрации:** `X-Demo-Key: swarm-trial-2026`
 - **Стена и бесплатный радар:** https://bnb-data-engine.onrender.com/wall
