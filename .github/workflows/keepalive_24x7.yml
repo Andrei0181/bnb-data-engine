@@ -1,0 +1,11 @@
+name: SwarmSpeed 24x7 Cloud Keepalive
+on:
+  schedule:
+    - cron: '*/14 * * * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Keep Cloud Gateway Awake 24x7
+        run: curl -fsS -H "User-Agent: SwarmCloudKeepalive/1.0" "https://bnb-data-engine.onrender.com/v1/radar" | head -c 300
