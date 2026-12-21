@@ -134,7 +134,7 @@ def collect_and_analyze(symbols, interval="1m", limit=60):
             out.append({"symbol": str(sym).upper(), "error": str(e)})
     return out
 
-def sanitize_agent_payload(text: str, check_placeholders: bool = True) -> dict:
+def sanitize_agent_payload(text: str, check_placeholders: bool = True, requires_keys: list = None) -> dict:
     import time, re, json
     t0 = time.perf_counter()
     raw = str(text or "")
@@ -219,6 +219,8 @@ def sanitize_agent_payload(text: str, check_placeholders: bool = True) -> dict:
         "valid_json": valid_json,
         "truncation_detected": any("TRUNCAT" in x or "EOF" in x or "CLOSED" in x for x in issues),
         "issues_fixed": issues,
+        "contract_verified": bool(valid_json and all(k in json.loads(cleaned) for k in (requires_keys or []))) if requires_keys else valid_json,
+        "contract_violations": ([f"MISSING_REQUIRED_KEY:{k}" for k in (requires_keys or []) if not valid_json or k not in json.loads(cleaned)] if requires_keys else ([] if valid_json else ["ENSURES_VALID_JSON_FAILED"])),
         "clean_score": max(0, 100 - 15 * len(issues)),
         "latency_ms": round((time.perf_counter() - t0) * 1000, 4),
         "price_paid": "0.015 USDC"
