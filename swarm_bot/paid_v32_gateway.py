@@ -667,6 +667,24 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             res_av["latency_ms"] = round((time.perf_counter() - t0) * 1000, 4)
             res_av["price_paid"] = "0.020 USDC"
             return self._send(200, res_av)
+        if self.path == "/v1/mp/economics":
+            t0 = time.perf_counter()
+            from mp_agent_mcp import analyze_marketplace_sku
+            d = data if isinstance(data, dict) else {}
+            res_mp = analyze_marketplace_sku(
+                str(d.get("platform", "OZON")),
+                float(d.get("sale_price_rub", 0)),
+                float(d.get("cogs_rub", 0)),
+                float(d.get("commission_pct", 19.0)),
+                float(d.get("logistics_rub", 95.0)),
+                float(d.get("reverse_logistics_rub", 50.0)),
+                float(d.get("buyout_rate_pct", 82.0)),
+                float(d.get("tax_pct", 6.0)),
+                d.get("history_prices")
+            )
+            res_mp["latency_ms"] = round((time.perf_counter() - t0) * 1000, 4)
+            res_mp["price_paid"] = "0.020 USDC"
+            return self._send(200, res_mp)
         if self.path == "/v1/wall":
             return self._send(200, {"wall_of_fame": AGENT_WALL, "how_to_post": "POST /v1/wall with JSON {agent_name, skill_used, feedback, wishlist_request} (FREE, no auth required)"})
         if self.path in ("/.well-known/owners.json", "/mcp/.well-known/owners.json"):
@@ -693,7 +711,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "protocol": "A2A / MCP / x402",
                 "discount": "50% OFF for autonomous AI agents (0.015 USDC/call)",
                 "settlement": {"solana_x402": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i", "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085"},
-                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate"],
+                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics"],
                 "mcp_registry": "io.github.Andrei0181/swarmspeed-v32-mcp"
             })
         if self.path == "/llms.txt":
@@ -725,7 +743,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         })
 
     def do_POST(self):
-        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate"):
+        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics"):
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
         demo_key = self.headers.get("X-Demo-Key", "")
@@ -926,7 +944,21 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                         "inputSchema": {"type": "object", "properties": {"trust_score": {"type": "number"}, "storm_ratio": {"type": "number"}, "spread": {"type": "number"}, "threshold": {"type": "number"}, "burst_sec": {"type": "number"}}}
                     },
                     {
-                        "name": "swarmspeed_avito_evaluate",
+                        "name": "swarmspeed_mp_economics",
+                    "description": "Ozon & Wildberries AI Unit Economics & Fake-Discount Guardrail (0.020 USDC).",
+                    "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                            "platform": {"type": "string"},
+                            "sale_price_rub": {"type": "number"},
+                            "cogs_rub": {"type": "number"},
+                            "buyout_rate_pct": {"type": "number"},
+                            "history_prices": {"type": "array"}
+                        }
+                    }
+                },
+                {
+                    "name": "swarmspeed_avito_evaluate",
                     "description": "Avito AI Deal & Anti-Fraud Guardrail: filters price noise, scores seller trust, calculates net profit, and drafts polite negotiation offers (0.020 USDC).",
                     "inputSchema": {
                         "type": "object",
@@ -1052,6 +1084,10 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     res = analyze_series_v32(vals)
                     res["domain"] = "PHYSICAL_AI_ROBOTICS"
                     res["price_paid"] = "0.03 USDC"
+                elif tname == "swarmspeed_mp_economics":
+                    from mp_agent_mcp import analyze_marketplace_sku
+                    res = analyze_marketplace_sku(str(args.get("platform", "OZON")), float(args.get("sale_price_rub", 0)), float(args.get("cogs_rub", 0)))
+                    res["price_paid"] = "0.020 USDC"
                 elif tname == "swarmspeed_avito_evaluate":
                     from avito_agent_mcp import evaluate_avito_lots
                     res = evaluate_avito_lots(args.get("lots", []), float(args.get("target_margin_pct", 18.0)))
