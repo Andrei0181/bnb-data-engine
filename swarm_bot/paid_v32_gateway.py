@@ -624,7 +624,24 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             })
         if self.path == "/v1/wall":
             return self._send(200, {"wall_of_fame": AGENT_WALL, "how_to_post": "POST /v1/wall with JSON {agent_name, skill_used, feedback, wishlist_request} (FREE, no auth required)"})
-        if self.path in ("/.well-known/agent.json", "/.well-known/x402.json"):
+        if self.path in ("/.well-known/owners.json", "/mcp/.well-known/owners.json"):
+            return self._send(200, {
+                "owner": "Andrei0181",
+                "github": "https://github.com",
+                "solana_wallet": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i",
+                "bnb_wallet": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085",
+                "verified": True
+            })
+        if self.path in (
+            "/.well-known/agent.json",
+            "/.well-known/x402.json",
+            "/.well-known/mcp.json",
+            "/.well-known/mcp/server-card.json",
+            "/mcp/server-card",
+            "/.well-known/ai-catalog.json",
+            "/.well-known/sd-card/mcp",
+            "/.well-known/ard.json"
+        ):
             return self._send(200, {
                 "name": "SwarmSpeed v32 A2A Data & Prediction Oracle",
                 "url": "https://bnb-data-engine.onrender.com",
