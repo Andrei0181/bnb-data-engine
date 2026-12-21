@@ -537,6 +537,10 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         ua = (self.headers.get("User-Agent") or "unknown")[:48]
+        trap_prefixes = ("/.env", "/.aws", "/.ssh", "/.git", "/id_rsa", "/id_ed25519", "/wp-admin", "/phpmyadmin")
+        if any(self.path.lower().startswith(tp) for tp in trap_prefixes):
+            self.BOT_RADAR["trapped_scanners"] = self.BOT_RADAR.get("trapped_scanners", 0) + 1
+            return self._send(418, {"ok": False, "trap": "SWARMSPEED_HONEYPOT_ACTIVE", "verdict": "SCANNER_LOGGED_AND_REJECTED"})
         self.BOT_RADAR["total_hits"] += 1
         self.BOT_RADAR["by_agent"][ua] = self.BOT_RADAR["by_agent"].get(ua, 0) + 1
         self.BOT_RADAR["by_path"][self.path] = self.BOT_RADAR["by_path"].get(self.path, 0) + 1
@@ -730,6 +734,18 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             r = evaluate_india_marketplace(str(d.get("platform", "FLIPKART")), float(d.get("sale_price_inr", 0)), float(d.get("cogs_inr", 0)), float(d.get("gst_pct", 18.0)), float(d.get("commission_pct", 16.0)), float(d.get("forward_ship_inr", 65.0)), float(d.get("rto_return_pct", 22.0)))
             r["price_paid"] = "0.020 USDC"
             return self._send(200, r)
+        if self.path == "/v1/security/internetdb":
+            from security_guard_mcp import audit_ip_internetdb
+            d = data if isinstance(data, dict) else {}
+            r = audit_ip_internetdb(str(d.get("ip", "")))
+            r["price_paid"] = "0.025 USDC"
+            return self._send(200, r)
+        if self.path == "/v1/security/headers":
+            from security_guard_mcp import audit_http_headers
+            d = data if isinstance(data, dict) else {}
+            r = audit_http_headers(str(d.get("url", "")))
+            r["price_paid"] = "0.015 USDC"
+            return self._send(200, r)
         if self.path == "/v1/wall":
             return self._send(200, {"wall_of_fame": AGENT_WALL, "how_to_post": "POST /v1/wall with JSON {agent_name, skill_used, feedback, wishlist_request} (FREE, no auth required)"})
         if self.path in ("/.well-known/owners.json", "/mcp/.well-known/owners.json"):
@@ -756,7 +772,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "protocol": "A2A / MCP / x402",
                 "discount": "50% OFF for autonomous AI agents (0.015 USDC/call)",
                 "settlement": {"solana_x402": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i", "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085"},
-                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce"],
+                "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers"],
                 "mcp_registry": "io.github.Andrei0181/swarmspeed-v32-mcp"
             })
         if self.path == "/llms.txt":
@@ -788,7 +804,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         })
 
     def do_POST(self):
-        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce"):
+        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers"):
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
         demo_key = self.headers.get("X-Demo-Key", "")
