@@ -893,7 +893,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             sku = str(data.get("sku", "unknown"))
             price_usdc = float(data.get("price_usdc", 0))
             nonce = str(data.get("nonce", int(time.time())))
-            raw_sig = str(sku) + ":" + str(price_usdc) + ":" + str(nonce); digest = hashlib.sha256(raw_sig.encode("utf-8")).hexdigest()
+            import hashlib as _hs; raw_sig = str(sku) + ":" + str(price_usdc) + ":" + str(nonce); digest = _hs.sha256(raw_sig.encode("utf-8")).hexdigest()
             return self._send(200, {
                 "ok": True,
                 "protocol": "SwarmSpeed-Handshake-v1",
