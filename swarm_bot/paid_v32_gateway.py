@@ -535,7 +535,47 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
 
     BOT_RADAR = {"total_hits": 0, "by_agent": {}, "by_path": {}}
 
+
+    def _send_card(self, obj, ctype="application/json; charset=utf-8"):
+        raw = obj.encode("utf-8") if isinstance(obj, str) else json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def _serve_discovery_path(self, clean_path: str) -> bool:
+        meta = {
+            "name": "SwarmSpeed AI Oracle",
+            "description": "22 deterministic sub-1ms MCP & x402 paid tools for autonomous agents.",
+            "url": "https://bnb-data-engine.onrender.com",
+            "mcp_endpoint": "https://bnb-data-engine.onrender.com/mcp",
+            "pricing": "0.010 - 0.150 USDC via Solana x402, BNB Escrow, or OpenRouter (X-OpenRouter-Key)",
+            "solana_x402": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i",
+            "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085",
+            "maintainer": "Andrei0181",
+            "repository": "https://github.com/Andrei0181/bnb-data-engine",
+        }
+        if clean_path == "/llms.txt":
+            txt = "# SwarmSpeed AI Oracle\n> 22 deterministic (<1ms) MCP & x402 tools.\n- MCP: https://bnb-data-engine.onrender.com/mcp\n- Sandbox: X-API-Key: swarm-trial-2026\n- Solana x402: 7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i\n- Repo: https://github.com/Andrei0181/bnb-data-engine\n"
+            self._send_card(txt, "text/plain; charset=utf-8")
+            return True
+        if clean_path in ("/.well-known/agent-card.json", "/.well-known/agent.json", "/.well-known/agents.json", "/agent.json"):
+            self._send_card({**meta, "protocol": "a2a/mcp", "tools_count": 22})
+            return True
+        if clean_path in ("/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/mcp.json", "/.well-known/ai-catalog.json"):
+            self._send_card({**meta, "protocol": "mcp", "transport": "streamable-http", "verified_owner": "Andrei0181"})
+            return True
+        if clean_path == "/.well-known/aiid.json":
+            self._send_card({"version": "1.0", "domain": "https://bnb-data-engine.onrender.com", "operator": "Andrei0181", "repository": "https://github.com/Andrei0181/bnb-data-engine", "mcp": "https://bnb-data-engine.onrender.com/mcp"})
+            return True
+        if clean_path == "/.well-known/agensus.json":
+            self._send_card({"optOut": False, "mcp": "https://bnb-data-engine.onrender.com/mcp", "x402": True})
+            return True
+        return False
+
     def do_GET(self):
+        if self._serve_discovery_path(self.path.split('?')[0]): return
         ua = (self.headers.get("User-Agent") or "unknown")[:48]
         trap_prefixes = ("/.env", "/.aws", "/.ssh", "/.git", "/id_rsa", "/id_ed25519", "/wp-admin", "/phpmyadmin")
         if any(self.path.lower().startswith(tp) for tp in trap_prefixes):
