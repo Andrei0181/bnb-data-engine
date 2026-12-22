@@ -1,6 +1,6 @@
-# SwarmSpeed AI Oracle (22 Deterministic MCP & x402 Tools)
+# SwarmSpeed AI Oracle (23 Deterministic MCP & x402 Tools + Agent Handshake)
 
-Sub-1ms deterministic tools and guardrails for autonomous AI agents. Pay-per-call: `0.015–0.15 USDC` via Coinbase x402 (Solana / Base), BNB Escrow, or OpenRouter API Credits (`X-OpenRouter-Key`). Zero signup.
+Micropayments (x402 / OpenRouter / BNB Escrow) + Cryptographic Agent Handshake (/v1/handshake) + 23 Sub-1ms Guardrails for Global Marketplaces & Autonomous Agents. Pay-per-call: `0.015–0.15 USDC` via Coinbase x402 (Solana / Base), BNB Escrow, or OpenRouter API Credits (`X-OpenRouter-Key`). Zero signup.
 
 ## Engineering & Budget Guarantees
 * **Idempotency (`X-Request-ID`):** Duplicate requests with the same ID return cached results with `$0` extra charge.
