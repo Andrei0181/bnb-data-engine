@@ -889,6 +889,24 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             })
         length = int(self.headers.get("Content-Length", 0))
         data = json.loads(self.rfile.read(length) or b"{}")
+        if self.path == "/v1/handshake":
+            sku = str(data.get("sku", "unknown"))
+            price_usdc = float(data.get("price_usdc", 0))
+            nonce = str(data.get("nonce", int(time.time())))
+            digest = hashlib.sha256(f"{sku}:{price_usdc}:{nonce}".encode("utf-8")).hexdigest()
+            return self._send(200, {
+                "ok": True,
+                "protocol": "SwarmSpeed-Handshake-v1",
+                "handshake_id": "hs_" + digest[:20],
+                "sku_sha256": digest,
+                "locked_price_usdc": price_usdc,
+                "ttl_seconds": 180,
+                "next_step": "Pass handshake_id to /v1/asia/commerce or /v1/global/commerce before x402 settlement"
+            })
+
+        if self.path == "/v1/asia/commerce":
+            return self._send(200, self._calc_asia_commerce(data))
+
         if self.path == "/v1/sanitize":
             res = sanitize_agent_payload(
                 data.get("text", data.get("payload", "")),
