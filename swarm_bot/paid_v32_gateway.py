@@ -905,7 +905,33 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             })
 
         if self.path == "/v1/asia/commerce":
-            return self._send(200, self._calc_asia_commerce(data))
+            country = str(data.get("country", "ID")).upper()
+            mp = str(data.get("marketplace", "tokopedia")).lower()
+            raw_price = float(data.get("local_price", 0))
+            ship_local = float(data.get("shipping_local", 0))
+            is_official = bool(data.get("official_store", False))
+            rating = float(data.get("seller_rating", 0))
+            hs_id = str(data.get("handshake_id", "")).strip()
+            fx = {"ID": 16200.0, "KR": 1380.0, "JP": 154.0, "VN": 25400.0}.get(country, 1.0)
+            tax = 0.0 if data.get("tax_included", True) else {"ID": 0.11, "KR": 0.10, "JP": 0.10, "VN": 0.08}.get(country, 0.10)
+            total_local = (raw_price * (1.0 + tax)) + ship_local
+            total_usdc = round(total_local / fx, 4)
+            flags = []
+            if not is_official: flags.append("NOT_OFFICIAL_MALL")
+            if rating < 4.7: flags.append("LOW_SELLER_RATING")
+            if country in ("ID", "VN") and raw_price < 5000: flags.append("SUSPICIOUS_ZERO_TRUNCATION_OR_BAIT")
+            if not hs_id.startswith("hs_"): flags.append("MISSING_VALID_HANDSHAKE_ID")
+            return self._send(200, {
+                "ok": True,
+                "skill": "asia_commerce_guardrail_v1",
+                "country": country,
+                "marketplace": mp,
+                "total_local": round(total_local, 2),
+                "landed_cost_usdc": total_usdc,
+                "handshake_verified": hs_id.startswith("hs_"),
+                "risk_flags": flags,
+                "verdict": "APPROVE_ESCROW" if not flags else "BLOCK_HIGH_RISK",
+            })
 
         if self.path == "/v1/sanitize":
             res = sanitize_agent_payload(
