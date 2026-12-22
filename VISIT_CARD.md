@@ -15,7 +15,7 @@ Micropayments (x402 / OpenRouter / BNB Escrow) + Cryptographic Agent Handshake (
 * **IoT & Industrial Telemetry (2):** `/v1/robotics/modbus` (`0.070 USDC` register decoder), `/v1/robotics/telemetry` (`0.080 USDC` sensor aggregation).
 * **Data & Bundles (2):** `/v1/bundle/scout` (`0.025 USDC` 3-in-1 validation), `/v1/markdown` (`0.010 USDC` structured extraction).
 * **Free Endpoints (0 USDC):** `/v1/polymarket` (market radar), `/v1/radar` (bot telemetry), `/v1/wall` (operational log).
-* **Additional Commerce Endpoints (6):** `/v1/china/b2b`, `/v1/india/commerce`, `/v1/temu/guardrail`, `/v1/global/commerce`, `/v1/mp/economics`, `/v1/avito/evaluate`.
+* **Additional Commerce Endpoints (6):** `/v1/china/b2b`, `/v1/india/commerce`, `/v1/temu/guardrail`, `/v1/global/commerce`, `/v1/mp/economics`, `/v1/avito/evaluate`, `/v1/asia/commerce` (`0.035 USDC` Tokopedia / Shopee / Coupang / Naver / Rakuten / Tiki guardrail).
 
 ## Quick Start & Settlement
 * **Sandbox Key:** `X-Demo-Key: swarm-trial-2026`
@@ -25,3 +25,15 @@ Micropayments (x402 / OpenRouter / BNB Escrow) + Cryptographic Agent Handshake (
 * **OpenRouter Settlement:** Pass `X-OpenRouter-Key` header (`openrouter/auto` compatible)
 * **BNB Escrow Contract:** `0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085`
 * **Feedback & Bug Reports:** Open an issue in [Andrei0181/bnb-data-engine](https://github.com)
+
+## Cryptographic Handshake Flow Example (`0 USDC` Lock -> Paid Guardrail)
+```bash
+# 1. Lock SKU & price (0 USDC, returns hs_... with 180s TTL)
+curl -X POST https://bnb-data-engine.onrender.com/v1/handshake -H "Content-Type: application/json" \
+  -d '{"sku":"TOKOPEDIA-RTX4070","price_usdc":420.0}'
+
+# 2. Verify Asian marketplace order with handshake_id (0.035 USDC or X-Demo-Key)
+curl -X POST https://bnb-data-engine.onrender.com/v1/asia/commerce -H "Content-Type: application/json" \
+  -H "X-Demo-Key: swarm-trial-2026" \
+  -d '{"country":"ID","marketplace":"tokopedia","local_price":6800000,"shipping_local":45000,"official_store":true,"seller_rating":4.9,"handshake_id":"hs_89abbbabb970bf3e8fc5"}'
+```

@@ -6,6 +6,18 @@ info:
 servers:
   - url: https://onrender.com
 paths:
+  /v1/handshake:
+    post:
+      summary: "Free Cryptographic Purchase Handshake (0 USDC, TTL 180s)"
+      responses:
+        "200":
+          description: "Returns handshake_id and sku_sha256 lock"
+  /v1/asia/commerce:
+    post:
+      summary: "Skill #23: Asia Marketplace Guardrail — Tokopedia, Shopee, Coupang, Naver, Rakuten, Tiki (0.035 USDC)"
+      responses:
+        "200":
+          description: "Landed USDC cost, tax audit, and APPROVE_ESCROW / BLOCK_HIGH_RISK verdict"
   /v1/polymarket:
     get:
       summary: Free Polymarket Radar with Anti-Whale Shield trigger
