@@ -533,24 +533,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.end_headers()
 
-    
-# RADAR_PERSIST_V1
-_RADAR_FILE = "/tmp/radar_persist.json"
-def _load_radar():
-    try:
-        if os.path.exists(_RADAR_FILE):
-            return json.loads(open(_RADAR_FILE, encoding="utf-8").read())
-    except Exception:
-        pass
-    return {"total_hits": 0, "trapped_scanners": 0, "by_agent": {}, "by_path": {}, "by_category": {}}
-
-def _save_radar(r):
-    try:
-        open(_RADAR_FILE, "w", encoding="utf-8").write(json.dumps(r, ensure_ascii=False))
-    except Exception:
-        pass
-
-BOT_RADAR = _load_radar() # replaced {"total_hits": 0, "by_agent": {}, "by_path": {}}
+    BOT_RADAR = {"total_hits": 0, "by_agent": {}, "by_path": {}}
 
 
     def _send_card(self, obj, ctype="application/json; charset=utf-8"):
@@ -599,7 +582,6 @@ BOT_RADAR = _load_radar() # replaced {"total_hits": 0, "by_agent": {}, "by_path"
             self.BOT_RADAR["trapped_scanners"] = self.BOT_RADAR.get("trapped_scanners", 0) + 1
             return self._send(418, {"ok": False, "trap": "SWARMSPEED_HONEYPOT_ACTIVE", "verdict": "SCANNER_LOGGED_AND_REJECTED"})
         self.BOT_RADAR["total_hits"] += 1
-        if self.BOT_RADAR["total_hits"] % 5 == 0: _save_radar(self.BOT_RADAR)
         self.BOT_RADAR["by_agent"][ua] = self.BOT_RADAR["by_agent"].get(ua, 0) + 1
         self.BOT_RADAR["by_path"][self.path] = self.BOT_RADAR["by_path"].get(self.path, 0) + 1
         cat = "trading" if any(k in self.path for k in ("trading", "analyze", "arbitrage", "polymarket", "kelly", "impulse")) else ("commerce" if any(k in self.path for k in ("china", "india", "temu", "global", "mp", "avito")) else "core")
