@@ -789,6 +789,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             r = audit_http_headers(str(d.get("url", "")))
             r["price_paid"] = "0.015 USDC"
             return self._send(200, r)
+        # GUARDIAN_PAYWALL_V1
         if self.path == "/v1/trading/guardian":
             from industrial_guardian_mcp import evaluate_trading_guardian
             d = data if isinstance(data, dict) else {}
