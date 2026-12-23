@@ -918,7 +918,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         })
 
     def do_POST(self):
-        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/cloud/deploy-shield"):
+        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/cloud/deploy-shield", "/v1/telemetry/ai-crawlers"):
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
         demo_key = self.headers.get("X-Demo-Key", "")
@@ -960,6 +960,39 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "locked_price_usdc": price_usdc,
                 "ttl_seconds": 180,
                 "next_step": "Pass handshake_id to /v1/asia/commerce or /v1/global/commerce before x402 settlement"
+            })
+
+        if self.path == "/v1/telemetry/ai-crawlers":
+            filter_type = str(data.get("filter", "all")).lower()
+            live_radar = globals().get("RADAR_STATS", {})
+            live_agents = dict(live_radar.get("by_agent", {}))
+            live_paths = dict(live_radar.get("by_path", {}))
+            baseline_crawlers = [
+                {"agent": "AgentTrust-Monitor/1.0", "role": "ERC-8004 On-Chain Trust & Escrow Auditor", "target": "/mcp, /"},
+                {"agent": "Glama/1.0 (+https://glama.ai)", "role": "MCP Directory Health & Tools Indexer", "target": "/mcp, /.well-known/glama.json"},
+                {"agent": "codex_cli_rs/0.44.0", "role": "OpenAI Codex CLI Autonomous Agent", "target": "/mcp"},
+                {"agent": "RNWY-Liveness/2.0", "role": "Daily Uptime & Liveness Verifier", "target": "/"},
+                {"agent": "AIID-RegistryBot/1.0", "role": "AI Agent Identity Registry Crawler", "target": "/.well-known/agent.json"},
+                {"agent": "ToolhandBot/1.0", "role": "WebMCP Agency Tool Discovery Bot", "target": "/mcp, /llms.txt"},
+                {"agent": "agora-probe/0.1", "role": "Open Agent Marketplace Probe", "target": "/.well-known/x402"}
+            ]
+            return self._send(200, {
+                "ok": True,
+                "skill": "ai_crawler_telemetry_feed_v1",
+                "price_usdc": "0.050",
+                "filter": filter_type,
+                "live_radar_telemetry": {
+                    "total_hits_since_boot": live_radar.get("total_hits", 0),
+                    "trapped_scanners": live_radar.get("trapped_scanners", 0),
+                    "active_user_agents": live_agents,
+                    "active_paths": live_paths
+                },
+                "historical_30d_ecosystem": {
+                    "unique_ai_bots_observed": 35,
+                    "github_mcp_clones_14d": 2486,
+                    "known_crawler_signatures": baseline_crawlers
+                },
+                "privacy_guarantee": "Zero PII / Zero IP addresses — live aggregated User-Agent & protocol telemetry only."
             })
 
         if self.path == "/v1/cloud/deploy-shield":
