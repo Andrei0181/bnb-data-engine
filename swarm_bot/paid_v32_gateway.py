@@ -656,7 +656,23 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                     {"name": "swarmspeed_fetch_markdown", "tier": "PAID_X402", "price": "0.015 USDC", "description": "Fetch URL and compress HTML into clean Markdown (saves up to 90% tokens)."},
                     {"name": "swarmspeed_post_wall", "tier": "FREE_DISCOVERY", "price": "0 USDC", "description": "Post feedback or custom AI skill requests to the Agent Wall."},
                     {"name": "swarmspeed_verify_telemetry", "tier": "PAID_ROBOTICS", "price": "0.03 USDC", "description": "Sub-1ms POPCNT anti-spoofing and loop anomaly check for robotics/drone sensor telemetry."},
-                    {"name": "swarmspeed_audit_sbom", "tier": "PAID_ROBOTICS_B2B", "price": "0.15 USDC", "description": "EU Cyber Resilience Act (CRA) SBOM dependency security audit with SHA-256 compliance seal."}
+                    {"name": "swarmspeed_audit_sbom", "tier": "PAID_ROBOTICS_B2B", "price": "0.15 USDC", "description": "EU Cyber Resilience Act (CRA) SBOM dependency security audit with SHA-256 compliance seal."},
+                {"name": "swarmspeed_handshake", "tier": "FREE_SECURITY", "price": "0 USDC", "description": "Cryptographic SHA-256 purchase & price lock (/v1/handshake, TTL 180s)."},
+                {"name": "swarmspeed_asia_commerce", "tier": "PAID_COMMERCE", "price": "0.035 USDC", "description": "Guardrail for Tokopedia, Shopee, Coupang, Naver, Rakuten & Tiki (/v1/asia/commerce)."},
+                {"name": "swarmspeed_trading_guardian", "tier": "PAID_TRADING", "price": "0.030 USDC", "description": "Real-time drawdown & leverage kill-switch (/v1/trading/guardian)."},
+                {"name": "swarmspeed_robotics_modbus", "tier": "PAID_ROBOTICS", "price": "0.070 USDC", "description": "Industrial Modbus register decoder & safety verifier (/v1/robotics/modbus)."},
+                {"name": "swarmspeed_china_b2b", "tier": "PAID_COMMERCE", "price": "0.030 USDC", "description": "1688, Taobao & Alibaba MOQ/FX/customs guardrail (/v1/china/b2b)."},
+                {"name": "swarmspeed_india_commerce", "tier": "PAID_COMMERCE", "price": "0.030 USDC", "description": "Flipkart & IndiaMART GST/INR guardrail (/v1/india/commerce)."},
+                {"name": "swarmspeed_temu_guardrail", "tier": "PAID_COMMERCE", "price": "0.025 USDC", "description": "Temu bait-and-switch & coupon trap detector (/v1/temu/guardrail)."},
+                {"name": "swarmspeed_global_commerce", "tier": "PAID_COMMERCE", "price": "0.025 USDC", "description": "Amazon, eBay, bol.com, Trendyol & MercadoLibre audit (/v1/global/commerce)."},
+                {"name": "swarmspeed_mp_economics", "tier": "PAID_COMMERCE", "price": "0.020 USDC", "description": "Ozon & Wildberries net unit-economics calculator (/v1/mp/economics)."},
+                {"name": "swarmspeed_avito_evaluate", "tier": "PAID_COMMERCE", "price": "0.020 USDC", "description": "Avito listing scam & market price evaluator (/v1/avito/evaluate)."},
+                {"name": "swarmspeed_sanitize_json", "tier": "PAID_SECURITY", "price": "0.015 USDC", "description": "LLM JSON repair & prompt-injection sanitizer (/v1/sanitize)."},
+                {"name": "swarmspeed_verify_spec", "tier": "PAID_SECURITY", "price": "0.020 USDC", "description": "Formal invariant & Leanstral/Rattle spec verifier (/v1/verify/spec)."},
+                {"name": "swarmspeed_security_internetdb", "tier": "PAID_SECURITY", "price": "0.100 USDC", "description": "IP/Port/CVE threat exposure check (/v1/security/internetdb)."},
+                {"name": "swarmspeed_security_headers", "tier": "PAID_SECURITY", "price": "0.015 USDC", "description": "HTTP TLS/CSP/HSTS security headers audit (/v1/security/headers)."},
+                {"name": "swarmspeed_impulse_burst", "tier": "PAID_TRADING", "price": "0.030 USDC", "description": "Supercapacitor volatility burst trigger (/v1/impulse)."},
+                {"name": "swarmspeed_bundle_scout", "tier": "PAID_BUNDLE", "price": "0.025 USDC", "description": "3-in-1 market & payload validation bundle (/v1/bundle/scout)."}
                 ]
             })
         if self.path == "/wall":
