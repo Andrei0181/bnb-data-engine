@@ -918,7 +918,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         })
 
     def do_POST(self):
-        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit"):
+        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing"):
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
         demo_key = self.headers.get("X-Demo-Key", "")
@@ -960,6 +960,29 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "locked_price_usdc": price_usdc,
                 "ttl_seconds": 180,
                 "next_step": "Pass handshake_id to /v1/asia/commerce or /v1/global/commerce before x402 settlement"
+            })
+
+        if self.path == "/v1/industrial/oem-sourcing":
+            query = str(data.get("query", data.get("part_number", ""))).strip().lower()
+            tokens = [t for t in query.split() if len(t) > 2]
+            idx_file = pathlib.Path(__file__).parent / "oem_sourcing_index.json"
+            catalog = json.loads(idx_file.read_text(encoding="utf-8")) if idx_file.exists() else []
+            matches = []
+            for row in catalog:
+                ql = row["q"].lower()
+                score = sum(1 for t in tokens if t in ql)
+                if score > 0:
+                    matches.append((score, row))
+            matches.sort(key=lambda x: x[0], reverse=True)
+            top = [m[1] for m in matches[:5]]
+            return self._send(200, {
+                "ok": True,
+                "skill": "industrial_oem_sourcing_v1",
+                "price_usdc": "0.050",
+                "query": query,
+                "matched_chains": len(top),
+                "total_indexed_chains": len(catalog),
+                "results": top
             })
 
         if self.path == "/v1/industrial/rfq-audit":
