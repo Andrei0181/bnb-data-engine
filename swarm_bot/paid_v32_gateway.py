@@ -918,7 +918,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         })
 
     def do_POST(self):
-        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/cloud/deploy-shield", "/v1/telemetry/ai-crawlers"):
+        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/cloud/deploy-shield", "/v1/telemetry/ai-crawlers", "/v1/marketplace/bot-swarm-detector"):
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
         demo_key = self.headers.get("X-Demo-Key", "")
@@ -960,6 +960,42 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "locked_price_usdc": price_usdc,
                 "ttl_seconds": 180,
                 "next_step": "Pass handshake_id to /v1/asia/commerce or /v1/global/commerce before x402 settlement"
+            })
+
+        if self.path == "/v1/marketplace/bot-swarm-detector":
+            item = str(data.get("item", "GPU / Electronics")).strip()
+            market_price = max(1.0, float(data.get("market_price", 1000.0)))
+            current_price = max(0.1, float(data.get("current_price", market_price)))
+            stock_drop_per_min = max(0.0, float(data.get("stock_drop_per_min", 0.0)))
+            reviews_delta = max(0, int(data.get("reviews_delta", 0)))
+
+            discount_pct = round(max(0.0, (market_price - current_price) / market_price * 100.0), 2)
+            # Скорость вымывания остатков без органического роста отзывов = след снайпер-ботов
+            organic_ratio = (reviews_delta + 1.0) / (stock_drop_per_min + 1.0)
+            swarm_score = min(100, int(discount_pct * 1.4 + stock_drop_per_min * 6.5 + (25 if organic_ratio < 0.25 and stock_drop_per_min >= 2 else 0)))
+
+            reason = "NORMAL_ORGANIC_DEMAND"
+            verdict = "MONITOR"
+            if discount_pct >= 25.0 and stock_drop_per_min >= 3.0:
+                reason = "PRICE_GLITCH_SNIPER_BOT_SWARM"
+                verdict = "ACT_FAST_ARBITRAGE_WINDOW"
+            elif discount_pct >= 15.0 and stock_drop_per_min >= 1.5:
+                reason = "UNDERPRICED_RESELLER_BOT_ACCUMULATION"
+                verdict = "BUY_OR_PROTECT_STOCK"
+            elif stock_drop_per_min >= 5.0 and discount_pct < 10.0:
+                reason = "COORDINATED_BUYOUT_OR_CART_LOCK"
+                verdict = "SELLER_ALERT_LOCK_INVENTORY"
+
+            return self._send(200, {
+                "ok": True,
+                "skill": "marketplace_bot_swarm_detector_v1",
+                "price_usdc": "0.055",
+                "item": item,
+                "discount_vs_market_pct": discount_pct,
+                "stock_burn_velocity_per_min": stock_drop_per_min,
+                "bot_swarm_concentration_index": swarm_score,
+                "root_cause": reason,
+                "action_verdict": verdict
             })
 
         if self.path == "/v1/telemetry/ai-crawlers":
