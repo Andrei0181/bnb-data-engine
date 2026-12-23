@@ -918,7 +918,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         })
 
     def do_POST(self):
-        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce"):
+        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit"):
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
         demo_key = self.headers.get("X-Demo-Key", "")
@@ -960,6 +960,41 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "locked_price_usdc": price_usdc,
                 "ttl_seconds": 180,
                 "next_step": "Pass handshake_id to /v1/asia/commerce or /v1/global/commerce before x402 settlement"
+            })
+
+        if self.path == "/v1/industrial/rfq-audit":
+            spec_text = str(data.get("spec_text", data.get("description", ""))).strip()
+            qty = max(1, int(data.get("quantity", 1)))
+            has_drawing = bool(data.get("has_drawing", False))
+            low = spec_text.lower()
+            category = "GENERAL_INDUSTRIAL"
+            if any(k in low for k in ("редуктор", "вал", "ролик", "конус", "кронштейн", "фланец", "чертеж", "сталь")):
+                category = "MACHINING_AND_GEARBOXES"
+            elif any(k in low for k in ("расходомер", "плотномер", "преобразовател", "датчик", "е856", "питерфлоу")):
+                category = "INSTRUMENTATION_AND_SENSORS"
+            elif any(k in low for k in ("alfa laval", "клапан", "ремкомплект", "осушител", "spitzenreiner", "насос")):
+                category = "IMPORT_REPLACEMENT_AND_VALVES"
+
+            steels = [s for s in ("AISI 304", "AISI 316", "09Г2С", "12Х18Н10Т", "40Х", "Сталь 45", "Сталь 20") if s.lower() in low]
+            risks = []
+            if not has_drawing and category == "MACHINING_AND_GEARBOXES":
+                risks.append("MISSING_CAD_DRAWING_TOLERANCES")
+            if category == "IMPORT_REPLACEMENT_AND_VALVES":
+                risks.append("SANCTION_OEM_ANALOG_REQUIRED")
+            if len(spec_text) < 40:
+                risks.append("INCOMPLETE_TECHNICAL_SPEC")
+
+            return self._send(200, {
+                "ok": True,
+                "skill": "industrial_rfq_audit_v1",
+                "price_usdc": "0.045",
+                "detected_category": category,
+                "detected_materials": steels or ["STANDARD_CARBON_OR_UNSPECIFIED"],
+                "recommended_gosts": ["GOST 33259", "GOST 15150-69", "GOST 9544-2015"],
+                "quantity": qty,
+                "procurement_risks": risks,
+                "sourcing_channel": "1688/Alibaba + Ural CNC & OEM Analog Suppliers",
+                "verdict": "READY_FOR_QUOTATION" if not risks else "NEEDS_ENGINEERING_CLARIFICATION"
             })
 
         if self.path == "/v1/asia/commerce":
