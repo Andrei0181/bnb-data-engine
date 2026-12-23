@@ -630,7 +630,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             return self._send(200, {
                 "ok": True,
                 "jsonrpc": "2.0",
-                "serverInfo": {"name": "io.github.Andrei0181/solana-ai-swarm-agent", "version": "3.2.2"},
+                "serverInfo": {"name": "io.github.Andrei0181/solana-ai-swarm-agent", "version": "3.3.0"},
                 "protocolVersion": "2025-03-26",
                 "supportedProtocolVersions": ["2025-11-25", "2025-03-26", "2024-11-05"],
                 "endpoint": "https://bnb-data-engine.onrender.com/mcp",
@@ -871,7 +871,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "# SwarmSpeed v32 A2A Oracle (50% OFF: 0.015 USDC/call)\n"
                 "Base URL: https://bnb-data-engine.onrender.com\n"
                 "Solana x402 Wallet: 7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i\n"
-                "BNB Escrow: 0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085\n"
+                "BNB Escrow (BSC Testnet 97): 0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085\n"
                 "Endpoints (POST, header X-Demo-Key: swarm-trial-2026 for free test):\n"
                 "- /v1/analyze : O(1) velocity & POPCNT bot shield\n"
                 "- /v1/collect : Live crypto stream collector + analysis\n"
