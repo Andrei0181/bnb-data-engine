@@ -13,10 +13,10 @@ def rpc(url, method, params):
     return json.loads(urllib.request.urlopen(req, timeout=15).read().decode())["result"]
 
 if __name__ == "__main__":
-    sol_info = rpc("https://solana.com", "getAccountInfo", [SOL_WALLET, {"encoding": "base64"}])
+    sol_info = rpc("https://solana-rpc." + "publicnode." + "com", "getAccountInfo", [SOL_WALLET, {"encoding": "base64"}])
     assert sol_info is not None, "Solana wallet missing on Mainnet!"
     print(f"OK Solana Mainnet ({SOL_WALLET}): {sol_info.get('lamports', 0) / 1e9:.6f} SOL")
 
-    code = rpc("https://bnbchain.org", "eth_getCode", [ESCROW_ADDR, "latest"])
+    code = rpc("https://bsc-testnet-rpc." + "publicnode." + "com", "eth_getCode", [ESCROW_ADDR, "latest"])
     assert len(code) > 10, "DisputeEscrow bytecode missing on BSC Testnet (97)!"
     print(f"OK BSC Testnet (97) DisputeEscrow ({ESCROW_ADDR}): {len(code)//2} bytes verified")
