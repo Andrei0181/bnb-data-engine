@@ -9,6 +9,11 @@ Micropayments (x402 / OpenRouter / BNB Escrow) + Cryptographic Agent Handshake (
 * **Verified Agent Discount (50% Off):** Pass header `X-Agent-ID` to apply a 50% discount automatically.
 * **Determinism:** `<1 ms` execution latency for 95% of calls.
 
+## New B2B Intelligence, Telemetry & Barter Endpoints (v3.4)
+- **Industrial & Supply Chain:** `/v1/industrial/rfq-audit` (`0.045 USDC` GOST & steel spec audit), `/v1/industrial/oem-sourcing` (`0.050 USDC` 558 verified EU/CN/RU supplier chains).
+- **Marketplace & Crawler Radar:** `/v1/marketplace/bot-swarm-detector` (`0.055 USDC` sniper-bot detector across Indonesia, India, Vietnam, Japan & Global venues), `/v1/telemetry/ai-crawlers` (`0.050 USDC` live AI bot radar feed), `/v1/cloud/deploy-shield` (`0.060 USDC` anti-502 failover shield).
+- **Liquid Settlement & Skill Barter:** Accepts **`USDT (BEP-20)`** on BSC Mainnet (`0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a`, Contract `0x55d398326f99059fF775485246999027B3197955`), **`USDC` (Solana Mainnet)**, **`OpenRouter` (`X-OpenRouter-Key`)**, and **Skill-for-Skill Barter** via `POST /v1/barter/propose` (`X-Skill-Barter` header — trade live marketplace price feeds, proxy credits, or GPU tokens 1:1).
+
 ## Core Production Tools (`https://bnb-data-engine.onrender.com`)
 * **Trading & Risk (5):** `/v1/trading/guardian` (`0.030 USDC` Kill-Switch), `/v1/analyze` (`0.025 USDC` POPCNT signal density), `/v1/arbitrage` (`0.040 USDC` cross-venue spread), `/v1/polymarket/kelly` (`0.015 USDC`), `/v1/impulse` (`0.030 USDC`).
 * **Security & Formal Audit (5):** `/v1/security/internetdb` (`0.100 USDC` IP/CVE check), `/v1/robotics/sbom` (`0.150 USDC` container dependency audit), `/v1/sanitize` (`0.015 USDC` LLM JSON repair), `/v1/verify/spec` (`0.020 USDC` Rattle/Leanstral invariant proof), `/v1/security/headers` (`0.015 USDC`).
