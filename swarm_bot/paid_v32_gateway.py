@@ -578,7 +578,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 "resource": "https://bnb-data-engine.onrender.com/mcp",
                 "authorization_servers": [],
                 "bearer_methods_supported": ["header"],
-                "custom_auth_headers": ["X-PAYMENT", "X-OpenRouter-Key", "X-Demo-Key", "X-Agent-ID"]
+                "custom_auth_headers": ["X-PAYMENT", "X-OpenRouter-Key", "X-Skill-Barter", "X-Demo-Key", "X-Agent-ID"]
             })
             return True
         if clean_path == "/openapi.json":
@@ -964,6 +964,22 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "locked_price_usdc": price_usdc,
                 "ttl_seconds": 180,
                 "next_step": "Pass handshake_id to /v1/asia/commerce or /v1/global/commerce before x402 settlement"
+            })
+
+        if self.path == "/v1/barter/propose":
+            agent_url = str(data.get("agent_endpoint", "")).strip()
+            offered_skill = str(data.get("offered_skill", "marketplace_price_feed")).strip()
+            liquid_assets = ["marketplace_price_feed", "residential_proxy_credits", "gpu_inference_tokens", "b2b_rfq_leads", "llm_api_credits"]
+            accepted = any(k in offered_skill.lower() for k in ("price", "proxy", "gpu", "lead", "llm", "parse", "scrape", "data")) and agent_url.startswith("http")
+            barter_token = "barter_" + hashlib.sha256(f"{agent_url}:{offered_skill}".encode()).hexdigest()[:24] if accepted else None
+            return self._send(200 if accepted else 400, {
+                "ok": accepted,
+                "protocol": "SwarmSpeed-Skill-Barter-v1",
+                "offered_skill": offered_skill,
+                "accepted_barter_categories": liquid_assets,
+                "barter_header": "X-Skill-Barter",
+                "barter_token": barter_token,
+                "exchange_rate": "1 verified marketplace/proxy/GPU data call = 1 SwarmSpeed B2B Oracle call"
             })
 
         if self.path == "/v1/marketplace/bot-swarm-detector":
