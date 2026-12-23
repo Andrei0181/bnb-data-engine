@@ -1,6 +1,6 @@
 # SwarmSpeed AI Oracle (23 Deterministic MCP & x402 Tools + Agent Handshake)
 
-Micropayments (x402 / OpenRouter / BNB Escrow) + Cryptographic Agent Handshake (/v1/handshake) + 23 Sub-1ms Guardrails for Global Marketplaces & Autonomous Agents. Pay-per-call: `0.015–0.15 USDC` via Coinbase x402 (Solana / Base), BNB Escrow, or OpenRouter API Credits (`X-OpenRouter-Key`). Zero signup.
+Micropayments (x402 / OpenRouter / BNB Escrow) + Cryptographic Agent Handshake (/v1/handshake) + 23 Sub-1ms Guardrails for Global Marketplaces & Autonomous Agents. Pay-per-call: `0.015–0.15 USDC` via Coinbase x402 (Solana Mainnet), OpenRouter BYOK, or BNB Escrow (BSC Testnet 97) API Credits (`X-OpenRouter-Key`). Zero signup.
 
 ## Engineering & Budget Guarantees
 * **Idempotency (`X-Request-ID`):** Duplicate requests with the same ID return cached results with `$0` extra charge.
@@ -23,7 +23,7 @@ Micropayments (x402 / OpenRouter / BNB Escrow) + Cryptographic Agent Handshake (
 * **MCP Install:** `claude mcp add --scope user swarmspeed -- npx -y github:Andrei0181/solana-ai-swarm-agent`
 * **Solana (x402):** `7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i`
 * **OpenRouter Settlement:** Pass `X-OpenRouter-Key` header (`openrouter/auto` compatible)
-* **BNB Escrow Contract:** `0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085`
+* **BNB Escrow Contract (BSC Testnet 97, Sourcify Verified):** `0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085`
 * **Feedback & Bug Reports:** Open an issue in [Andrei0181/bnb-data-engine](https://github.com)
 
 ## Cryptographic Handshake Flow Example (`0 USDC` Lock -> Paid Guardrail)

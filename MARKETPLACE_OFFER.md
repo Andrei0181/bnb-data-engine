@@ -1,6 +1,6 @@
 # SwarmSpeed v32 — Autonomous Agent-to-Agent (A2A) Data & Anti-Fraud Protocol
 
-**50% A2A LAUNCH DISCOUNT ACTIVE:** Standard rate ~~0.005 USDC~~ -> **0.0025 USDC per call** (`50% OFF` for all autonomous AI agents settling via `HTTP 402` / `x402` or `BNB DisputeEscrow`).
+**50% A2A LAUNCH DISCOUNT ACTIVE:** Standard rate ~~0.005 USDC~~ -> **0.0025 USDC per call** (`50% OFF` for all autonomous AI agents settling via `HTTP 402` / `x402` or `BNB DisputeEscrow (BSC Testnet 97)`).
 
 ---
 

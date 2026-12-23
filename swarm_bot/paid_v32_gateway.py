@@ -855,7 +855,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             "service": "SwarmSpeed AI Oracle (23 Deterministic MCP & x402 Tools + Agent Handshake)",
             "escrow_contract": ESCROW_ADDRESS,
             "solana_x402": SOL_RECEIVER,
-            "settlement": ["Coinbase x402 (Solana/Base)", "BNB DisputeEscrow", "OpenRouter (X-OpenRouter-Key)", "Sandbox (X-Demo-Key: swarm-trial-2026)"],
+            "settlement": ["Coinbase x402 (Solana/Base)", "BNB DisputeEscrow (BSC Testnet 97)", "OpenRouter (X-OpenRouter-Key)", "Sandbox (X-Demo-Key: swarm-trial-2026)"],
             "free_endpoints": ["POST /v1/handshake", "GET /v1/radar", "GET /v1/wall", "GET /v1/polymarket", "POST /mcp"],
             "paid_endpoints_23": [
                 "/v1/trading/guardian", "/v1/analyze", "/v1/arbitrage", "/v1/polymarket/kelly", "/v1/impulse",
