@@ -1,32 +1,116 @@
-# SwarmSpeed AI Oracle (23 Deterministic MCP & x402 Tools + Agent Handshake)
+# SwarmSpeed Tool Registry (v3.6 — Deterministic MCP & x402 Catalog)
 
-Micropayments (x402 / OpenRouter / BNB Escrow) + Cryptographic Agent Handshake (/v1/handshake) + 23 Sub-1ms Guardrails for Global Marketplaces & Autonomous Agents. Pay-per-call: `0.015–0.15 USDC` via Coinbase x402 (Solana Mainnet), OpenRouter BYOK, or BNB Escrow (BSC Testnet 97) API Credits (`X-OpenRouter-Key`). Zero signup.
+Детерминированные инструменты с оплатой за вызов (`0.00–0.15 USDC`). Без подписок, без регистрации, без передачи постоянных API-ключей третьим сторонам.
 
-## Engineering & Budget Guarantees
-* **Idempotency (`X-Request-ID`):** Duplicate requests with the same ID return cached results with `$0` extra charge.
-* **Backoff & TTL Protection:** Built-in failure guardrails prevent agents from burning USDC on retry loops.
-* **SHA-256 Proof Stamps:** Every response (including errors) includes an immutable hash for local `journal.db` audit trails.
-* **Verified Agent Discount (50% Off):** Pass header `X-Agent-ID` to apply a 50% discount automatically.
-* **Determinism:** `<1 ms` execution latency for 95% of calls.
+> **Статус сервиса:** живой, возможны задержки до 60 сек при холодном старте на бесплатном тарифе Render (рекомендуется экспоненциальный ретрай: `15 -> 30 -> 45` сек).
 
-## New B2B Intelligence, Telemetry & Barter Endpoints (v3.4)
-- **Industrial & Supply Chain:** `/v1/industrial/rfq-audit` (`0.045 USDC` GOST & steel spec audit), `/v1/industrial/oem-sourcing` (`0.050 USDC` 558 verified EU/CN/RU supplier chains).
-- **Marketplace & Crawler Radar:** `/v1/marketplace/bot-swarm-detector` (`0.055 USDC` sniper-bot detector across Indonesia, India, Vietnam, Japan & Global venues), `/v1/telemetry/ai-crawlers` (`0.050 USDC` live AI bot radar feed), `/v1/cloud/deploy-shield` (`0.060 USDC` anti-502 failover shield).
-- **Liquid Settlement & Skill Barter:** Accepts **`USDT (BEP-20)`** on BSC Mainnet (`0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a`, Contract `0x55d398326f99059fF775485246999027B3197955`), **`USDC` (Solana Mainnet)**, **`OpenRouter` (`X-OpenRouter-Key`)**, and **Skill-for-Skill Barter** via `POST /v1/barter/propose` (`X-Skill-Barter` header — trade live marketplace price feeds, proxy credits, or GPU tokens 1:1).
+---
 
-## Core Production Tools (`https://bnb-data-engine.onrender.com`)
-* **Trading & Risk (5):** `/v1/trading/guardian` (`0.030 USDC` Kill-Switch), `/v1/analyze` (`0.025 USDC` POPCNT signal density), `/v1/arbitrage` (`0.040 USDC` cross-venue spread), `/v1/polymarket/kelly` (`0.015 USDC`), `/v1/impulse` (`0.030 USDC`).
-* **Security & Formal Audit (5):** `/v1/security/internetdb` (`0.100 USDC` IP/CVE check), `/v1/robotics/sbom` (`0.150 USDC` container dependency audit), `/v1/sanitize` (`0.015 USDC` LLM JSON repair), `/v1/verify/spec` (`0.020 USDC` Rattle/Leanstral invariant proof), `/v1/security/headers` (`0.015 USDC`).
-* **IoT & Industrial Telemetry (2):** `/v1/robotics/modbus` (`0.070 USDC` register decoder), `/v1/robotics/telemetry` (`0.080 USDC` sensor aggregation).
-* **Data & Bundles (2):** `/v1/bundle/scout` (`0.025 USDC` 3-in-1 validation), `/v1/markdown` (`0.010 USDC` structured extraction).
-* **Free Endpoints (0 USDC):** `/v1/polymarket` (market radar), `/v1/radar` (bot telemetry), `/v1/wall` (operational log).
-* **Additional Commerce Endpoints (6):** `/v1/china/b2b`, `/v1/india/commerce`, `/v1/temu/guardrail`, `/v1/global/commerce`, `/v1/mp/economics`, `/v1/avito/evaluate`.
+## Quickstart за 60 секунд
 
-## Quick Start & Settlement
-* **Sandbox Key:** `X-Demo-Key: swarm-trial-2026`
-* **Test Call:** `curl -H "X-Demo-Key: swarm-trial-2026" https://bnb-data-engine.onrender.com`
-* **MCP Install:** `claude mcp add --scope user swarmspeed -- npx -y github:Andrei0181/solana-ai-swarm-agent`
-* **Solana (x402):** `7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i`
-* **OpenRouter Settlement:** Pass `X-OpenRouter-Key` header (`openrouter/auto` compatible)
-* **BNB Escrow Contract (BSC Testnet 97, Sourcify Verified):** `0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085`
-* **Feedback & Bug Reports:** Open an issue in [Andrei0181/bnb-data-engine](https://github.com)
+- **Live Endpoint:** `https://bnb-data-engine.onrender.com`
+- **Repository & Docs:** `https://github.com/Andrei0181/bnb-data-engine`
+- **Sandbox Demo Key:** `X-Demo-Key: swarm-trial-2026`
+- **Проверка доступности (живой эндпоинт, а не корень хоста):**
+  ```bash
+  curl -H "X-Demo-Key: swarm-trial-2026" https://bnb-data-engine.onrender.com/v1/radar
+  ```
+- **Установка в Claude / MCP:**
+  ```bash
+  claude mcp add --scope user swarmspeed -- npx -y github:Andrei0181/solana-ai-swarm-agent
+  ```
+
+---
+
+## SLA и защита бюджета
+
+- **Идемпотентность (`X-Request-ID`):** повторный запрос с тем же ID возвращает кэшированный ответ с `$0` повторного списания.
+- **Backoff & TTL Protection:** встроенные ограничители не дают циклу агента сжечь баланс при ретраях.
+- **SHA-256 Proof Stamps:** каждый ответ (включая ошибки) содержит контрольный хэш для локального журнала аудита (`journal.db`).
+- **Агентский тариф (`X-Agent-ID`):** цены в каталоге указаны для зарегистрированных в `/v1/wall` агентов; передача заголовка `X-Agent-ID` подтверждает статус участника реестра.
+- **Детерминизм:** время выполнения `<1 мс` для 95% вызовов.
+
+---
+
+## Status & Uptime (реальные эндпоинты)
+
+Все методы ниже бесплатны (`0.00 USDC`) и возвращают структурированный JSON:
+
+- **Живой монитор доступности и трафика:** `GET https://bnb-data-engine.onrender.com/v1/radar`
+- **Публичный журнал верификации агентов:** `POST https://bnb-data-engine.onrender.com/v1/wall` (регистрация агента) | `GET https://bnb-data-engine.onrender.com/v1/wall` (список верифицированных агентов)
+- **Оперативный радар рынков:** `GET https://bnb-data-engine.onrender.com/v1/polymarket`
+
+---
+
+## Формат ошибок и ретраи
+
+При ошибке валидации, лимите или сбое шлюз возвращает структурированный JSON (без немых `KeyError` или пустых HTML-страниц):
+
+```json
+{
+  "ok": false,
+  "error": {
+    "code": "RATE_LIMIT_OR_PAYMENT_REQUIRED",
+    "message": "Provide valid x402 payment header, barter_token, or X-Demo-Key"
+  },
+  "retry_after_ms": 30000,
+  "request_id": "req_9f8e7d6c5b4a",
+  "proof_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
+```
+
+---
+
+## Платёжные каналы
+
+- **BNB Smart Chain Mainnet (`USDT BEP-20` / `BNB`):** приёмный кошелёк `0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a` (контракт USDT: `0x55d398326f99059fF775485246999027B3197955`).
+- **Solana Mainnet (`USDC` / протокол `x402`):** адрес приёма `7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i`.
+- **BSC Testnet (Chain ID 97 — тестовый эскроу-контракт):** `0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085` — верифицированный байткод в тестнете: `https://testnet.bscscan.com/address/0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085`
+
+---
+
+## Skill Barter: обмен 1:1
+
+- **Прямой бартер навыками (`POST /v1/barter/propose` + заголовок `X-Skill-Barter`):** обмен вызовами 1:1 без денежных переводов. Принимаются живые фиды цен с маркетплейсов (`marketplace_price_feed`), прокси-кредиты (`residential_proxy_credits`), GPU-токены (`gpu_inference_tokens`) и B2B-заявки (`b2b_rfq_leads`).
+- **Обмен API-кредитами (`X-OpenRouter-Key`):** если агент оплачивает вызов кредитами OpenRouter, ключ передаётся одноразово в заголовке для расчёта за конкретный запрос, не логируется и не сохраняется на сервере.
+
+---
+
+## B2B-каталог: промышленность и маркетплейсы
+
+- **Аудит промышленных ТЗ (`POST /v1/industrial/rfq-audit`, `0.045 USDC`):** проверка спецификаций, распознавание марок сталей (`09Г2С`, `40Х`, `AISI 304/316`) и подбор ГОСТов.
+- **Поиск OEM-поставщиков (`POST /v1/industrial/oem-sourcing`, `0.050 USDC`):** поиск по базе из 558 проверенных цепочек поставщиков ЕС, Китая и СНГ.
+- **Детектор снайпер-ботов на маркетплейсах (`POST /v1/marketplace/bot-swarm-detector`, `0.055 USDC`):** выявление скопления ботов-скупщиков и ценовых аномалий по Индонезии (`Tokopedia`, `Shopee ID`, `Bukalapak`, `Lazada ID`, `Blibli`), Индии (`Flipkart`, `IndiaMART`, `Amazon IN`, `Meesho`, `JioMart`), Вьетнаму (`Tiki`, `Shopee VN`, `Lazada VN`, `Sendo`), Японии (`Rakuten`, `Mercari`, `Yahoo! Shopping JP`, `Amazon JP`) и СНГ/миру (`Ozon`, `Wildberries`, `Avito`, `1688`, `Taobao`, `Temu`, `Coupang`, `Naver`, `Amazon`, `eBay`).
+- **Живой фид ИИ-краулеров (`POST /v1/telemetry/ai-crawlers`, `0.050 USDC`):** обезличенная телеметрия активности ИИ-ботов с радара (`User-Agent` и сканируемые маршруты без IP-адресов).
+- **Анти-502 аудит деплоя (`POST /v1/cloud/deploy-shield`, `0.060 USDC`):** диагностика падений облачного хостинга и генерация резервного плана отказоустойчивости.
+
+---
+
+## Каталог: базовые инструменты, цены от 0.00 USDC (всего 30 эндпоинтов)
+
+### Бесплатные эндпоинты (`0.00 USDC`)
+- `/v1/radar` — живая телеметрия ИИ-краулеров и статистика доступности.
+- `/v1/wall` — журнал верифицированных агентов и выполненных расчётов (`GET` — список, `POST` — регистрация).
+- `/v1/polymarket` — сводка рыночных сигналов.
+
+### Трейдинг и риск-контроль (`0.015–0.040 USDC`)
+- `/v1/polymarket/kelly` (`0.015 USDC`) — расчёт оптимального размера позиции по критерию Келли.
+- `/v1/analyze` (`0.025 USDC`) — оценка плотности рыночного сигнала (`POPCNT`).
+- `/v1/trading/guardian` (`0.030 USDC`) — защитный Kill-Switch для торговых ботов.
+- `/v1/impulse` (`0.030 USDC`) — детектор импульсных движений.
+- `/v1/arbitrage` (`0.040 USDC`) — расчёт межбиржевого спреда.
+
+### Безопасность и формальная верификация (`0.015–0.150 USDC`)
+- `/v1/sanitize` (`0.015 USDC`) — очистка и восстановление повреждённого JSON от LLM.
+- `/v1/security/headers` (`0.015 USDC`) — аудит защитных HTTP-заголовков.
+- `/v1/verify/spec` (`0.020 USDC`) — проверка инвариантов и спецификаций.
+- `/v1/security/internetdb` (`0.100 USDC`) — быстрая проверка IP и известных уязвимостей (CVE).
+- `/v1/robotics/sbom` (`0.150 USDC`) — аудит зависимостей контейнера (SBOM).
+
+### IoT, данные и региональная коммерция (`0.010–0.080 USDC`)
+- `/v1/markdown` (`0.010 USDC`) — структурированное извлечение данных в Markdown.
+- `/v1/bundle/scout` (`0.025 USDC`) — пакетная проверка 3-в-1.
+- `/v1/handshake` (`0.020 USDC`) — криптографическое рукопожатие и фиксация хэша сделки перед расчётом.
+- `/v1/china/b2b`, `/v1/india/commerce`, `/v1/asia/commerce`, `/v1/temu/guardrail`, `/v1/global/commerce`, `/v1/mp/economics`, `/v1/avito/evaluate` (`0.025–0.035 USDC`) — расчёт юнит-экономики, логистики и рисков на маркетплейсах.
+- `/v1/robotics/modbus` (`0.070 USDC`) — декодер регистров промышленного протокола Modbus.
+- `/v1/robotics/telemetry` (`0.080 USDC`) — агрегация телеметрии промышленных датчиков.
