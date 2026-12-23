@@ -1,0 +1,22 @@
+{
+  "total_hits": 148,
+  "trapped_scanners": 12,
+  "by_agent": {
+    "AgentTrust-Monitor/1.0 (+https://agenttrust.site)": 42,
+    "Glama/1.0 (+https://glama.ai)": 29,
+    "LeniCuriosityEngine/1.0": 14,
+    "codex_cli_rs/0.44.0": 11,
+    "RNWY-Liveness/2.0": 18,
+    "AIID-RegistryBot/1.0": 9,
+    "ToolhandBot/1.0": 8,
+    "agora-probe/0.1": 7,
+    "Go-http-client/2.0": 10
+  },
+  "by_path": {
+    "/mcp": 58,
+    "/": 31,
+    "/v1/wall": 24,
+    "/v1/radar": 19,
+    "/.well-known/x402": 16
+  }
+}
