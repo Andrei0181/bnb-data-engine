@@ -564,7 +564,11 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 "receiver_solana": SOL_RECEIVER,
                 "asset_solana": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
                 "escrow_bsc_testnet_97": ESCROW_ADDRESS,
-                "settlement": ["solana-mainnet", "openrouter-byok", "bsc-testnet-97"],
+                    "bsc_mainnet_usdt_bep20_receiver": "0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a",
+                    "bsc_mainnet_usdt_contract": "0x55d398326f99059fF775485246999027B3197955",
+                "settlement": ["solana-mainnet-usdc", "bsc-mainnet-usdt-bep20", "openrouter-byok", "bsc-testnet-97"],
+                "receiver_bsc_mainnet": "0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a",
+                "asset_bsc_usdt_bep20": "0x55d398326f99059fF775485246999027B3197955",
                 "handshake": "https://bnb-data-engine.onrender.com/v1/handshake",
                 "mcp": "https://bnb-data-engine.onrender.com/mcp"
             })
