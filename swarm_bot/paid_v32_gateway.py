@@ -547,7 +547,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
     def _serve_discovery_path(self, clean_path: str) -> bool:
         meta = {
             "name": "SwarmSpeed AI Oracle",
-            "description": "22 deterministic sub-1ms MCP & x402 paid tools for autonomous agents.",
+            "description": "23 deterministic sub-1ms MCP & x402 paid tools + /v1/handshake for autonomous agents.",
             "url": "https://bnb-data-engine.onrender.com",
             "mcp_endpoint": "https://bnb-data-engine.onrender.com/mcp",
             "pricing": "0.010 - 0.150 USDC via Solana x402, BNB Escrow, or OpenRouter (X-OpenRouter-Key)",
@@ -556,12 +556,47 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             "maintainer": "Andrei0181",
             "repository": "https://github.com/Andrei0181/bnb-data-engine",
         }
+        # WELL_KNOWN_X402_V1
+        if clean_path == "/.well-known/x402":
+            self._send_card({
+                "x402Version": 1,
+                "name": "SwarmSpeed AI Oracle",
+                "receiver_solana": SOL_RECEIVER,
+                "asset_solana": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+                "escrow_bsc_testnet_97": ESCROW_ADDRESS,
+                "settlement": ["solana-mainnet", "openrouter-byok", "bsc-testnet-97"],
+                "handshake": "https://bnb-data-engine.onrender.com/v1/handshake",
+                "mcp": "https://bnb-data-engine.onrender.com/mcp"
+            })
+            return True
+        if clean_path in ("/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp"):
+            self._send_card({
+                "resource": "https://bnb-data-engine.onrender.com/mcp",
+                "authorization_servers": [],
+                "bearer_methods_supported": ["header"],
+                "custom_auth_headers": ["X-PAYMENT", "X-OpenRouter-Key", "X-Demo-Key", "X-Agent-ID"]
+            })
+            return True
+        if clean_path == "/openapi.json":
+            self._send_card({
+                "openapi": "3.1.0",
+                "info": {"title": "SwarmSpeed AI Oracle", "version": "3.3.0"},
+                "servers": [{"url": "https://bnb-data-engine.onrender.com"}],
+                "paths": {
+                    "/v1/handshake": {"post": {"summary": "Free Cryptographic Purchase Handshake (0 USDC, TTL 180s)"}},
+                    "/v1/asia/commerce": {"post": {"summary": "Asia Marketplace Guardrail (Tokopedia/Shopee/Coupang/Rakuten/Tiki)"}},
+                    "/v1/trading/guardian": {"post": {"summary": "Trading Kill-Switch & Drawdown Guardrail"}},
+                    "/v1/analyze": {"post": {"summary": "POPCNT Anti-Whale Signal Density"}},
+                    "/mcp": {"post": {"summary": "JSON-RPC 2.0 MCP Server (23 deterministic tools)"}}
+                }
+            })
+            return True
         if clean_path == "/llms.txt":
-            txt = "# SwarmSpeed AI Oracle\n> 22 deterministic (<1ms) MCP & x402 tools.\n- MCP: https://bnb-data-engine.onrender.com/mcp\n- Sandbox: X-API-Key: swarm-trial-2026\n- Solana x402: 7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i\n- Repo: https://github.com/Andrei0181/bnb-data-engine\n"
+            txt = "# SwarmSpeed AI Oracle\n> 23 deterministic (<1ms) MCP & x402 tools + /v1/handshake.\n- MCP: https://bnb-data-engine.onrender.com/mcp\n- Sandbox: X-Demo-Key: swarm-trial-2026\n- Solana x402: 7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i\n- Repo: https://github.com/Andrei0181/bnb-data-engine\n"
             self._send_card(txt, "text/plain; charset=utf-8")
             return True
         if clean_path in ("/.well-known/agent-card.json", "/.well-known/agent.json", "/.well-known/agents.json", "/agent.json"):
-            self._send_card({**meta, "protocol": "a2a/mcp", "tools_count": 22})
+            self._send_card({**meta, "protocol": "a2a/mcp", "tools_count": 23, "handshake": "/v1/handshake"})
             return True
         if clean_path in ("/.well-known/mcp/server-card.json", "/mcp/server-card", "/.well-known/mcp.json", "/.well-known/ai-catalog.json"):
             self._send_card({**meta, "protocol": "mcp", "transport": "streamable-http", "verified_owner": "Andrei0181"})
