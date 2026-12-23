@@ -918,7 +918,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         })
 
     def do_POST(self):
-        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing"):
+        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/cloud/deploy-shield"):
             return self._send(404, {"error": "Use POST /v1/analyze"})
         tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
         demo_key = self.headers.get("X-Demo-Key", "")
@@ -960,6 +960,50 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "locked_price_usdc": price_usdc,
                 "ttl_seconds": 180,
                 "next_step": "Pass handshake_id to /v1/asia/commerce or /v1/global/commerce before x402 settlement"
+            })
+
+        if self.path == "/v1/cloud/deploy-shield":
+            symptom = str(data.get("symptom", data.get("error", "502_bad_gateway"))).lower()
+            ram_mb = int(data.get("ram_mb", 512))
+            plan_a_fixes = [
+                "1. Lazy-load large JSON/ML files only once into module-level cache (never inside do_POST) to stay under 512MB RAM.",
+                "2. Ensure GET / returns HTTP 200 within <100ms so Render Health Check switches traffic cleanly without 502 gap.",
+                "3. Keep external self-ping every 10 min (cron/GitHub Actions) to eliminate 15-min Free-tier cold-start sleep.",
+                "4. Always run py_compile + local port smoke test before git push to prevent silent boot crashes."
+            ]
+            plan_b_alternatives = [
+                {
+                    "provider": "Koyeb (Plan B #1 — Best Zero-Sleep Free Mirror)",
+                    "why": "512MB RAM + 2GB SSD, native GitHub auto-deploy, global edge anycast, no aggressive 15-min sleep when pinged.",
+                    "deploy_cmd": "koyeb app init bnb-data-engine-backup --git https://github.com --git-branch main --git-run-command 'python3 swarm_bot/paid_v32_gateway.py' --ports 8088:http --routes /:8088"
+                },
+                {
+                    "provider": "Fly.io (Plan B #2 — Instant MicroVM Failover)",
+                    "why": "Dedicated Firecracker microVM, sub-second wake-up, predictable memory limits, multi-region.",
+                    "deploy_cmd": "fly launch --no-deploy && fly scale memory 512 && fly deploy"
+                },
+                {
+                    "provider": "Railway (Plan B #3 — Zero-Downtime Rolling Deploy)",
+                    "why": "True atomic container swap with zero 502 window during builds ($5/mo trial credits).",
+                    "deploy_cmd": "railway init && railway up --detach"
+                }
+            ]
+            failover_snippet = (
+                "for url in ['https://onrender.com', 'https://koyeb.app']:\n"
+                "    try:\n"
+                "        return call_api(url + endpoint, payload)\n"
+                "    except Exception:\n"
+                "        continue"
+            )
+            return self._send(200, {
+                "ok": True,
+                "skill": "cloud_deploy_shield_v1",
+                "price_usdc": "0.060",
+                "detected_issue": symptom,
+                "ram_budget_mb": ram_mb,
+                "plan_a_render_hardening": plan_a_fixes,
+                "plan_b_failover_mirrors": plan_b_alternatives,
+                "sdk_failover_pattern": failover_snippet
             })
 
         if self.path == "/v1/industrial/oem-sourcing":
