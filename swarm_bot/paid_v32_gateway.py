@@ -964,6 +964,14 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
 
         if self.path == "/v1/marketplace/bot-swarm-detector":
             item = str(data.get("item", "GPU / Electronics")).strip()
+            marketplace = str(data.get("marketplace", "all")).strip()
+            supported_venues = {
+                "indonesia": ["Tokopedia", "Shopee ID", "Bukalapak", "Lazada ID", "Blibli"],
+                "india": ["Flipkart", "IndiaMART", "Amazon IN", "Meesho", "JioMart"],
+                "vietnam": ["Tiki", "Shopee VN", "Lazada VN", "Sendo"],
+                "japan": ["Rakuten", "Mercari", "Yahoo! Shopping JP", "Amazon JP"],
+                "global_and_cis": ["Ozon", "Wildberries", "Avito", "1688", "Taobao", "Temu", "Coupang", "Naver", "Amazon", "eBay"]
+            }
             market_price = max(1.0, float(data.get("market_price", 1000.0)))
             current_price = max(0.1, float(data.get("current_price", market_price)))
             stock_drop_per_min = max(0.0, float(data.get("stock_drop_per_min", 0.0)))
@@ -991,6 +999,8 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "skill": "marketplace_bot_swarm_detector_v1",
                 "price_usdc": "0.055",
                 "item": item,
+                "target_marketplace": marketplace,
+                "covered_marketplaces": supported_venues,
                 "discount_vs_market_pct": discount_pct,
                 "stock_burn_velocity_per_min": stock_drop_per_min,
                 "bot_swarm_concentration_index": swarm_score,
