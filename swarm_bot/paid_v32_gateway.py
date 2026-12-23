@@ -965,8 +965,9 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         if self.path == "/v1/industrial/oem-sourcing":
             query = str(data.get("query", data.get("part_number", ""))).strip().lower()
             tokens = [t for t in query.split() if len(t) > 2]
-            idx_file = pathlib.Path(__file__).parent / "oem_sourcing_index.json"
-            catalog = json.loads(idx_file.read_text(encoding="utf-8")) if idx_file.exists() else []
+            idx_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "oem_sourcing_index.json")
+            with open(idx_file, "r", encoding="utf-8") as _f:
+                catalog = json.load(_f) if os.path.exists(idx_file) else []
             matches = []
             for row in catalog:
                 ql = row["q"].lower()
