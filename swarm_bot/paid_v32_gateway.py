@@ -1,3 +1,4 @@
+import hashlib
 import re, html as _md_html
 def fetch_clean_markdown(target_url: str, max_chars: int = 12000) -> dict:
     t0 = time.perf_counter()
