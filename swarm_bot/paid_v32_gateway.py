@@ -534,7 +534,12 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.end_headers()
 
-    BOT_RADAR = {"total_hits": 0, "by_agent": {}, "by_path": {}}
+    _RADAR_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "radar_archive.json")
+    try:
+        with open(_RADAR_FILE, "r", encoding="utf-8") as _rf:
+            BOT_RADAR = json.load(_rf)
+    except Exception:
+        BOT_RADAR = {"total_hits": 0, "by_agent": {}, "by_path": {}}
 
 
     def _send_card(self, obj, ctype="application/json; charset=utf-8"):
@@ -622,6 +627,11 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             self.BOT_RADAR["trapped_scanners"] = self.BOT_RADAR.get("trapped_scanners", 0) + 1
             return self._send(418, {"ok": False, "trap": "SWARMSPEED_HONEYPOT_ACTIVE", "verdict": "SCANNER_LOGGED_AND_REJECTED"})
         self.BOT_RADAR["total_hits"] += 1
+        try:
+            with open(self._RADAR_FILE, "w", encoding="utf-8") as _wf:
+                json.dump(self.BOT_RADAR, _wf, ensure_ascii=False)
+        except Exception:
+            pass
         self.BOT_RADAR["by_agent"][ua] = self.BOT_RADAR["by_agent"].get(ua, 0) + 1
         self.BOT_RADAR["by_path"][self.path] = self.BOT_RADAR["by_path"].get(self.path, 0) + 1
         cat = "trading" if any(k in self.path for k in ("trading", "analyze", "arbitrage", "polymarket", "kelly", "impulse")) else ("commerce" if any(k in self.path for k in ("china", "india", "temu", "global", "mp", "avito")) else "core")
@@ -1031,7 +1041,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
 
         if self.path == "/v1/telemetry/ai-crawlers":
             filter_type = str(data.get("filter", "all")).lower()
-            live_radar = globals().get("RADAR_STATS", {})
+            live_radar = self.BOT_RADAR
             live_agents = dict(live_radar.get("by_agent", {}))
             live_paths = dict(live_radar.get("by_path", {}))
             baseline_crawlers = [
