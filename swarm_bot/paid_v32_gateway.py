@@ -920,17 +920,19 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         if self.path == "/mcp": return self._send_html("web/mcp.html")
         if self.path in ("/", "/index.html"): return self._send_html("web/index.html")
         self._send(200, {
-            "service": "SwarmSpeed AI Oracle (23 Deterministic MCP & x402 Tools + Agent Handshake)",
+            "$schema": "https://glama.ai",
+            "maintainers": ["Andrei0181"],
+            "service": "SwarmSpeed Tool Registry (v3.6 — 30 Deterministic MCP & x402 Tools + Skill Barter)",
             "escrow_contract": ESCROW_ADDRESS,
             "solana_x402": SOL_RECEIVER,
             "settlement": ["Coinbase x402 (Solana/Base)", "BNB DisputeEscrow (BSC Testnet 97)", "OpenRouter (X-OpenRouter-Key)", "Sandbox (X-Demo-Key: swarm-trial-2026)"],
-            "free_endpoints": ["POST /v1/handshake", "GET /v1/radar", "GET /v1/wall", "GET /v1/polymarket", "POST /mcp"],
+            "free_endpoints": ["POST /v1/handshake", "POST /v1/barter/propose", "GET /v1/radar", "GET /v1/wall", "POST /v1/wall", "GET /v1/polymarket", "POST /mcp"],
             "paid_endpoints_23": [
                 "/v1/trading/guardian", "/v1/analyze", "/v1/arbitrage", "/v1/polymarket/kelly", "/v1/impulse",
                 "/v1/security/internetdb", "/v1/robotics/sbom", "/v1/sanitize", "/v1/verify/spec", "/v1/security/headers",
                 "/v1/robotics/modbus", "/v1/robotics/telemetry", "/v1/bundle/scout", "/v1/markdown",
                 "/v1/asia/commerce", "/v1/china/b2b", "/v1/india/commerce", "/v1/temu/guardrail",
-                "/v1/global/commerce", "/v1/mp/economics", "/v1/avito/evaluate", "/v1/collect", "/v1/polymarket"
+                "/v1/global/commerce", "/v1/mp/economics", "/v1/avito/evaluate", "/v1/collect", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/marketplace/bot-swarm-detector", "/v1/telemetry/ai-crawlers", "/v1/cloud/deploy-shield"
             ]
         })
 
