@@ -17,12 +17,13 @@ jobs:
           python-version: '3.11'
       - name: Run Zcash & PoW Basket Swarm Quant + Warm Render
         run: |
+          mkdir -p quant_logs
           python3 zec_swarm_quant.py | tee -a quant_logs/zec_swarm_24x7.log
-          curl -s -m 30 https://onrender.com > /dev/null || true
+          curl -s -m 35 -H "X-Demo-Key: swarm-trial-2026" https://onrender.com > /dev/null || true
       - name: Save 24x7 Quant History
         run: |
           git config user.name "SwarmSpeed-Bot"
           git config user.email "bot@swarmspeed.local"
-          git add quant_logs/zec_swarm_24x7.log
+          git add -f quant_logs/zec_swarm_24x7.log
           git diff --cached --quiet || git commit -m "24x7 Cloud Quant snapshot (ZEC & PoW basket)"
           git push
