@@ -19,7 +19,7 @@ jobs:
         run: |
           mkdir -p quant_logs
           python3 zec_swarm_quant.py | tee -a quant_logs/zec_swarm_24x7.log
-          curl -s -m 35 -H "X-Demo-Key: swarm-trial-2026" https://onrender.com > /dev/null || true
+          curl -s -m 35 -H "X-Demo-Key: swarm-trial-2026" https://bnb-data-engine.onrender.com/v1/radar > /dev/null || true
       - name: Save 24x7 Quant History
         run: |
           git config user.name "SwarmSpeed-Bot"
