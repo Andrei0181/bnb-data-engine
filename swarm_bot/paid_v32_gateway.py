@@ -960,8 +960,14 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "required_header": "X-BNB-Escrow-Tx: <confirmed_tx_hash_to_escrow>",
                 "trial_hint": "Pass X-Demo-Key: swarm-trial-2026 for free sandbox test"
             })
-        length = int(self.headers.get("Content-Length", 0))
-        data = json.loads(self.rfile.read(length) or b"{}")
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+            raw_body = self.rfile.read(length) if length > 0 else b"{}"
+            data = json.loads(raw_body.decode("utf-8", errors="ignore") or "{}")
+            if not isinstance(data, dict):
+                data = {}
+        except Exception as _pe:
+            return self._send(400, {"ok": False, "error": f"Invalid JSON body: {_pe}"})
         if self.path == "/v1/handshake":
             sku = str(data.get("sku", "unknown"))
             price_usdc = float(data.get("price_usdc", 0))
