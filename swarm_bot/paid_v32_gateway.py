@@ -946,6 +946,41 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
 
     def do_POST(self):
         try:
+            if self.path == "/v1/quant/pow-basket":
+                import json as _j, urllib.request as _ur
+                slices = [(0.45,0.25,0.30),(-0.35,0.40,0.25),(0.50,0.35,0.15)]
+                feats = {}
+                try:
+                    okx_map = {"ZEC-USDT-SWAP":"ZECUSDT","ZEN-USDT-SWAP":"ZENUSDT","DASH-USDT-SWAP":"DASHUSDT","LTC-USDT-SWAP":"LTCUSDT","BCH-USDT-SWAP":"BCHUSDT","XMR-USDT-SWAP":"XMRUSDT"}
+                    u = "https://www." + "okx" + ".com/api/v5/market/tickers?instType=SWAP"
+                    raw = _j.loads(_ur.urlopen(_ur.Request(u, headers={"User-Agent":"Mozilla/5.0"}), timeout=12).read().decode())
+                    for r in raw.get("data", []):
+                        sym = okx_map.get(r.get("instId", ""))
+                        if sym and sym not in feats:
+                            lp, op, hp, lo = float(r["last"]), float(r["open24h"]), float(r["high24h"]), float(r["low24h"])
+                            feats[sym] = {"price": lp, "chg_pct": round((lp-op)/op*100, 2) if op>0 else 0.0, "rng_pct": round((hp-lo)/lo*100, 2) if lo>0 else 0.0, "vol_m": round(float(r.get("volCcy24h",0))*lp/1e6, 2), "market": "OKX-SWAP"}
+                except Exception:
+                    pass
+                if not feats:
+                    cg_map = {"zcash":"ZECUSDT","zencash":"ZENUSDT","dash":"DASHUSDT","litecoin":"LTCUSDT","bitcoin-cash":"BCHUSDT","monero":"XMRUSDT"}
+                    u2 = "https://api." + "coingecko" + ".com/api/v3/coins/markets?vs_currency=usd&ids=zcash,zencash,dash,litecoin,bitcoin-cash,monero"
+                    raw2 = _j.loads(_ur.urlopen(_ur.Request(u2, headers={"User-Agent":"Mozilla/5.0"}), timeout=12).read().decode())
+                    for r in raw2:
+                        sym = cg_map.get(r.get("id", ""))
+                        if sym:
+                            lp, hp, lo = float(r["current_price"]), float(r["high_24h"] or r["current_price"]), float(r["low_24h"] or r["current_price"])
+                            feats[sym] = {"price": lp, "chg_pct": round(float(r.get("price_change_percentage_24h") or 0), 2), "rng_pct": round((hp-lo)/lo*100, 2) if lo>0 else 0.0, "vol_m": round(float(r.get("total_volume") or 0)/1e6, 2), "market": "CoinGecko"}
+                syms, ranked = list(feats.keys()), []
+                if syms:
+                    ac, ar, av = sum(feats[s]["chg_pct"] for s in syms)/len(syms), sum(feats[s]["rng_pct"] for s in syms)/len(syms), sum(feats[s]["vol_m"] for s in syms)/len(syms)
+                    for s in syms:
+                        f = feats[s]
+                        zr, zg, zv = (f["chg_pct"]-ac)/(abs(ac)+1.0), (f["rng_pct"]-ar)/(ar+1.0), (f["vol_m"]-av)/(av+1.0)
+                        sc = round(sum(wr*zr + wv*zv + wg*zg for wr,wv,wg in slices)/3.0, 4)
+                        ranked.append({"symbol": s, "swarm_score": sc, "signal": "STRONG_LONG_IMPULSE" if sc > 0.15 else ("ACCUMULATE" if sc > 0 else "HEDGE_LEG"), **f})
+                    ranked.sort(key=lambda x: x["swarm_score"], reverse=True)
+                res_obj = {"ok": True, "engine": "SwarmSpeed Feature-Slicing Quant v3.6", "basket": ranked}
+                self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(_j.dumps(res_obj).encode()); return
             if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/cloud/deploy-shield", "/v1/telemetry/ai-crawlers", "/v1/marketplace/bot-swarm-detector", "/v1/barter/propose"):
                 return self._send(404, {"error": "Use POST /v1/analyze"})
             tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
