@@ -1164,7 +1164,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     "privacy_guarantee": "Zero PII / Zero IP addresses — live aggregated User-Agent & protocol telemetry only."
                 })
 
-            if self.path == "/v1/cloud/deploy-shield", "/v1/quant/pow-basket":
+            if self.path == "/v1/cloud/deploy-shield":
                 symptom = str(data.get("symptom", data.get("error", "502_bad_gateway"))).lower()
                 ram_mb = int(data.get("ram_mb", 512))
                 plan_a_fixes = [
