@@ -946,6 +946,25 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
 
     def do_POST(self):
         try:
+            if self.path == "/v1/quant/pow-basket":
+                import sys, os
+                sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+                from zec_swarm_quant import fetch_24h_stats, WEIGHT_SLICES
+                stats = fetch_24h_stats()
+                feats = {s: {"price": r["price"], "chg_pct": r["chg_pct"], "rng_pct": round(((r["high"] - r["low"]) / r["low"] * 100.0) if r["low"] > 0 else 0.0, 2), "vol_m": round(r["vol_m"], 2), "market": r["market"]} for s, r in stats.items()}
+                syms, ranked = list(feats.keys()), []
+                if syms:
+                    ac = sum(feats[s]["chg_pct"] for s in syms) / len(syms)
+                    ar = sum(feats[s]["rng_pct"] for s in syms) / len(syms)
+                    av = sum(feats[s]["vol_m"] for s in syms) / len(syms)
+                    for s in syms:
+                        f = feats[s]
+                        zr, zg, zv = (f["chg_pct"] - ac) / (abs(ac) + 1.0), (f["rng_pct"] - ar) / (ar + 1.0), (f["vol_m"] - av) / (av + 1.0)
+                        sc = round(sum(sl["w_ret"] * zr + sl["w_vol"] * zv + sl["w_range"] * zg for sl in WEIGHT_SLICES) / len(WEIGHT_SLICES), 4)
+                        ranked.append({"symbol": s, "swarm_score": sc, "signal": "STRONG_LONG_IMPULSE" if sc > 0.15 else ("ACCUMULATE" if sc > 0 else "HEDGE_LEG"), **f})
+                    ranked.sort(key=lambda x: x["swarm_score"], reverse=True)
+                self._send_json(200, {"ok": True, "engine": "SwarmSpeed Feature-Slicing Quant v3.6", "basket": ranked})
+                return
             if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/cloud/deploy-shield", "/v1/telemetry/ai-crawlers", "/v1/marketplace/bot-swarm-detector", "/v1/barter/propose"):
                 return self._send(404, {"error": "Use POST /v1/analyze"})
             tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
