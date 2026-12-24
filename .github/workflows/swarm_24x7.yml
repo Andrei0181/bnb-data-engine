@@ -1,0 +1,28 @@
+name: SwarmSpeed 24x7 Zcash Quant & Keepalive
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-swarm-24x7:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run Zcash & PoW Basket Swarm Quant + Warm Render
+        run: |
+          python3 zec_swarm_quant.py | tee -a quant_logs/zec_swarm_24x7.log
+          curl -s -m 30 https://onrender.com > /dev/null || true
+      - name: Save 24x7 Quant History
+        run: |
+          git config user.name "SwarmSpeed-Bot"
+          git config user.email "bot@swarmspeed.local"
+          git add quant_logs/zec_swarm_24x7.log
+          git diff --cached --quiet || git commit -m "24x7 Cloud Quant snapshot (ZEC & PoW basket)"
+          git push
