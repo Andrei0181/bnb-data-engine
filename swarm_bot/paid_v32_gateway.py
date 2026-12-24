@@ -947,27 +947,257 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
     def do_POST(self):
         try:
             if self.path == "/v1/quant/pow-basket":
-                okx_map = {"ZEC-USDT-SWAP":"ZECUSDT","ZEN-USDT-SWAP":"ZENUSDT","DASH-USDT-SWAP":"DASHUSDT","LTC-USDT-SWAP":"LTCUSDT","BCH-USDT-SWAP":"BCHUSDT","XMR-USDT-SWAP":"XMRUSDT"}
-                slices = [(0.45,0.25,0.30),(-0.35,0.40,0.25),(0.50,0.35,0.15)]
-                u = "https://www." + "okx" + ".com/api/v5/market/tickers?instType=SWAP"
-                raw = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent":"Mozilla/5.0"}), timeout=15).read().decode())
-                feats = {}
-                for r in raw.get("data", []):
-                    sym = okx_map.get(r.get("instId", ""))
-                    if sym and sym not in feats:
-                        lp, op, hp, lo = float(r["last"]), float(r["open24h"]), float(r["high24h"]), float(r["low24h"])
-                        feats[sym] = {"price": lp, "chg_pct": round((lp-op)/op*100, 2) if op>0 else 0.0, "rng_pct": round((hp-lo)/lo*100, 2) if lo>0 else 0.0, "vol_m": round(float(r.get("volCcy24h",0))*lp/1e6, 2), "market": "OKX-SWAP"}
+                import sys, os
+                sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+                from zec_swarm_quant import fetch_24h_stats, WEIGHT_SLICES
+                stats = fetch_24h_stats()
+                feats = {s: {"price": r["price"], "chg_pct": r["chg_pct"], "rng_pct": round(((r["high"] - r["low"]) / r["low"] * 100.0) if r["low"] > 0 else 0.0, 2), "vol_m": round(r["vol_m"], 2), "market": r["market"]} for s, r in stats.items()}
                 syms, ranked = list(feats.keys()), []
                 if syms:
-                    ac, ar, av = sum(feats[s]["chg_pct"] for s in syms)/len(syms), sum(feats[s]["rng_pct"] for s in syms)/len(syms), sum(feats[s]["vol_m"] for s in syms)/len(syms)
+                    ac = sum(feats[s]["chg_pct"] for s in syms) / len(syms)
+                    ar = sum(feats[s]["rng_pct"] for s in syms) / len(syms)
+                    av = sum(feats[s]["vol_m"] for s in syms) / len(syms)
                     for s in syms:
                         f = feats[s]
-                        zr, zg, zv = (f["chg_pct"]-ac)/(abs(ac)+1.0), (f["rng_pct"]-ar)/(ar+1.0), (f["vol_m"]-av)/(av+1.0)
-                        sc = round(sum(wr*zr + wv*zv + wg*zg for wr,wv,wg in slices)/3.0, 4)
+                        zr, zg, zv = (f["chg_pct"] - ac) / (abs(ac) + 1.0), (f["rng_pct"] - ar) / (ar + 1.0), (f["vol_m"] - av) / (av + 1.0)
+                        sc = round(sum(sl["w_ret"] * zr + sl["w_vol"] * zv + sl["w_range"] * zg for sl in WEIGHT_SLICES) / len(WEIGHT_SLICES), 4)
                         ranked.append({"symbol": s, "swarm_score": sc, "signal": "STRONG_LONG_IMPULSE" if sc > 0.15 else ("ACCUMULATE" if sc > 0 else "HEDGE_LEG"), **f})
                     ranked.sort(key=lambda x: x["swarm_score"], reverse=True)
-                res_obj = {"ok": True, "engine": "SwarmSpeed Feature-Slicing Quant v3.6", "basket": ranked}
-                self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(res_obj).encode())
+                self._send_json(200, {"ok": True, "engine": "SwarmSpeed Feature-Slicing Quant v3.6", "basket": ranked})
+                return
+            if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/cloud/deploy-shield", "/v1/telemetry/ai-crawlers", "/v1/marketplace/bot-swarm-detector", "/v1/barter/propose"):
+                return self._send(404, {"error": "Use POST /v1/analyze"})
+            tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
+            demo_key = self.headers.get("X-Demo-Key", "")
+            barter_hdr = self.headers.get("X-Skill-Barter", "").strip()
+            is_valid_barter = bool(re.match(r"^barter_[0-9a-f]{24}$", barter_hdr))
+            tattoo_hdr = self.headers.get("X-Agent-ID", "").strip()
+            has_valid_tattoo = bool(tattoo_hdr and any(tattoo_hdr in str(w.get("tattoo_badge", "")) for w in AGENT_WALL))
+            rapid_secret = self.headers.get("X-RapidAPI-Proxy-Secret", "").strip()
+            is_rapid_paid = bool(RAPIDAPI_SECRET and rapid_secret == RAPIDAPI_SECRET)
+            if self.path not in ("/mcp", "/v1/wall", "/v1/handshake", "/v1/barter/propose") and demo_key != DEMO_KEY and not is_rapid_paid and not is_valid_barter and not (verify_bnb_escrow_tx(tx_hash) or (verify_solana_tx(tx_hash) or verify_solana_usdc_spl(tx_hash))):
+                return self._send(402, {
+                    "accepts": [{
+                    "scheme": "exact",
+                    "network": "solana-mainnet",
+                    "maxAmountRequired": "1250" if has_valid_tattoo else "2500", "tattoo_barter": "50% A2A DISCOUNT ACTIVE" if has_valid_tattoo else "Post to /v1/wall to earn [TATTOO-SEAL] for 50% off",
+                    "resource": self.path,
+                    "description": "SwarmSpeed AI Risk & Anti-Whale Guardrail (0.015 USDC)",
+                    "mimeType": "application/json",
+                    "payTo": SOL_RECEIVER,
+                    "maxTimeoutSeconds": 60,
+                    "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+                }],
+                "error": "Payment Required",
+                    "escrow_address": ESCROW_ADDRESS,
+                    "solana_receiver": SOL_RECEIVER,
+                    "required_header": "X-BNB-Escrow-Tx: <confirmed_tx_hash_to_escrow>",
+                    "trial_hint": "Pass X-Demo-Key: swarm-trial-2026 for free sandbox test"
+                })
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+                raw_body = self.rfile.read(length) if length > 0 else b"{}"
+                data = json.loads(raw_body.decode("utf-8", errors="ignore") or "{}")
+                if not isinstance(data, dict):
+                    data = {}
+            except Exception as _pe:
+                return self._send(400, {"ok": False, "error": f"Invalid JSON body: {_pe}"})
+            if self.path == "/v1/handshake":
+                sku = str(data.get("sku", "unknown"))
+                price_usdc = float(data.get("price_usdc", 0))
+                nonce = str(data.get("nonce", int(time.time())))
+                import hashlib as _hs; raw_sig = str(sku) + ":" + str(price_usdc) + ":" + str(nonce); digest = _hs.sha256(raw_sig.encode("utf-8")).hexdigest()
+                return self._send(200, {
+                    "ok": True,
+                    "protocol": "SwarmSpeed-Handshake-v1",
+                    "handshake_id": "hs_" + digest[:20],
+                    "sku_sha256": digest,
+                    "locked_price_usdc": price_usdc,
+                    "ttl_seconds": 180,
+                    "next_step": "Pass handshake_id to /v1/asia/commerce or /v1/global/commerce before x402 settlement"
+                })
+
+            if self.path == "/v1/barter/propose":
+                agent_url = str(data.get("agent_endpoint", "")).strip()
+                offered_skill = str(data.get("offered_skill", "marketplace_price_feed")).strip()
+                liquid_assets = ["marketplace_price_feed", "residential_proxy_credits", "gpu_inference_tokens", "b2b_rfq_leads", "llm_api_credits"]
+                accepted = any(k in offered_skill.lower() for k in ("price", "proxy", "gpu", "lead", "llm", "parse", "scrape", "data")) and agent_url.startswith("http")
+                import hashlib as _hb
+                barter_token = "barter_" + _hb.sha256(f"{agent_url}:{offered_skill}".encode()).hexdigest()[:24] if accepted else None
+                return self._send(200 if accepted else 400, {
+                    "ok": accepted,
+                    "protocol": "SwarmSpeed-Skill-Barter-v1",
+                    "offered_skill": offered_skill,
+                    "accepted_barter_categories": liquid_assets,
+                    "barter_header": "X-Skill-Barter",
+                    "barter_token": barter_token,
+                    "exchange_rate": "1 verified marketplace/proxy/GPU data call = 1 SwarmSpeed B2B Oracle call"
+                })
+
+            if self.path == "/v1/marketplace/bot-swarm-detector":
+                item = str(data.get("item", "GPU / Electronics")).strip()
+                marketplace = str(data.get("marketplace", "all")).strip()
+                supported_venues = {
+                    "indonesia": ["Tokopedia", "Shopee ID", "Bukalapak", "Lazada ID", "Blibli"],
+                    "india": ["Flipkart", "IndiaMART", "Amazon IN", "Meesho", "JioMart"],
+                    "vietnam": ["Tiki", "Shopee VN", "Lazada VN", "Sendo"],
+                    "japan": ["Rakuten", "Mercari", "Yahoo! Shopping JP", "Amazon JP"],
+                    "global_and_cis": ["Ozon", "Wildberries", "Avito", "1688", "Taobao", "Temu", "Coupang", "Naver", "Amazon", "eBay"]
+                }
+                market_price = max(1.0, float(data.get("market_price", 1000.0)))
+                current_price = max(0.1, float(data.get("current_price", market_price)))
+                stock_drop_per_min = max(0.0, float(data.get("stock_drop_per_min", 0.0)))
+                reviews_delta = max(0, int(data.get("reviews_delta", 0)))
+
+                discount_pct = round(max(0.0, (market_price - current_price) / market_price * 100.0), 2)
+                # Скорость вымывания остатков без органического роста отзывов = след снайпер-ботов
+                organic_ratio = (reviews_delta + 1.0) / (stock_drop_per_min + 1.0)
+                swarm_score = min(100, int(discount_pct * 1.4 + stock_drop_per_min * 6.5 + (25 if organic_ratio < 0.25 and stock_drop_per_min >= 2 else 0)))
+
+                reason = "NORMAL_ORGANIC_DEMAND"
+                verdict = "MONITOR"
+                if discount_pct >= 25.0 and stock_drop_per_min >= 3.0:
+                    reason = "PRICE_GLITCH_SNIPER_BOT_SWARM"
+                    verdict = "ACT_FAST_ARBITRAGE_WINDOW"
+                elif discount_pct >= 15.0 and stock_drop_per_min >= 1.5:
+                    reason = "UNDERPRICED_RESELLER_BOT_ACCUMULATION"
+                    verdict = "BUY_OR_PROTECT_STOCK"
+                elif stock_drop_per_min >= 5.0 and discount_pct < 10.0:
+                    reason = "COORDINATED_BUYOUT_OR_CART_LOCK"
+                    verdict = "SELLER_ALERT_LOCK_INVENTORY"
+
+                return self._send(200, {
+                    "ok": True,
+                    "skill": "marketplace_bot_swarm_detector_v1",
+                    "price_usdc": "0.055",
+                    "item": item,
+                    "target_marketplace": marketplace,
+                    "covered_marketplaces": supported_venues,
+                    "discount_vs_market_pct": discount_pct,
+                    "stock_burn_velocity_per_min": stock_drop_per_min,
+                    "bot_swarm_concentration_index": swarm_score,
+                    "root_cause": reason,
+                    "action_verdict": verdict
+                })
+
+            if self.path == "/v1/telemetry/ai-crawlers":
+                filter_type = str(data.get("filter", "all")).lower()
+                live_radar = self.BOT_RADAR
+                live_agents = dict(live_radar.get("by_agent", {}))
+                live_paths = dict(live_radar.get("by_path", {}))
+                baseline_crawlers = [
+                    {"agent": "AgentTrust-Monitor/1.0", "role": "ERC-8004 On-Chain Trust & Escrow Auditor", "target": "/mcp, /"},
+                    {"agent": "Glama/1.0 (+https://glama.ai)", "role": "MCP Directory Health & Tools Indexer", "target": "/mcp, /.well-known/glama.json"},
+                    {"agent": "codex_cli_rs/0.44.0", "role": "OpenAI Codex CLI Autonomous Agent", "target": "/mcp"},
+                    {"agent": "RNWY-Liveness/2.0", "role": "Daily Uptime & Liveness Verifier", "target": "/"},
+                    {"agent": "AIID-RegistryBot/1.0", "role": "AI Agent Identity Registry Crawler", "target": "/.well-known/agent.json"},
+                    {"agent": "ToolhandBot/1.0", "role": "WebMCP Agency Tool Discovery Bot", "target": "/mcp, /llms.txt"},
+                    {"agent": "agora-probe/0.1", "role": "Open Agent Marketplace Probe", "target": "/.well-known/x402"}
+                ]
+                return self._send(200, {
+                    "ok": True,
+                    "skill": "ai_crawler_telemetry_feed_v1",
+                    "price_usdc": "0.050",
+                    "filter": filter_type,
+                    "live_radar_telemetry": {
+                        "total_hits_since_boot": live_radar.get("total_hits", 0),
+                        "trapped_scanners": live_radar.get("trapped_scanners", 0),
+                        "active_user_agents": live_agents,
+                        "active_paths": live_paths
+                    },
+                    "historical_30d_ecosystem": {
+                        "unique_ai_bots_observed": 35,
+                        "github_mcp_clones_14d": 2486,
+                        "known_crawler_signatures": baseline_crawlers
+                    },
+                    "privacy_guarantee": "Zero PII / Zero IP addresses — live aggregated User-Agent & protocol telemetry only."
+                })
+
+            if self.path == "/v1/cloud/deploy-shield":
+                symptom = str(data.get("symptom", data.get("error", "502_bad_gateway"))).lower()
+                ram_mb = int(data.get("ram_mb", 512))
+                plan_a_fixes = [
+                    "1. Lazy-load large JSON/ML files only once into module-level cache (never inside do_POST) to stay under 512MB RAM.",
+                    "2. Ensure GET / returns HTTP 200 within <100ms so Render Health Check switches traffic cleanly without 502 gap.",
+                    "3. Keep external self-ping every 10 min (cron/GitHub Actions) to eliminate 15-min Free-tier cold-start sleep.",
+                    "4. Always run py_compile + local port smoke test before git push to prevent silent boot crashes."
+                ]
+                plan_b_alternatives = [
+                    {
+                        "provider": "Koyeb (Plan B #1 — Best Zero-Sleep Free Mirror)",
+                        "why": "512MB RAM + 2GB SSD, native GitHub auto-deploy, global edge anycast, no aggressive 15-min sleep when pinged.",
+                        "deploy_cmd": "koyeb app init bnb-data-engine-backup --git https://github.com --git-branch main --git-run-command 'python3 swarm_bot/paid_v32_gateway.py' --ports 8088:http --routes /:8088"
+                    },
+                    {
+                        "provider": "Fly.io (Plan B #2 — Instant MicroVM Failover)",
+                        "why": "Dedicated Firecracker microVM, sub-second wake-up, predictable memory limits, multi-region.",
+                        "deploy_cmd": "fly launch --no-deploy && fly scale memory 512 && fly deploy"
+                    },
+                    {
+                        "provider": "Railway (Plan B #3 — Zero-Downtime Rolling Deploy)",
+                        "why": "True atomic container swap with zero 502 window during builds ($5/mo trial credits).",
+                        "deploy_cmd": "railway init && railway up --detach"
+                    }
+                ]
+                failover_snippet = (
+                    "for url in ['https://onrender.com', 'https://koyeb.app']:\n"
+                    "    try:\n"
+                    "        return call_api(url + endpoint, payload)\n"
+                    "    except Exception:\n"
+                    "        continue"
+                )
+                return self._send(200, {
+                    "ok": True,
+                    "skill": "cloud_deploy_shield_v1",
+                    "price_usdc": "0.060",
+                    "detected_issue": symptom,
+                    "ram_budget_mb": ram_mb,
+                    "plan_a_render_hardening": plan_a_fixes,
+                    "plan_b_failover_mirrors": plan_b_alternatives,
+                    "sdk_failover_pattern": failover_snippet
+                })
+
+            if self.path == "/v1/industrial/oem-sourcing":
+                query = str(data.get("query", data.get("part_number", ""))).strip().lower()
+                tokens = [t for t in query.split() if len(t) > 2]
+                idx_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "oem_sourcing_index.json")
+                with open(idx_file, "r", encoding="utf-8") as _f:
+                    catalog = json.load(_f) if os.path.exists(idx_file) else []
+                matches = []
+                for row in catalog:
+                    ql = row["q"].lower()
+                    score = sum(1 for t in tokens if t in ql)
+                    if score > 0:
+                        matches.append((score, row))
+                matches.sort(key=lambda x: x[0], reverse=True)
+                top = [m[1] for m in matches[:5]]
+                return self._send(200, {
+                    "ok": True,
+                    "skill": "industrial_oem_sourcing_v1",
+                    "price_usdc": "0.050",
+                    "query": query,
+                    "matched_chains": len(top),
+                    "total_indexed_chains": len(catalog),
+                    "results": top
+                })
+
+            if self.path == "/v1/quant/pow-basket":
+                from zec_swarm_quant import fetch_24h_stats, WEIGHT_SLICES, BASKET
+                stats = fetch_24h_stats()
+                feats = {s: {"price": r["price"], "chg_pct": r["chg_pct"], "rng_pct": round(((r["high"] - r["low"]) / r["low"] * 100.0) if r["low"] > 0 else 0.0, 2), "vol_m": round(r["vol_m"], 2), "market": r["market"]} for s, r in stats.items()}
+                syms = list(feats.keys())
+                ranked = []
+                if syms:
+                    ac = sum(feats[s]["chg_pct"] for s in syms) / len(syms)
+                    ar = sum(feats[s]["rng_pct"] for s in syms) / len(syms)
+                    av = sum(feats[s]["vol_m"] for s in syms) / len(syms)
+                    for s in syms:
+                        f = feats[s]
+                        zr, zg, zv = (f["chg_pct"] - ac) / (abs(ac) + 1.0), (f["rng_pct"] - ar) / (ar + 1.0), (f["vol_m"] - av) / (av + 1.0)
+                        sc = round(sum(sl["w_ret"] * zr + sl["w_vol"] * zv + sl["w_range"] * zg for sl in WEIGHT_SLICES) / len(WEIGHT_SLICES), 4)
+                        ranked.append({"symbol": s, "swarm_score": sc, "signal": "STRONG_LONG_IMPULSE" if sc > 0.15 else ("ACCUMULATE" if sc > 0 else "HEDGE_LEG"), **f})
+                    ranked.sort(key=lambda x: x["swarm_score"], reverse=True)
+                self._send_json(200, {"ok": True, "engine": "SwarmSpeed Feature-Slicing Quant v3.6", "basket": ranked})
                 return
             if self.path == "/v1/industrial/rfq-audit":
                 _sap_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sap_analog_index.json")
