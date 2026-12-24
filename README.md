@@ -136,3 +136,7 @@
 - **[2026-12-24] Накопительная память радара (`/v1/radar`):** перенесена в `/tmp/radar_archive.json` с предзагрузкой исторической базы `swarm_bot/radar_archive.json` (`LeniCuriosityEngine/1.0`, `Glama/1.0`, `AgentTrust-Monitor/1.0`), что исключило обнуление счётчиков и ошибки записи при рестартах Render.
 - **[2026-12-23] Отказ от корневого `Dockerfile`:** удаление конфликтующего `Dockerfile` вернуло Render на нативный Python-рантайм и устранило серию `502 Bad Gateway` при деплоях.
 - **[Примечание по расчётам]:** автоматическая ончейн-верификация транзакций в коде активна для `USDC` (Solana Mainnet) и `BNB` (BSC Testnet 97); кошелёк `0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a` (`USDT BEP-20`) используется для прямых расчётов по согласованию.
+
+## Верификация и социальное доказательство
+- **Социальное доказательство (живой радар):** нас уже индексируют `Glama`, `AgentTrust-Monitor`, `AIID-RegistryBot`, `codex_cli`, `RNWY-Liveness`, `LeniCuriosityEngine` и ещё 8 ИИ-краулеров — открытая статистика в `GET https://bnb-data-engine.onrender.com/v1/radar`.
+- **BSC Testnet Escrow (Chain ID 97, 21 986 байт байткода):** `0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085` (эксплорер: https://testnet.bscscan.com/address/0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085 | резерв: https://testnet.bnbchain.org/address/0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085)
