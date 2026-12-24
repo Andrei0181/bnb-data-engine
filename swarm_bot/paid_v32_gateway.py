@@ -940,7 +940,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "/v1/security/internetdb", "/v1/robotics/sbom", "/v1/sanitize", "/v1/verify/spec", "/v1/security/headers",
                 "/v1/robotics/modbus", "/v1/robotics/telemetry", "/v1/bundle/scout", "/v1/markdown",
                 "/v1/asia/commerce", "/v1/china/b2b", "/v1/india/commerce", "/v1/temu/guardrail",
-                "/v1/global/commerce", "/v1/mp/economics", "/v1/avito/evaluate", "/v1/collect", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/marketplace/bot-swarm-detector", "/v1/telemetry/ai-crawlers", "/v1/cloud/deploy-shield"
+                "/v1/global/commerce", "/v1/mp/economics", "/v1/avito/evaluate", "/v1/collect", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/marketplace/bot-swarm-detector", "/v1/telemetry/ai-crawlers", "/v1/cloud/deploy-shield", "/v1/quant/pow-basket"
             ]
         })
 
@@ -1016,7 +1016,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     ranked.sort(key=lambda x: x["swarm_score"], reverse=True)
                 res_obj = {"ok": True, "engine": "SwarmSpeed Feature-Slicing Quant v3.6", "basket": ranked}
                 self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(_j.dumps(res_obj).encode()); return
-            if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/cloud/deploy-shield", "/v1/telemetry/ai-crawlers", "/v1/marketplace/bot-swarm-detector", "/v1/barter/propose"):
+            if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/cloud/deploy-shield", "/v1/quant/pow-basket", "/v1/telemetry/ai-crawlers", "/v1/marketplace/bot-swarm-detector", "/v1/barter/propose", "/v1/quant/pow-basket"):
                 return self._send(404, {"error": "Use POST /v1/analyze"})
             tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
             demo_key = self.headers.get("X-Demo-Key", "")
@@ -1164,7 +1164,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     "privacy_guarantee": "Zero PII / Zero IP addresses — live aggregated User-Agent & protocol telemetry only."
                 })
 
-            if self.path == "/v1/cloud/deploy-shield":
+            if self.path == "/v1/cloud/deploy-shield", "/v1/quant/pow-basket":
                 symptom = str(data.get("symptom", data.get("error", "502_bad_gateway"))).lower()
                 ram_mb = int(data.get("ram_mb", 512))
                 plan_a_fixes = [
