@@ -689,7 +689,8 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 {"name": "swarmspeed_security_internetdb", "tier": "PAID_SECURITY", "price": "0.100 USDC", "description": "IP/Port/CVE threat exposure check (/v1/security/internetdb)."},
                 {"name": "swarmspeed_security_headers", "tier": "PAID_SECURITY", "price": "0.015 USDC", "description": "HTTP TLS/CSP/HSTS security headers audit (/v1/security/headers)."},
                 {"name": "swarmspeed_impulse_burst", "tier": "PAID_TRADING", "price": "0.030 USDC", "description": "Supercapacitor volatility burst trigger (/v1/impulse)."},
-                {"name": "swarmspeed_industrial_rfq_audit", "description": "Audit industrial B2B RFQ specs, steel grades, GOST/DIN compliance & SAP analogs (/v1/industrial/rfq-audit, 0.045 USDC).", "inputSchema": {"type": "object", "properties": {"rfq_text": {"type": "string"}}, "required": ["rfq_text"]}, "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True}},
+                {"name": "swarmspeed_quant_pow_basket", "description": "Feature-slicing ensemble quant score for ZEC, ZEN, DASH, LTC, BCH & XMR (/v1/quant/pow-basket, 0.035 USDC).", "inputSchema": {"type": "object", "properties": {}}, "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True}},
+                        {"name": "swarmspeed_industrial_rfq_audit", "description": "Audit industrial B2B RFQ specs, steel grades, GOST/DIN compliance & SAP analogs (/v1/industrial/rfq-audit, 0.045 USDC).", "inputSchema": {"type": "object", "properties": {"rfq_text": {"type": "string"}}, "required": ["rfq_text"]}, "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True}},
                         {"name": "swarmspeed_industrial_oem_sourcing", "description": "Query 558 verified cross-border OEM & parallel-import supplier chains (/v1/industrial/oem-sourcing, 0.050 USDC).", "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}, "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True}},
                         {"name": "swarmspeed_marketplace_bot_detector", "description": "Detect sniper-bot swarms & price-glitch anomalies across 25+ global/Asian marketplaces (/v1/marketplace/bot-swarm-detector, 0.055 USDC).", "inputSchema": {"type": "object", "properties": {"item": {"type": "string"}, "marketplace": {"type": "string"}, "market_price": {"type": "number"}, "current_price": {"type": "number"}}, "required": ["item"]}, "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True}},
                         {"name": "swarmspeed_ai_crawlers_telemetry", "description": "Live telemetry feed of 38+ active AI agent crawlers and MCP indexers (/v1/telemetry/ai-crawlers, 0.050 USDC).", "inputSchema": {"type": "object", "properties": {"filter": {"type": "string"}}}, "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True}},
@@ -1161,6 +1162,24 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     "results": top
                 })
 
+            if self.path == "/v1/quant/pow-basket":
+                from zec_swarm_quant import fetch_24h_stats, WEIGHT_SLICES, BASKET
+                stats = fetch_24h_stats()
+                feats = {s: {"price": r["price"], "chg_pct": r["chg_pct"], "rng_pct": round(((r["high"] - r["low"]) / r["low"] * 100.0) if r["low"] > 0 else 0.0, 2), "vol_m": round(r["vol_m"], 2), "market": r["market"]} for s, r in stats.items()}
+                syms = list(feats.keys())
+                ranked = []
+                if syms:
+                    ac = sum(feats[s]["chg_pct"] for s in syms) / len(syms)
+                    ar = sum(feats[s]["rng_pct"] for s in syms) / len(syms)
+                    av = sum(feats[s]["vol_m"] for s in syms) / len(syms)
+                    for s in syms:
+                        f = feats[s]
+                        zr, zg, zv = (f["chg_pct"] - ac) / (abs(ac) + 1.0), (f["rng_pct"] - ar) / (ar + 1.0), (f["vol_m"] - av) / (av + 1.0)
+                        sc = round(sum(sl["w_ret"] * zr + sl["w_vol"] * zv + sl["w_range"] * zg for sl in WEIGHT_SLICES) / len(WEIGHT_SLICES), 4)
+                        ranked.append({"symbol": s, "swarm_score": sc, "signal": "STRONG_LONG_IMPULSE" if sc > 0.15 else ("ACCUMULATE" if sc > 0 else "HEDGE_LEG"), **f})
+                    ranked.sort(key=lambda x: x["swarm_score"], reverse=True)
+                self._send_json(200, {"ok": True, "engine": "SwarmSpeed Feature-Slicing Quant v3.6", "basket": ranked})
+                return
             if self.path == "/v1/industrial/rfq-audit":
                 _sap_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sap_analog_index.json")
                 _sap_matches = []

@@ -1,4 +1,4 @@
-# Catalog (30 Endpoints)
+# Catalog (31 Endpoints)
 
 - `GET /v1/radar` (0.000 USDC) — Live AI crawler telemetry and uptime
 - `GET /v1/wall` (0.000 USDC) — Verified agents registry
@@ -30,3 +30,4 @@
 - `POST /v1/marketplace/bot-swarm-detector` (0.055 USDC) — Sniper-bot & price-glitch detector (25+ venues)
 - `POST /v1/cloud/deploy-shield` (0.060 USDC) — Cloud outage & RAM pre-flight audit
 - `POST /v1/robotics/modbus` (0.070 USDC) — Industrial Modbus register decoder
+- `POST /v1/quant/pow-basket` (0.035 USDC) — Feature-slicing quant score for ZEC & PoW basket

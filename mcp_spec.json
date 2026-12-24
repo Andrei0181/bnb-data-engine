@@ -3,7 +3,7 @@
   "version": "3.6",
   "endpoint": "https://bnb-data-engine.onrender.com",
   "mcp": "https://bnb-data-engine.onrender.com/mcp",
-  "total_tools": 30,
+  "total_tools": 31,
   "tools": [
     {
       "method": "GET",
@@ -280,6 +280,13 @@
       "input_schema": {
         "hex_frame": "string"
       }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/quant/pow-basket",
+      "price_usdc": 0.035,
+      "summary": "Feature-slicing quant score for Zcash & PoW basket (ZEC, ZEN, DASH, LTC, BCH, XMR)",
+      "input_schema": {}
     }
   ]
 }
