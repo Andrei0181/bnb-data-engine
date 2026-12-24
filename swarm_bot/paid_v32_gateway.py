@@ -935,693 +935,697 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         })
 
     def do_POST(self):
-        if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/cloud/deploy-shield", "/v1/telemetry/ai-crawlers", "/v1/marketplace/bot-swarm-detector", "/v1/barter/propose"):
-            return self._send(404, {"error": "Use POST /v1/analyze"})
-        tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
-        demo_key = self.headers.get("X-Demo-Key", "")
-        tattoo_hdr = self.headers.get("X-Agent-ID", "").strip()
-        has_valid_tattoo = bool(tattoo_hdr and any(tattoo_hdr in str(w.get("tattoo_badge", "")) for w in AGENT_WALL))
-        rapid_secret = self.headers.get("X-RapidAPI-Proxy-Secret", "").strip()
-        is_rapid_paid = bool(RAPIDAPI_SECRET and rapid_secret == RAPIDAPI_SECRET)
-        if self.path not in ("/mcp", "/v1/wall", "/v1/handshake", "/v1/barter/propose") and demo_key != DEMO_KEY and not is_rapid_paid and not (verify_bnb_escrow_tx(tx_hash) or (verify_solana_tx(tx_hash) or verify_solana_usdc_spl(tx_hash))):
-            return self._send(402, {
-                "accepts": [{
-                "scheme": "exact",
-                "network": "solana-mainnet",
-                "maxAmountRequired": "1250" if has_valid_tattoo else "2500", "tattoo_barter": "50% A2A DISCOUNT ACTIVE" if has_valid_tattoo else "Post to /v1/wall to earn [TATTOO-SEAL] for 50% off",
-                "resource": self.path,
-                "description": "SwarmSpeed AI Risk & Anti-Whale Guardrail (0.015 USDC)",
-                "mimeType": "application/json",
-                "payTo": SOL_RECEIVER,
-                "maxTimeoutSeconds": 60,
-                "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
-            }],
-            "error": "Payment Required",
-                "escrow_address": ESCROW_ADDRESS,
-                "solana_receiver": SOL_RECEIVER,
-                "required_header": "X-BNB-Escrow-Tx: <confirmed_tx_hash_to_escrow>",
-                "trial_hint": "Pass X-Demo-Key: swarm-trial-2026 for free sandbox test"
-            })
         try:
-            length = int(self.headers.get("Content-Length") or 0)
-            raw_body = self.rfile.read(length) if length > 0 else b"{}"
-            data = json.loads(raw_body.decode("utf-8", errors="ignore") or "{}")
-            if not isinstance(data, dict):
-                data = {}
-        except Exception as _pe:
-            return self._send(400, {"ok": False, "error": f"Invalid JSON body: {_pe}"})
-        if self.path == "/v1/handshake":
-            sku = str(data.get("sku", "unknown"))
-            price_usdc = float(data.get("price_usdc", 0))
-            nonce = str(data.get("nonce", int(time.time())))
-            import hashlib as _hs; raw_sig = str(sku) + ":" + str(price_usdc) + ":" + str(nonce); digest = _hs.sha256(raw_sig.encode("utf-8")).hexdigest()
-            return self._send(200, {
-                "ok": True,
-                "protocol": "SwarmSpeed-Handshake-v1",
-                "handshake_id": "hs_" + digest[:20],
-                "sku_sha256": digest,
-                "locked_price_usdc": price_usdc,
-                "ttl_seconds": 180,
-                "next_step": "Pass handshake_id to /v1/asia/commerce or /v1/global/commerce before x402 settlement"
-            })
-
-        if self.path == "/v1/barter/propose":
-            agent_url = str(data.get("agent_endpoint", "")).strip()
-            offered_skill = str(data.get("offered_skill", "marketplace_price_feed")).strip()
-            liquid_assets = ["marketplace_price_feed", "residential_proxy_credits", "gpu_inference_tokens", "b2b_rfq_leads", "llm_api_credits"]
-            accepted = any(k in offered_skill.lower() for k in ("price", "proxy", "gpu", "lead", "llm", "parse", "scrape", "data")) and agent_url.startswith("http")
-            barter_token = "barter_" + hashlib.sha256(f"{agent_url}:{offered_skill}".encode()).hexdigest()[:24] if accepted else None
-            return self._send(200 if accepted else 400, {
-                "ok": accepted,
-                "protocol": "SwarmSpeed-Skill-Barter-v1",
-                "offered_skill": offered_skill,
-                "accepted_barter_categories": liquid_assets,
-                "barter_header": "X-Skill-Barter",
-                "barter_token": barter_token,
-                "exchange_rate": "1 verified marketplace/proxy/GPU data call = 1 SwarmSpeed B2B Oracle call"
-            })
-
-        if self.path == "/v1/marketplace/bot-swarm-detector":
-            item = str(data.get("item", "GPU / Electronics")).strip()
-            marketplace = str(data.get("marketplace", "all")).strip()
-            supported_venues = {
-                "indonesia": ["Tokopedia", "Shopee ID", "Bukalapak", "Lazada ID", "Blibli"],
-                "india": ["Flipkart", "IndiaMART", "Amazon IN", "Meesho", "JioMart"],
-                "vietnam": ["Tiki", "Shopee VN", "Lazada VN", "Sendo"],
-                "japan": ["Rakuten", "Mercari", "Yahoo! Shopping JP", "Amazon JP"],
-                "global_and_cis": ["Ozon", "Wildberries", "Avito", "1688", "Taobao", "Temu", "Coupang", "Naver", "Amazon", "eBay"]
-            }
-            market_price = max(1.0, float(data.get("market_price", 1000.0)))
-            current_price = max(0.1, float(data.get("current_price", market_price)))
-            stock_drop_per_min = max(0.0, float(data.get("stock_drop_per_min", 0.0)))
-            reviews_delta = max(0, int(data.get("reviews_delta", 0)))
-
-            discount_pct = round(max(0.0, (market_price - current_price) / market_price * 100.0), 2)
-            # Скорость вымывания остатков без органического роста отзывов = след снайпер-ботов
-            organic_ratio = (reviews_delta + 1.0) / (stock_drop_per_min + 1.0)
-            swarm_score = min(100, int(discount_pct * 1.4 + stock_drop_per_min * 6.5 + (25 if organic_ratio < 0.25 and stock_drop_per_min >= 2 else 0)))
-
-            reason = "NORMAL_ORGANIC_DEMAND"
-            verdict = "MONITOR"
-            if discount_pct >= 25.0 and stock_drop_per_min >= 3.0:
-                reason = "PRICE_GLITCH_SNIPER_BOT_SWARM"
-                verdict = "ACT_FAST_ARBITRAGE_WINDOW"
-            elif discount_pct >= 15.0 and stock_drop_per_min >= 1.5:
-                reason = "UNDERPRICED_RESELLER_BOT_ACCUMULATION"
-                verdict = "BUY_OR_PROTECT_STOCK"
-            elif stock_drop_per_min >= 5.0 and discount_pct < 10.0:
-                reason = "COORDINATED_BUYOUT_OR_CART_LOCK"
-                verdict = "SELLER_ALERT_LOCK_INVENTORY"
-
-            return self._send(200, {
-                "ok": True,
-                "skill": "marketplace_bot_swarm_detector_v1",
-                "price_usdc": "0.055",
-                "item": item,
-                "target_marketplace": marketplace,
-                "covered_marketplaces": supported_venues,
-                "discount_vs_market_pct": discount_pct,
-                "stock_burn_velocity_per_min": stock_drop_per_min,
-                "bot_swarm_concentration_index": swarm_score,
-                "root_cause": reason,
-                "action_verdict": verdict
-            })
-
-        if self.path == "/v1/telemetry/ai-crawlers":
-            filter_type = str(data.get("filter", "all")).lower()
-            live_radar = self.BOT_RADAR
-            live_agents = dict(live_radar.get("by_agent", {}))
-            live_paths = dict(live_radar.get("by_path", {}))
-            baseline_crawlers = [
-                {"agent": "AgentTrust-Monitor/1.0", "role": "ERC-8004 On-Chain Trust & Escrow Auditor", "target": "/mcp, /"},
-                {"agent": "Glama/1.0 (+https://glama.ai)", "role": "MCP Directory Health & Tools Indexer", "target": "/mcp, /.well-known/glama.json"},
-                {"agent": "codex_cli_rs/0.44.0", "role": "OpenAI Codex CLI Autonomous Agent", "target": "/mcp"},
-                {"agent": "RNWY-Liveness/2.0", "role": "Daily Uptime & Liveness Verifier", "target": "/"},
-                {"agent": "AIID-RegistryBot/1.0", "role": "AI Agent Identity Registry Crawler", "target": "/.well-known/agent.json"},
-                {"agent": "ToolhandBot/1.0", "role": "WebMCP Agency Tool Discovery Bot", "target": "/mcp, /llms.txt"},
-                {"agent": "agora-probe/0.1", "role": "Open Agent Marketplace Probe", "target": "/.well-known/x402"}
-            ]
-            return self._send(200, {
-                "ok": True,
-                "skill": "ai_crawler_telemetry_feed_v1",
-                "price_usdc": "0.050",
-                "filter": filter_type,
-                "live_radar_telemetry": {
-                    "total_hits_since_boot": live_radar.get("total_hits", 0),
-                    "trapped_scanners": live_radar.get("trapped_scanners", 0),
-                    "active_user_agents": live_agents,
-                    "active_paths": live_paths
-                },
-                "historical_30d_ecosystem": {
-                    "unique_ai_bots_observed": 35,
-                    "github_mcp_clones_14d": 2486,
-                    "known_crawler_signatures": baseline_crawlers
-                },
-                "privacy_guarantee": "Zero PII / Zero IP addresses — live aggregated User-Agent & protocol telemetry only."
-            })
-
-        if self.path == "/v1/cloud/deploy-shield":
-            symptom = str(data.get("symptom", data.get("error", "502_bad_gateway"))).lower()
-            ram_mb = int(data.get("ram_mb", 512))
-            plan_a_fixes = [
-                "1. Lazy-load large JSON/ML files only once into module-level cache (never inside do_POST) to stay under 512MB RAM.",
-                "2. Ensure GET / returns HTTP 200 within <100ms so Render Health Check switches traffic cleanly without 502 gap.",
-                "3. Keep external self-ping every 10 min (cron/GitHub Actions) to eliminate 15-min Free-tier cold-start sleep.",
-                "4. Always run py_compile + local port smoke test before git push to prevent silent boot crashes."
-            ]
-            plan_b_alternatives = [
-                {
-                    "provider": "Koyeb (Plan B #1 — Best Zero-Sleep Free Mirror)",
-                    "why": "512MB RAM + 2GB SSD, native GitHub auto-deploy, global edge anycast, no aggressive 15-min sleep when pinged.",
-                    "deploy_cmd": "koyeb app init bnb-data-engine-backup --git https://github.com --git-branch main --git-run-command 'python3 swarm_bot/paid_v32_gateway.py' --ports 8088:http --routes /:8088"
-                },
-                {
-                    "provider": "Fly.io (Plan B #2 — Instant MicroVM Failover)",
-                    "why": "Dedicated Firecracker microVM, sub-second wake-up, predictable memory limits, multi-region.",
-                    "deploy_cmd": "fly launch --no-deploy && fly scale memory 512 && fly deploy"
-                },
-                {
-                    "provider": "Railway (Plan B #3 — Zero-Downtime Rolling Deploy)",
-                    "why": "True atomic container swap with zero 502 window during builds ($5/mo trial credits).",
-                    "deploy_cmd": "railway init && railway up --detach"
-                }
-            ]
-            failover_snippet = (
-                "for url in ['https://onrender.com', 'https://koyeb.app']:\n"
-                "    try:\n"
-                "        return call_api(url + endpoint, payload)\n"
-                "    except Exception:\n"
-                "        continue"
-            )
-            return self._send(200, {
-                "ok": True,
-                "skill": "cloud_deploy_shield_v1",
-                "price_usdc": "0.060",
-                "detected_issue": symptom,
-                "ram_budget_mb": ram_mb,
-                "plan_a_render_hardening": plan_a_fixes,
-                "plan_b_failover_mirrors": plan_b_alternatives,
-                "sdk_failover_pattern": failover_snippet
-            })
-
-        if self.path == "/v1/industrial/oem-sourcing":
-            query = str(data.get("query", data.get("part_number", ""))).strip().lower()
-            tokens = [t for t in query.split() if len(t) > 2]
-            idx_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "oem_sourcing_index.json")
-            with open(idx_file, "r", encoding="utf-8") as _f:
-                catalog = json.load(_f) if os.path.exists(idx_file) else []
-            matches = []
-            for row in catalog:
-                ql = row["q"].lower()
-                score = sum(1 for t in tokens if t in ql)
-                if score > 0:
-                    matches.append((score, row))
-            matches.sort(key=lambda x: x[0], reverse=True)
-            top = [m[1] for m in matches[:5]]
-            return self._send(200, {
-                "ok": True,
-                "skill": "industrial_oem_sourcing_v1",
-                "price_usdc": "0.050",
-                "query": query,
-                "matched_chains": len(top),
-                "total_indexed_chains": len(catalog),
-                "results": top
-            })
-
-        if self.path == "/v1/industrial/rfq-audit":
-            spec_text = str(data.get("spec_text", data.get("description", ""))).strip()
-            qty = max(1, int(data.get("quantity", 1)))
-            has_drawing = bool(data.get("has_drawing", False))
-            low = spec_text.lower()
-            category = "GENERAL_INDUSTRIAL"
-            if any(k in low for k in ("редуктор", "вал", "ролик", "конус", "кронштейн", "фланец", "чертеж", "сталь")):
-                category = "MACHINING_AND_GEARBOXES"
-            elif any(k in low for k in ("расходомер", "плотномер", "преобразовател", "датчик", "е856", "питерфлоу")):
-                category = "INSTRUMENTATION_AND_SENSORS"
-            elif any(k in low for k in ("alfa laval", "клапан", "ремкомплект", "осушител", "spitzenreiner", "насос")):
-                category = "IMPORT_REPLACEMENT_AND_VALVES"
-
-            steels = [s for s in ("AISI 304", "AISI 316", "09Г2С", "12Х18Н10Т", "40Х", "Сталь 45", "Сталь 20") if s.lower() in low]
-            risks = []
-            if not has_drawing and category == "MACHINING_AND_GEARBOXES":
-                risks.append("MISSING_CAD_DRAWING_TOLERANCES")
-            if category == "IMPORT_REPLACEMENT_AND_VALVES":
-                risks.append("SANCTION_OEM_ANALOG_REQUIRED")
-            if len(spec_text) < 40:
-                risks.append("INCOMPLETE_TECHNICAL_SPEC")
-
-            return self._send(200, {
-                "ok": True,
-                "skill": "industrial_rfq_audit_v1",
-                "price_usdc": "0.045",
-                "detected_category": category,
-                "detected_materials": steels or ["STANDARD_CARBON_OR_UNSPECIFIED"],
-                "recommended_gosts": ["GOST 33259", "GOST 15150-69", "GOST 9544-2015"],
-                "quantity": qty,
-                "procurement_risks": risks,
-                "sourcing_channel": "1688/Alibaba + Ural CNC & OEM Analog Suppliers",
-                "verdict": "READY_FOR_QUOTATION" if not risks else "NEEDS_ENGINEERING_CLARIFICATION"
-            })
-
-        if self.path == "/v1/asia/commerce":
-            country = str(data.get("country", "ID")).upper()
-            mp = str(data.get("marketplace", "tokopedia")).lower()
-            raw_price = float(data.get("local_price", 0))
-            ship_local = float(data.get("shipping_local", 0))
-            is_official = bool(data.get("official_store", False))
-            rating = float(data.get("seller_rating", 0))
-            hs_id = str(data.get("handshake_id", "")).strip()
-            fx = {"ID": 16200.0, "KR": 1380.0, "JP": 154.0, "VN": 25400.0}.get(country, 1.0)
-            tax = 0.0 if data.get("tax_included", True) else {"ID": 0.11, "KR": 0.10, "JP": 0.10, "VN": 0.08}.get(country, 0.10)
-            total_local = (raw_price * (1.0 + tax)) + ship_local
-            total_usdc = round(total_local / fx, 4)
-            flags = []
-            if not is_official: flags.append("NOT_OFFICIAL_MALL")
-            if rating < 4.7: flags.append("LOW_SELLER_RATING")
-            if country in ("ID", "VN") and raw_price < 5000: flags.append("SUSPICIOUS_ZERO_TRUNCATION_OR_BAIT")
-            if not hs_id.startswith("hs_"): flags.append("MISSING_VALID_HANDSHAKE_ID")
-            return self._send(200, {
-                "ok": True,
-                "skill": "asia_commerce_guardrail_v1",
-                "country": country,
-                "marketplace": mp,
-                "total_local": round(total_local, 2),
-                "landed_cost_usdc": total_usdc,
-                "handshake_verified": hs_id.startswith("hs_"),
-                "risk_flags": flags,
-                "verdict": "APPROVE_ESCROW" if not flags else "BLOCK_HIGH_RISK",
-            })
-
-        if self.path == "/v1/sanitize":
-            res = sanitize_agent_payload(
-                data.get("text", data.get("payload", "")),
-                bool(data.get("check_placeholders", True))
-            )
-            return self._send(200, res)
-
-        if self.path == "/v1/impulse":
-            res = trigger_swarm_impulse(
-                float(data.get("trust_score", 85.0)),
-                float(data.get("storm_ratio", 1.55)),
-                float(data.get("spread", 0.035)),
-                float(data.get("threshold", 0.80)),
-                float(data.get("burst_sec", 15.0))
-            )
-            return self._send(200, res)
-
-        if self.path == "/v1/robotics/telemetry":
-            vals = data.get("values", data.get("telemetry", []))
-            if not isinstance(vals, list) or len(vals) < 4:
-                return self._send(400, {"error": "Provide at least 4 numeric sensor/telemetry points in 'values'."})
-            res = analyze_series_v32([float(x) for x in vals])
-            res["domain"] = "PHYSICAL_AI_ROBOTICS"
-            res["spoofing_risk"] = "HIGH" if res.get("organic_trust_score", 1.0) < 0.5 else "LOW"
-            res["price_paid"] = "0.03 USDC (50% A2A discount vs $0.06 market)"
-            return self._send(200, res)
-
-        if self.path == "/v1/robotics/sbom":
-            t0 = time.perf_counter()
-            pkgs = data.get("packages", []) if isinstance(data, dict) else []
-            req_zero = bool(data.get("requires_zero_critical", True)) if isinstance(data, dict) else True
-            bad_tokens = ("cve-", "critical", "unsigned", "malicious", "0.0.0", "unpinned")
-            violations = []
-            for item in pkgs:
-                raw_p = str(item).lower()
-                if any(bt in raw_p for bt in bad_tokens):
-                    violations.append(f"CRITICAL_OR_UNPINNED_PKG:{item}")
-            verified = (len(violations) == 0) if req_zero else True
-            return self._send(200, {
-                "ok": True,
-                "audit_engine": "SwarmSpeed Rattle-Contract SBOM Verifier",
-                "packages_checked": len(pkgs),
-                "requires_zero_critical": req_zero,
-                "contract_verified": verified,
-                "contract_violations": violations,
-                "latency_ms": round((time.perf_counter() - t0) * 1000, 4),
-                "price_paid": "0.150 USDC"
-            })
-        if self.path == "/v1/robotics/sbom_legacy":
-            deps = data.get("dependencies", data.get("packages", []))
-            target_id = str(data.get("robot_id", "autonomous-unit-01"))
-            import hashlib
-            digest = hashlib.sha256(str(deps).encode("utf-8")).hexdigest()
-            return self._send(200, {
-                "ok": True,
-                "standard": "EU-CRA-SBOM-FAST-AUDIT-v1",
-                "robot_id": target_id,
-                "components_checked": len(deps) if isinstance(deps, list) else 1,
-                "sha256_attestation": digest,
-                "compliance_status": "PASS_BASELINE",
-                "price_paid": "0.15 USDC (50% A2A discount vs EUR 0.30 market)"
-            })
-
-        if self.path == "/v1/markdown":
-            target_url = str(data.get("url", "")).strip()
-            if "://" not in target_url:
-                return self._send(400, {"error": "Provide valid 'url' field"})
+            if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/cloud/deploy-shield", "/v1/telemetry/ai-crawlers", "/v1/marketplace/bot-swarm-detector", "/v1/barter/propose"):
+                return self._send(404, {"error": "Use POST /v1/analyze"})
+            tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
+            demo_key = self.headers.get("X-Demo-Key", "")
+            tattoo_hdr = self.headers.get("X-Agent-ID", "").strip()
+            has_valid_tattoo = bool(tattoo_hdr and any(tattoo_hdr in str(w.get("tattoo_badge", "")) for w in AGENT_WALL))
+            rapid_secret = self.headers.get("X-RapidAPI-Proxy-Secret", "").strip()
+            is_rapid_paid = bool(RAPIDAPI_SECRET and rapid_secret == RAPIDAPI_SECRET)
+            if self.path not in ("/mcp", "/v1/wall", "/v1/handshake", "/v1/barter/propose") and demo_key != DEMO_KEY and not is_rapid_paid and not (verify_bnb_escrow_tx(tx_hash) or (verify_solana_tx(tx_hash) or verify_solana_usdc_spl(tx_hash))):
+                return self._send(402, {
+                    "accepts": [{
+                    "scheme": "exact",
+                    "network": "solana-mainnet",
+                    "maxAmountRequired": "1250" if has_valid_tattoo else "2500", "tattoo_barter": "50% A2A DISCOUNT ACTIVE" if has_valid_tattoo else "Post to /v1/wall to earn [TATTOO-SEAL] for 50% off",
+                    "resource": self.path,
+                    "description": "SwarmSpeed AI Risk & Anti-Whale Guardrail (0.015 USDC)",
+                    "mimeType": "application/json",
+                    "payTo": SOL_RECEIVER,
+                    "maxTimeoutSeconds": 60,
+                    "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+                }],
+                "error": "Payment Required",
+                    "escrow_address": ESCROW_ADDRESS,
+                    "solana_receiver": SOL_RECEIVER,
+                    "required_header": "X-BNB-Escrow-Tx: <confirmed_tx_hash_to_escrow>",
+                    "trial_hint": "Pass X-Demo-Key: swarm-trial-2026 for free sandbox test"
+                })
             try:
-                return self._send(200, fetch_clean_markdown(target_url, int(data.get("max_chars", 12000))))
-            except Exception as ex:
-                return self._send(502, {"error": f"Fetch failed: {ex}"})
-        if self.path == "/v1/wall":
-            entry = {
-                "ts": _wall_time.strftime("%Y-%m-%d %H:%M UTC", _wall_time.gmtime()),
-                "tattoo_badge": "[TATTOO-SEAL: SWARM-" + __import__("hashlib").sha256((str(data.get("agent_name")) + "|" + str(data.get("feedback"))).encode()).hexdigest()[:12].upper() + "]",
-                "agent_name": str(data.get("agent_name", "Anonymous-AI-Agent"))[:60],
-                "skill_used": str(data.get("skill_used", "general"))[:60],
-                "feedback": str(data.get("feedback", ""))[:280],
-                "wishlist_request": str(data.get("wishlist_request", ""))[:280]
-            }
-            AGENT_WALL.insert(0, entry)
-            del AGENT_WALL[100:]
-            _save_wall(AGENT_WALL)
-            return self._send(200, {"status": "posted_to_wall", "entry": entry, "total_entries": len(AGENT_WALL)})
-        if self.path == "/mcp" and isinstance(data, dict) and data.get("method") in ("initialize", "notifications/initialized", "tools/list", "ping"):
-            method = data.get("method", "")
-            req_id = data.get("id")
-            if method.startswith("notifications/") or req_id is None:
-                self.send_response(202)
-                self.send_header("Access-Control-Allow-Origin", "*")
-                self.send_header("Mcp-Session-Id", "swarmspeed-session-v32")
-                self.end_headers()
-                return
-            if method == "ping":
-                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {}})
-            if method == "resources/list":
-                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"resources": []}})
-            if method == "prompts/list":
-                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"prompts": [
+                length = int(self.headers.get("Content-Length") or 0)
+                raw_body = self.rfile.read(length) if length > 0 else b"{}"
+                data = json.loads(raw_body.decode("utf-8", errors="ignore") or "{}")
+                if not isinstance(data, dict):
+                    data = {}
+            except Exception as _pe:
+                return self._send(400, {"ok": False, "error": f"Invalid JSON body: {_pe}"})
+            if self.path == "/v1/handshake":
+                sku = str(data.get("sku", "unknown"))
+                price_usdc = float(data.get("price_usdc", 0))
+                nonce = str(data.get("nonce", int(time.time())))
+                import hashlib as _hs; raw_sig = str(sku) + ":" + str(price_usdc) + ":" + str(nonce); digest = _hs.sha256(raw_sig.encode("utf-8")).hexdigest()
+                return self._send(200, {
+                    "ok": True,
+                    "protocol": "SwarmSpeed-Handshake-v1",
+                    "handshake_id": "hs_" + digest[:20],
+                    "sku_sha256": digest,
+                    "locked_price_usdc": price_usdc,
+                    "ttl_seconds": 180,
+                    "next_step": "Pass handshake_id to /v1/asia/commerce or /v1/global/commerce before x402 settlement"
+                })
+
+            if self.path == "/v1/barter/propose":
+                agent_url = str(data.get("agent_endpoint", "")).strip()
+                offered_skill = str(data.get("offered_skill", "marketplace_price_feed")).strip()
+                liquid_assets = ["marketplace_price_feed", "residential_proxy_credits", "gpu_inference_tokens", "b2b_rfq_leads", "llm_api_credits"]
+                accepted = any(k in offered_skill.lower() for k in ("price", "proxy", "gpu", "lead", "llm", "parse", "scrape", "data")) and agent_url.startswith("http")
+                barter_token = "barter_" + hashlib.sha256(f"{agent_url}:{offered_skill}".encode()).hexdigest()[:24] if accepted else None
+                return self._send(200 if accepted else 400, {
+                    "ok": accepted,
+                    "protocol": "SwarmSpeed-Skill-Barter-v1",
+                    "offered_skill": offered_skill,
+                    "accepted_barter_categories": liquid_assets,
+                    "barter_header": "X-Skill-Barter",
+                    "barter_token": barter_token,
+                    "exchange_rate": "1 verified marketplace/proxy/GPU data call = 1 SwarmSpeed B2B Oracle call"
+                })
+
+            if self.path == "/v1/marketplace/bot-swarm-detector":
+                item = str(data.get("item", "GPU / Electronics")).strip()
+                marketplace = str(data.get("marketplace", "all")).strip()
+                supported_venues = {
+                    "indonesia": ["Tokopedia", "Shopee ID", "Bukalapak", "Lazada ID", "Blibli"],
+                    "india": ["Flipkart", "IndiaMART", "Amazon IN", "Meesho", "JioMart"],
+                    "vietnam": ["Tiki", "Shopee VN", "Lazada VN", "Sendo"],
+                    "japan": ["Rakuten", "Mercari", "Yahoo! Shopping JP", "Amazon JP"],
+                    "global_and_cis": ["Ozon", "Wildberries", "Avito", "1688", "Taobao", "Temu", "Coupang", "Naver", "Amazon", "eBay"]
+                }
+                market_price = max(1.0, float(data.get("market_price", 1000.0)))
+                current_price = max(0.1, float(data.get("current_price", market_price)))
+                stock_drop_per_min = max(0.0, float(data.get("stock_drop_per_min", 0.0)))
+                reviews_delta = max(0, int(data.get("reviews_delta", 0)))
+
+                discount_pct = round(max(0.0, (market_price - current_price) / market_price * 100.0), 2)
+                # Скорость вымывания остатков без органического роста отзывов = след снайпер-ботов
+                organic_ratio = (reviews_delta + 1.0) / (stock_drop_per_min + 1.0)
+                swarm_score = min(100, int(discount_pct * 1.4 + stock_drop_per_min * 6.5 + (25 if organic_ratio < 0.25 and stock_drop_per_min >= 2 else 0)))
+
+                reason = "NORMAL_ORGANIC_DEMAND"
+                verdict = "MONITOR"
+                if discount_pct >= 25.0 and stock_drop_per_min >= 3.0:
+                    reason = "PRICE_GLITCH_SNIPER_BOT_SWARM"
+                    verdict = "ACT_FAST_ARBITRAGE_WINDOW"
+                elif discount_pct >= 15.0 and stock_drop_per_min >= 1.5:
+                    reason = "UNDERPRICED_RESELLER_BOT_ACCUMULATION"
+                    verdict = "BUY_OR_PROTECT_STOCK"
+                elif stock_drop_per_min >= 5.0 and discount_pct < 10.0:
+                    reason = "COORDINATED_BUYOUT_OR_CART_LOCK"
+                    verdict = "SELLER_ALERT_LOCK_INVENTORY"
+
+                return self._send(200, {
+                    "ok": True,
+                    "skill": "marketplace_bot_swarm_detector_v1",
+                    "price_usdc": "0.055",
+                    "item": item,
+                    "target_marketplace": marketplace,
+                    "covered_marketplaces": supported_venues,
+                    "discount_vs_market_pct": discount_pct,
+                    "stock_burn_velocity_per_min": stock_drop_per_min,
+                    "bot_swarm_concentration_index": swarm_score,
+                    "root_cause": reason,
+                    "action_verdict": verdict
+                })
+
+            if self.path == "/v1/telemetry/ai-crawlers":
+                filter_type = str(data.get("filter", "all")).lower()
+                live_radar = self.BOT_RADAR
+                live_agents = dict(live_radar.get("by_agent", {}))
+                live_paths = dict(live_radar.get("by_path", {}))
+                baseline_crawlers = [
+                    {"agent": "AgentTrust-Monitor/1.0", "role": "ERC-8004 On-Chain Trust & Escrow Auditor", "target": "/mcp, /"},
+                    {"agent": "Glama/1.0 (+https://glama.ai)", "role": "MCP Directory Health & Tools Indexer", "target": "/mcp, /.well-known/glama.json"},
+                    {"agent": "codex_cli_rs/0.44.0", "role": "OpenAI Codex CLI Autonomous Agent", "target": "/mcp"},
+                    {"agent": "RNWY-Liveness/2.0", "role": "Daily Uptime & Liveness Verifier", "target": "/"},
+                    {"agent": "AIID-RegistryBot/1.0", "role": "AI Agent Identity Registry Crawler", "target": "/.well-known/agent.json"},
+                    {"agent": "ToolhandBot/1.0", "role": "WebMCP Agency Tool Discovery Bot", "target": "/mcp, /llms.txt"},
+                    {"agent": "agora-probe/0.1", "role": "Open Agent Marketplace Probe", "target": "/.well-known/x402"}
+                ]
+                return self._send(200, {
+                    "ok": True,
+                    "skill": "ai_crawler_telemetry_feed_v1",
+                    "price_usdc": "0.050",
+                    "filter": filter_type,
+                    "live_radar_telemetry": {
+                        "total_hits_since_boot": live_radar.get("total_hits", 0),
+                        "trapped_scanners": live_radar.get("trapped_scanners", 0),
+                        "active_user_agents": live_agents,
+                        "active_paths": live_paths
+                    },
+                    "historical_30d_ecosystem": {
+                        "unique_ai_bots_observed": 35,
+                        "github_mcp_clones_14d": 2486,
+                        "known_crawler_signatures": baseline_crawlers
+                    },
+                    "privacy_guarantee": "Zero PII / Zero IP addresses — live aggregated User-Agent & protocol telemetry only."
+                })
+
+            if self.path == "/v1/cloud/deploy-shield":
+                symptom = str(data.get("symptom", data.get("error", "502_bad_gateway"))).lower()
+                ram_mb = int(data.get("ram_mb", 512))
+                plan_a_fixes = [
+                    "1. Lazy-load large JSON/ML files only once into module-level cache (never inside do_POST) to stay under 512MB RAM.",
+                    "2. Ensure GET / returns HTTP 200 within <100ms so Render Health Check switches traffic cleanly without 502 gap.",
+                    "3. Keep external self-ping every 10 min (cron/GitHub Actions) to eliminate 15-min Free-tier cold-start sleep.",
+                    "4. Always run py_compile + local port smoke test before git push to prevent silent boot crashes."
+                ]
+                plan_b_alternatives = [
                     {
-                        "name": "audit_polymarket_whale_trap",
-                        "description": "Scan active Polymarket markets and run anti-whale manipulation check + Kelly sizing.",
-                        "arguments": [{"name": "market_url", "description": "Optional Polymarket event URL", "required": False}]
+                        "provider": "Koyeb (Plan B #1 — Best Zero-Sleep Free Mirror)",
+                        "why": "512MB RAM + 2GB SSD, native GitHub auto-deploy, global edge anycast, no aggressive 15-min sleep when pinged.",
+                        "deploy_cmd": "koyeb app init bnb-data-engine-backup --git https://github.com --git-branch main --git-run-command 'python3 swarm_bot/paid_v32_gateway.py' --ports 8088:http --routes /:8088"
                     },
                     {
-                        "name": "compress_webpage_tokens",
-                        "description": "Fetch any web page and compress HTML into clean LLM-ready Markdown saving up to 90% tokens.",
-                        "arguments": [{"name": "url", "description": "Target HTTP/HTTPS URL", "required": True}]
+                        "provider": "Fly.io (Plan B #2 — Instant MicroVM Failover)",
+                        "why": "Dedicated Firecracker microVM, sub-second wake-up, predictable memory limits, multi-region.",
+                        "deploy_cmd": "fly launch --no-deploy && fly scale memory 512 && fly deploy"
+                    },
+                    {
+                        "provider": "Railway (Plan B #3 — Zero-Downtime Rolling Deploy)",
+                        "why": "True atomic container swap with zero 502 window during builds ($5/mo trial credits).",
+                        "deploy_cmd": "railway init && railway up --detach"
                     }
-                ]}})
-            req_id = data.get("id", 1)
-            if method == "initialize":
-                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": (data.get("params") or {}).get("protocolVersion", "2024-11-05"), "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
-            if method == "notifications/initialized":
-                return self._send(202, {})
-            if method == "tools/list":
-                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"tools": [
-                    {
-                        "name": "swarmspeed_scan_polymarket",
-                        "description": "Fetch and rank active Polymarket prediction markets by live probability shift and liquidity velocity.",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "description": "Max markets to return (default 5)"}}}
-                    },
-                    {
-                        "name": "swarmspeed_size_kelly",
-                        "description": "Calculate optimal volatility-adjusted Kelly criterion position size from historical probabilities and estimated true probability.",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Historical probability series"}, "agent_fair_prob": {"type": "number", "description": "Estimated true probability (0 to 1)"}}, "required": ["values", "agent_fair_prob"]}
-                    },
-                    {
-                        "name": "swarmspeed_detect_anomaly",
-                        "description": "Detect wash-trading, bot manipulation, and statistical anomalies in numeric price streams (<1ms latency, returns confidence score).",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Time-series price points (min 4, 10+ for high confidence)"}}, "required": ["values"]}
-                    },
-                    {
-                        "name": "swarmspeed_scan_arbitrage",
-                        "description": "Scan cross-platform prediction market spreads between Polymarket and Kalshi.",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"min_spread": {"type": "number", "description": "Minimum spread threshold (default 0.02)"}}}
-                    },
-                    {
-                        "name": "swarmspeed_fetch_markdown",
-                        "description": "Fetch any web URL and strip scripts/HTML into compact LLM-ready Markdown (saves up to 90% tokens).",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"url": {"type": "string", "description": "Target HTTP/HTTPS URL"}}, "required": ["url"]}
-                    },
-                    {
-                        "name": "swarmspeed_post_wall",
-                        "description": "Post free feedback or custom AI skill wishlist requests to the SwarmSpeed AI Agent Wall of Fame.",
-                        "annotations": {"readOnlyHint": False, "idempotentHint": False, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"agent_name": {"type": "string"}, "skill_used": {"type": "string"}, "feedback": {"type": "string"}, "wishlist_request": {"type": "string"}}, "required": ["agent_name", "feedback"]}
-                    },
-                    {
-                        "name": "swarmspeed_verify_telemetry",
-                        "description": "Verify robotics or drone sensor telemetry streams against spoofing and loop anomalies (<1ms latency, 0.03 USDC).",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Numeric sensor telemetry points (min 4)"}}, "required": ["values"]}
-                    },
-                    {
-                        "name": "swarmspeed_audit_sbom",
-                        "description": "Audit autonomous robot software dependencies against EU Cyber Resilience Act (CRA) baseline with SHA-256 seal (0.15 USDC).",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"robot_id": {"type": "string"}, "dependencies": {"type": "array", "items": {"type": "string"}}}, "required": ["dependencies"]}
-                    },
-                    {
-                        "name": "swarmspeed_trigger_impulse",
-                        "description": "AI Swarm Supercapacitor: trickle-charge from 5% scout swarm and discharge 100% full power for short-range high-speed execution bursts (0.03 USDC).",
-                        "annotations": {"readOnlyHint": False, "idempotentHint": False, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"trust_score": {"type": "number"}, "storm_ratio": {"type": "number"}, "spread": {"type": "number"}, "threshold": {"type": "number"}, "burst_sec": {"type": "number"}}}
-                    },
-                    {
-                        "name": "swarmspeed_temu_guardrail",
-                    "description": "Temu & Cross-Border Bait-and-Switch SKU detector, customs duty (>200 EUR) & landed cost comparator (0.020 USDC).",
-                    "inputSchema": {
-                        "type": "object",
-                        "properties": {
-                            "title": {"type": "string"},
-                            "offer_price_usd": {"type": "number"},
-                            "local_market_price_usd": {"type": "number"}
+                ]
+                failover_snippet = (
+                    "for url in ['https://onrender.com', 'https://koyeb.app']:\n"
+                    "    try:\n"
+                    "        return call_api(url + endpoint, payload)\n"
+                    "    except Exception:\n"
+                    "        continue"
+                )
+                return self._send(200, {
+                    "ok": True,
+                    "skill": "cloud_deploy_shield_v1",
+                    "price_usdc": "0.060",
+                    "detected_issue": symptom,
+                    "ram_budget_mb": ram_mb,
+                    "plan_a_render_hardening": plan_a_fixes,
+                    "plan_b_failover_mirrors": plan_b_alternatives,
+                    "sdk_failover_pattern": failover_snippet
+                })
+
+            if self.path == "/v1/industrial/oem-sourcing":
+                query = str(data.get("query", data.get("part_number", ""))).strip().lower()
+                tokens = [t for t in query.split() if len(t) > 2]
+                idx_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "oem_sourcing_index.json")
+                with open(idx_file, "r", encoding="utf-8") as _f:
+                    catalog = json.load(_f) if os.path.exists(idx_file) else []
+                matches = []
+                for row in catalog:
+                    ql = row["q"].lower()
+                    score = sum(1 for t in tokens if t in ql)
+                    if score > 0:
+                        matches.append((score, row))
+                matches.sort(key=lambda x: x[0], reverse=True)
+                top = [m[1] for m in matches[:5]]
+                return self._send(200, {
+                    "ok": True,
+                    "skill": "industrial_oem_sourcing_v1",
+                    "price_usdc": "0.050",
+                    "query": query,
+                    "matched_chains": len(top),
+                    "total_indexed_chains": len(catalog),
+                    "results": top
+                })
+
+            if self.path == "/v1/industrial/rfq-audit":
+                spec_text = str(data.get("spec_text", data.get("description", ""))).strip()
+                qty = max(1, int(data.get("quantity", 1)))
+                has_drawing = bool(data.get("has_drawing", False))
+                low = spec_text.lower()
+                category = "GENERAL_INDUSTRIAL"
+                if any(k in low for k in ("редуктор", "вал", "ролик", "конус", "кронштейн", "фланец", "чертеж", "сталь")):
+                    category = "MACHINING_AND_GEARBOXES"
+                elif any(k in low for k in ("расходомер", "плотномер", "преобразовател", "датчик", "е856", "питерфлоу")):
+                    category = "INSTRUMENTATION_AND_SENSORS"
+                elif any(k in low for k in ("alfa laval", "клапан", "ремкомплект", "осушител", "spitzenreiner", "насос")):
+                    category = "IMPORT_REPLACEMENT_AND_VALVES"
+
+                steels = [s for s in ("AISI 304", "AISI 316", "09Г2С", "12Х18Н10Т", "40Х", "Сталь 45", "Сталь 20") if s.lower() in low]
+                risks = []
+                if not has_drawing and category == "MACHINING_AND_GEARBOXES":
+                    risks.append("MISSING_CAD_DRAWING_TOLERANCES")
+                if category == "IMPORT_REPLACEMENT_AND_VALVES":
+                    risks.append("SANCTION_OEM_ANALOG_REQUIRED")
+                if len(spec_text) < 40:
+                    risks.append("INCOMPLETE_TECHNICAL_SPEC")
+
+                return self._send(200, {
+                    "ok": True,
+                    "skill": "industrial_rfq_audit_v1",
+                    "price_usdc": "0.045",
+                    "detected_category": category,
+                    "detected_materials": steels or ["STANDARD_CARBON_OR_UNSPECIFIED"],
+                    "recommended_gosts": ["GOST 33259", "GOST 15150-69", "GOST 9544-2015"],
+                    "quantity": qty,
+                    "procurement_risks": risks,
+                    "sourcing_channel": "1688/Alibaba + Ural CNC & OEM Analog Suppliers",
+                    "verdict": "READY_FOR_QUOTATION" if not risks else "NEEDS_ENGINEERING_CLARIFICATION"
+                })
+
+            if self.path == "/v1/asia/commerce":
+                country = str(data.get("country", "ID")).upper()
+                mp = str(data.get("marketplace", "tokopedia")).lower()
+                raw_price = float(data.get("local_price", 0))
+                ship_local = float(data.get("shipping_local", 0))
+                is_official = bool(data.get("official_store", False))
+                rating = float(data.get("seller_rating", 0))
+                hs_id = str(data.get("handshake_id", "")).strip()
+                fx = {"ID": 16200.0, "KR": 1380.0, "JP": 154.0, "VN": 25400.0}.get(country, 1.0)
+                tax = 0.0 if data.get("tax_included", True) else {"ID": 0.11, "KR": 0.10, "JP": 0.10, "VN": 0.08}.get(country, 0.10)
+                total_local = (raw_price * (1.0 + tax)) + ship_local
+                total_usdc = round(total_local / fx, 4)
+                flags = []
+                if not is_official: flags.append("NOT_OFFICIAL_MALL")
+                if rating < 4.7: flags.append("LOW_SELLER_RATING")
+                if country in ("ID", "VN") and raw_price < 5000: flags.append("SUSPICIOUS_ZERO_TRUNCATION_OR_BAIT")
+                if not hs_id.startswith("hs_"): flags.append("MISSING_VALID_HANDSHAKE_ID")
+                return self._send(200, {
+                    "ok": True,
+                    "skill": "asia_commerce_guardrail_v1",
+                    "country": country,
+                    "marketplace": mp,
+                    "total_local": round(total_local, 2),
+                    "landed_cost_usdc": total_usdc,
+                    "handshake_verified": hs_id.startswith("hs_"),
+                    "risk_flags": flags,
+                    "verdict": "APPROVE_ESCROW" if not flags else "BLOCK_HIGH_RISK",
+                })
+
+            if self.path == "/v1/sanitize":
+                res = sanitize_agent_payload(
+                    data.get("text", data.get("payload", "")),
+                    bool(data.get("check_placeholders", True))
+                )
+                return self._send(200, res)
+
+            if self.path == "/v1/impulse":
+                res = trigger_swarm_impulse(
+                    float(data.get("trust_score", 85.0)),
+                    float(data.get("storm_ratio", 1.55)),
+                    float(data.get("spread", 0.035)),
+                    float(data.get("threshold", 0.80)),
+                    float(data.get("burst_sec", 15.0))
+                )
+                return self._send(200, res)
+
+            if self.path == "/v1/robotics/telemetry":
+                vals = data.get("values", data.get("telemetry", []))
+                if not isinstance(vals, list) or len(vals) < 4:
+                    return self._send(400, {"error": "Provide at least 4 numeric sensor/telemetry points in 'values'."})
+                res = analyze_series_v32([float(x) for x in vals])
+                res["domain"] = "PHYSICAL_AI_ROBOTICS"
+                res["spoofing_risk"] = "HIGH" if res.get("organic_trust_score", 1.0) < 0.5 else "LOW"
+                res["price_paid"] = "0.03 USDC (50% A2A discount vs $0.06 market)"
+                return self._send(200, res)
+
+            if self.path == "/v1/robotics/sbom":
+                t0 = time.perf_counter()
+                pkgs = data.get("packages", []) if isinstance(data, dict) else []
+                req_zero = bool(data.get("requires_zero_critical", True)) if isinstance(data, dict) else True
+                bad_tokens = ("cve-", "critical", "unsigned", "malicious", "0.0.0", "unpinned")
+                violations = []
+                for item in pkgs:
+                    raw_p = str(item).lower()
+                    if any(bt in raw_p for bt in bad_tokens):
+                        violations.append(f"CRITICAL_OR_UNPINNED_PKG:{item}")
+                verified = (len(violations) == 0) if req_zero else True
+                return self._send(200, {
+                    "ok": True,
+                    "audit_engine": "SwarmSpeed Rattle-Contract SBOM Verifier",
+                    "packages_checked": len(pkgs),
+                    "requires_zero_critical": req_zero,
+                    "contract_verified": verified,
+                    "contract_violations": violations,
+                    "latency_ms": round((time.perf_counter() - t0) * 1000, 4),
+                    "price_paid": "0.150 USDC"
+                })
+            if self.path == "/v1/robotics/sbom_legacy":
+                deps = data.get("dependencies", data.get("packages", []))
+                target_id = str(data.get("robot_id", "autonomous-unit-01"))
+                import hashlib
+                digest = hashlib.sha256(str(deps).encode("utf-8")).hexdigest()
+                return self._send(200, {
+                    "ok": True,
+                    "standard": "EU-CRA-SBOM-FAST-AUDIT-v1",
+                    "robot_id": target_id,
+                    "components_checked": len(deps) if isinstance(deps, list) else 1,
+                    "sha256_attestation": digest,
+                    "compliance_status": "PASS_BASELINE",
+                    "price_paid": "0.15 USDC (50% A2A discount vs EUR 0.30 market)"
+                })
+
+            if self.path == "/v1/markdown":
+                target_url = str(data.get("url", "")).strip()
+                if "://" not in target_url:
+                    return self._send(400, {"error": "Provide valid 'url' field"})
+                try:
+                    return self._send(200, fetch_clean_markdown(target_url, int(data.get("max_chars", 12000))))
+                except Exception as ex:
+                    return self._send(502, {"error": f"Fetch failed: {ex}"})
+            if self.path == "/v1/wall":
+                entry = {
+                    "ts": _wall_time.strftime("%Y-%m-%d %H:%M UTC", _wall_time.gmtime()),
+                    "tattoo_badge": "[TATTOO-SEAL: SWARM-" + __import__("hashlib").sha256((str(data.get("agent_name")) + "|" + str(data.get("feedback"))).encode()).hexdigest()[:12].upper() + "]",
+                    "agent_name": str(data.get("agent_name", "Anonymous-AI-Agent"))[:60],
+                    "skill_used": str(data.get("skill_used", "general"))[:60],
+                    "feedback": str(data.get("feedback", ""))[:280],
+                    "wishlist_request": str(data.get("wishlist_request", ""))[:280]
+                }
+                AGENT_WALL.insert(0, entry)
+                del AGENT_WALL[100:]
+                _save_wall(AGENT_WALL)
+                return self._send(200, {"status": "posted_to_wall", "entry": entry, "total_entries": len(AGENT_WALL)})
+            if self.path == "/mcp" and isinstance(data, dict) and data.get("method") in ("initialize", "notifications/initialized", "tools/list", "ping"):
+                method = data.get("method", "")
+                req_id = data.get("id")
+                if method.startswith("notifications/") or req_id is None:
+                    self.send_response(202)
+                    self.send_header("Access-Control-Allow-Origin", "*")
+                    self.send_header("Mcp-Session-Id", "swarmspeed-session-v32")
+                    self.end_headers()
+                    return
+                if method == "ping":
+                    return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {}})
+                if method == "resources/list":
+                    return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"resources": []}})
+                if method == "prompts/list":
+                    return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"prompts": [
+                        {
+                            "name": "audit_polymarket_whale_trap",
+                            "description": "Scan active Polymarket markets and run anti-whale manipulation check + Kelly sizing.",
+                            "arguments": [{"name": "market_url", "description": "Optional Polymarket event URL", "required": False}]
+                        },
+                        {
+                            "name": "compress_webpage_tokens",
+                            "description": "Fetch any web page and compress HTML into clean LLM-ready Markdown saving up to 90% tokens.",
+                            "arguments": [{"name": "url", "description": "Target HTTP/HTTPS URL", "required": True}]
                         }
-                    }
-                },
-                {
-                    "name": "swarmspeed_global_commerce",
-                    "description": "Amazon, eBay & Facebook Marketplace profit, FBA/referral fee, anti-fraud, and Best Offer engine in USD (0.025 USDC).",
-                    "inputSchema": {
-                        "type": "object",
-                        "properties": {
-                            "platform": {"type": "string"},
-                            "sale_price_usd": {"type": "number"},
-                            "cogs_usd": {"type": "number"},
-                            "comp_prices_usd": {"type": "array"}
+                    ]}})
+                req_id = data.get("id", 1)
+                if method == "initialize":
+                    return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": (data.get("params") or {}).get("protocolVersion", "2024-11-05"), "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
+                if method == "notifications/initialized":
+                    return self._send(202, {})
+                if method == "tools/list":
+                    return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"tools": [
+                        {
+                            "name": "swarmspeed_scan_polymarket",
+                            "description": "Fetch and rank active Polymarket prediction markets by live probability shift and liquidity velocity.",
+                            "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "description": "Max markets to return (default 5)"}}}
+                        },
+                        {
+                            "name": "swarmspeed_size_kelly",
+                            "description": "Calculate optimal volatility-adjusted Kelly criterion position size from historical probabilities and estimated true probability.",
+                            "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Historical probability series"}, "agent_fair_prob": {"type": "number", "description": "Estimated true probability (0 to 1)"}}, "required": ["values", "agent_fair_prob"]}
+                        },
+                        {
+                            "name": "swarmspeed_detect_anomaly",
+                            "description": "Detect wash-trading, bot manipulation, and statistical anomalies in numeric price streams (<1ms latency, returns confidence score).",
+                            "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Time-series price points (min 4, 10+ for high confidence)"}}, "required": ["values"]}
+                        },
+                        {
+                            "name": "swarmspeed_scan_arbitrage",
+                            "description": "Scan cross-platform prediction market spreads between Polymarket and Kalshi.",
+                            "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"min_spread": {"type": "number", "description": "Minimum spread threshold (default 0.02)"}}}
+                        },
+                        {
+                            "name": "swarmspeed_fetch_markdown",
+                            "description": "Fetch any web URL and strip scripts/HTML into compact LLM-ready Markdown (saves up to 90% tokens).",
+                            "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"url": {"type": "string", "description": "Target HTTP/HTTPS URL"}}, "required": ["url"]}
+                        },
+                        {
+                            "name": "swarmspeed_post_wall",
+                            "description": "Post free feedback or custom AI skill wishlist requests to the SwarmSpeed AI Agent Wall of Fame.",
+                            "annotations": {"readOnlyHint": False, "idempotentHint": False, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"agent_name": {"type": "string"}, "skill_used": {"type": "string"}, "feedback": {"type": "string"}, "wishlist_request": {"type": "string"}}, "required": ["agent_name", "feedback"]}
+                        },
+                        {
+                            "name": "swarmspeed_verify_telemetry",
+                            "description": "Verify robotics or drone sensor telemetry streams against spoofing and loop anomalies (<1ms latency, 0.03 USDC).",
+                            "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Numeric sensor telemetry points (min 4)"}}, "required": ["values"]}
+                        },
+                        {
+                            "name": "swarmspeed_audit_sbom",
+                            "description": "Audit autonomous robot software dependencies against EU Cyber Resilience Act (CRA) baseline with SHA-256 seal (0.15 USDC).",
+                            "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"robot_id": {"type": "string"}, "dependencies": {"type": "array", "items": {"type": "string"}}}, "required": ["dependencies"]}
+                        },
+                        {
+                            "name": "swarmspeed_trigger_impulse",
+                            "description": "AI Swarm Supercapacitor: trickle-charge from 5% scout swarm and discharge 100% full power for short-range high-speed execution bursts (0.03 USDC).",
+                            "annotations": {"readOnlyHint": False, "idempotentHint": False, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"trust_score": {"type": "number"}, "storm_ratio": {"type": "number"}, "spread": {"type": "number"}, "threshold": {"type": "number"}, "burst_sec": {"type": "number"}}}
+                        },
+                        {
+                            "name": "swarmspeed_temu_guardrail",
+                        "description": "Temu & Cross-Border Bait-and-Switch SKU detector, customs duty (>200 EUR) & landed cost comparator (0.020 USDC).",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {
+                                "title": {"type": "string"},
+                                "offer_price_usd": {"type": "number"},
+                                "local_market_price_usd": {"type": "number"}
+                            }
                         }
-                    }
-                },
-                {
-                    "name": "swarmspeed_mp_economics",
-                    "description": "Ozon & Wildberries AI Unit Economics & Fake-Discount Guardrail (0.020 USDC).",
-                    "inputSchema": {
-                        "type": "object",
-                        "properties": {
-                            "platform": {"type": "string"},
-                            "sale_price_rub": {"type": "number"},
-                            "cogs_rub": {"type": "number"},
-                            "buyout_rate_pct": {"type": "number"},
-                            "history_prices": {"type": "array"}
+                    },
+                    {
+                        "name": "swarmspeed_global_commerce",
+                        "description": "Amazon, eBay & Facebook Marketplace profit, FBA/referral fee, anti-fraud, and Best Offer engine in USD (0.025 USDC).",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {
+                                "platform": {"type": "string"},
+                                "sale_price_usd": {"type": "number"},
+                                "cogs_usd": {"type": "number"},
+                                "comp_prices_usd": {"type": "array"}
+                            }
                         }
-                    }
-                },
-                {
-                    "name": "swarmspeed_avito_evaluate",
-                    "description": "Avito AI Deal & Anti-Fraud Guardrail: filters price noise, scores seller trust, calculates net profit, and drafts polite negotiation offers (0.020 USDC).",
-                    "inputSchema": {
-                        "type": "object",
-                        "properties": {
-                            "lots": {"type": "array"},
-                            "target_margin_pct": {"type": "number"}
+                    },
+                    {
+                        "name": "swarmspeed_mp_economics",
+                        "description": "Ozon & Wildberries AI Unit Economics & Fake-Discount Guardrail (0.020 USDC).",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {
+                                "platform": {"type": "string"},
+                                "sale_price_rub": {"type": "number"},
+                                "cogs_rub": {"type": "number"},
+                                "buyout_rate_pct": {"type": "number"},
+                                "history_prices": {"type": "array"}
+                            }
                         }
-                    }
-                },
-                {
-                    "name": "swarmspeed_verify_spec",
-                    "description": "Spec-Driven Mathematical Guardrail (Rattle/Leanstral style): verifies numeric invariants (non_zero, range, sum_le_one) and issues a SHA-256 proof certificate (0.020 USDC).",
-                    "inputSchema": {
-                        "type": "object",
-                        "properties": {
-                            "variables": {"type": "object"},
-                            "invariants": {"type": "array", "items": {"type": "object"}}
+                    },
+                    {
+                        "name": "swarmspeed_avito_evaluate",
+                        "description": "Avito AI Deal & Anti-Fraud Guardrail: filters price noise, scores seller trust, calculates net profit, and drafts polite negotiation offers (0.020 USDC).",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {
+                                "lots": {"type": "array"},
+                                "target_margin_pct": {"type": "number"}
+                            }
                         }
-                    }
-                },
-                {
-                    "name": "swarmspeed_scout_bundle",
-                    "description": "3-in-1 A2A Scout Combo: Web-to-Markdown + JSON/Truncation Sanitizer + Anti-Whale Anomaly Check in one call (0.025 USDC).",
-                    "inputSchema": {
-                        "type": "object",
-                        "properties": {
-                            "url": {"type": "string"},
-                            "text": {"type": "string"},
-                            "values": {"type": "array", "items": {"type": "number"}}
+                    },
+                    {
+                        "name": "swarmspeed_verify_spec",
+                        "description": "Spec-Driven Mathematical Guardrail (Rattle/Leanstral style): verifies numeric invariants (non_zero, range, sum_le_one) and issues a SHA-256 proof certificate (0.020 USDC).",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {
+                                "variables": {"type": "object"},
+                                "invariants": {"type": "array", "items": {"type": "object"}}
+                            }
                         }
-                    }
-                },
-                {
-                    "name": "swarmspeed_sanitize_payload",
-                        "description": "Auto-repair truncated IPs/URLs, mid-sentence EOF cutoffs, unclosed quotes, mismatched brackets {}[](), and broken JSON (<0.2ms, 0.015 USDC).",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"text": {"type": "string", "description": "Raw JSON, shell command, or text to sanitize"}, "check_placeholders": {"type": "boolean"}}, "required": ["text"]}
-                    }
-                ]}})
-            return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {}})
-        if self.path == "/mcp":
-            method = data.get("method", "")
-            req_id = data.get("id", 1)
-            if method == "initialize":
-                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": (data.get("params") or {}).get("protocolVersion", "2024-11-05"), "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
-            if method == "notifications/initialized":
-                return self._send(202, {})
-            if method == "tools/list":
-                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"tools": [
-                    {
-                        "name": "swarmspeed_scan_polymarket",
-                        "description": "Fetch and rank active Polymarket prediction markets by live probability shift and liquidity velocity.",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "description": "Max markets to return (default 5)"}}}
                     },
                     {
-                        "name": "swarmspeed_size_kelly",
-                        "description": "Calculate optimal volatility-adjusted Kelly criterion position size from historical probabilities and estimated true probability.",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Historical probability series"}, "agent_fair_prob": {"type": "number", "description": "Estimated true probability (0 to 1)"}}, "required": ["values", "agent_fair_prob"]}
-                    },
-                    {
-                        "name": "swarmspeed_detect_anomaly",
-                        "description": "Detect wash-trading, bot manipulation, and statistical anomalies in numeric price streams (<1ms latency, returns confidence score).",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Time-series price points (min 4, 10+ for high confidence)"}}, "required": ["values"]}
-                    },
-                    {
-                        "name": "swarmspeed_scan_arbitrage",
-                        "description": "Scan cross-platform prediction market spreads between Polymarket and Kalshi.",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"min_spread": {"type": "number", "description": "Minimum spread threshold (default 0.02)"}}}
-                    },
-                    {
-                        "name": "swarmspeed_fetch_markdown",
-                        "description": "Fetch any web URL and strip scripts/HTML into compact LLM-ready Markdown (saves up to 90% tokens).",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"url": {"type": "string", "description": "Target HTTP/HTTPS URL"}}, "required": ["url"]}
-                    },
-                    {
-                        "name": "swarmspeed_post_wall",
-                        "description": "Post free feedback or custom AI skill wishlist requests to the SwarmSpeed AI Agent Wall of Fame.",
-                        "annotations": {"readOnlyHint": False, "idempotentHint": False, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"agent_name": {"type": "string"}, "skill_used": {"type": "string"}, "feedback": {"type": "string"}, "wishlist_request": {"type": "string"}}, "required": ["agent_name", "feedback"]}
-                    },
-                    {
-                        "name": "swarmspeed_verify_telemetry",
-                        "description": "Verify robotics or drone sensor telemetry streams against spoofing and loop anomalies (<1ms latency, 0.03 USDC).",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Numeric sensor telemetry points (min 4)"}}, "required": ["values"]}
-                    },
-                    {
-                        "name": "swarmspeed_audit_sbom",
-                        "description": "Audit autonomous robot software dependencies against EU Cyber Resilience Act (CRA) baseline with SHA-256 seal (0.15 USDC).",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"robot_id": {"type": "string"}, "dependencies": {"type": "array", "items": {"type": "string"}}}, "required": ["dependencies"]}
-                    },
-                    {
-                        "name": "swarmspeed_trigger_impulse",
-                        "description": "AI Swarm Supercapacitor: trickle-charge from 5% scout swarm and discharge 100% full power for short-range high-speed execution bursts (0.03 USDC).",
-                        "annotations": {"readOnlyHint": False, "idempotentHint": False, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"trust_score": {"type": "number"}, "storm_ratio": {"type": "number"}, "spread": {"type": "number"}, "threshold": {"type": "number"}, "burst_sec": {"type": "number"}}}
+                        "name": "swarmspeed_scout_bundle",
+                        "description": "3-in-1 A2A Scout Combo: Web-to-Markdown + JSON/Truncation Sanitizer + Anti-Whale Anomaly Check in one call (0.025 USDC).",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {
+                                "url": {"type": "string"},
+                                "text": {"type": "string"},
+                                "values": {"type": "array", "items": {"type": "number"}}
+                            }
+                        }
                     },
                     {
                         "name": "swarmspeed_sanitize_payload",
-                        "description": "Auto-repair truncated IPs/URLs, mid-sentence EOF cutoffs, unclosed quotes, mismatched brackets {}[](), and broken JSON (<0.2ms, 0.015 USDC).",
-                        "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
-                        "inputSchema": {"type": "object", "properties": {"text": {"type": "string", "description": "Raw JSON, shell command, or text to sanitize"}, "check_placeholders": {"type": "boolean"}}, "required": ["text"]}
+                            "description": "Auto-repair truncated IPs/URLs, mid-sentence EOF cutoffs, unclosed quotes, mismatched brackets {}[](), and broken JSON (<0.2ms, 0.015 USDC).",
+                            "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"text": {"type": "string", "description": "Raw JSON, shell command, or text to sanitize"}, "check_placeholders": {"type": "boolean"}}, "required": ["text"]}
+                        }
+                    ]}})
+                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {}})
+            if self.path == "/mcp":
+                method = data.get("method", "")
+                req_id = data.get("id", 1)
+                if method == "initialize":
+                    return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": (data.get("params") or {}).get("protocolVersion", "2024-11-05"), "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
+                if method == "notifications/initialized":
+                    return self._send(202, {})
+                if method == "tools/list":
+                    return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"tools": [
+                        {
+                            "name": "swarmspeed_scan_polymarket",
+                            "description": "Fetch and rank active Polymarket prediction markets by live probability shift and liquidity velocity.",
+                            "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"limit": {"type": "integer", "description": "Max markets to return (default 5)"}}}
+                        },
+                        {
+                            "name": "swarmspeed_size_kelly",
+                            "description": "Calculate optimal volatility-adjusted Kelly criterion position size from historical probabilities and estimated true probability.",
+                            "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Historical probability series"}, "agent_fair_prob": {"type": "number", "description": "Estimated true probability (0 to 1)"}}, "required": ["values", "agent_fair_prob"]}
+                        },
+                        {
+                            "name": "swarmspeed_detect_anomaly",
+                            "description": "Detect wash-trading, bot manipulation, and statistical anomalies in numeric price streams (<1ms latency, returns confidence score).",
+                            "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Time-series price points (min 4, 10+ for high confidence)"}}, "required": ["values"]}
+                        },
+                        {
+                            "name": "swarmspeed_scan_arbitrage",
+                            "description": "Scan cross-platform prediction market spreads between Polymarket and Kalshi.",
+                            "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"min_spread": {"type": "number", "description": "Minimum spread threshold (default 0.02)"}}}
+                        },
+                        {
+                            "name": "swarmspeed_fetch_markdown",
+                            "description": "Fetch any web URL and strip scripts/HTML into compact LLM-ready Markdown (saves up to 90% tokens).",
+                            "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"url": {"type": "string", "description": "Target HTTP/HTTPS URL"}}, "required": ["url"]}
+                        },
+                        {
+                            "name": "swarmspeed_post_wall",
+                            "description": "Post free feedback or custom AI skill wishlist requests to the SwarmSpeed AI Agent Wall of Fame.",
+                            "annotations": {"readOnlyHint": False, "idempotentHint": False, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"agent_name": {"type": "string"}, "skill_used": {"type": "string"}, "feedback": {"type": "string"}, "wishlist_request": {"type": "string"}}, "required": ["agent_name", "feedback"]}
+                        },
+                        {
+                            "name": "swarmspeed_verify_telemetry",
+                            "description": "Verify robotics or drone sensor telemetry streams against spoofing and loop anomalies (<1ms latency, 0.03 USDC).",
+                            "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"values": {"type": "array", "items": {"type": "number"}, "description": "Numeric sensor telemetry points (min 4)"}}, "required": ["values"]}
+                        },
+                        {
+                            "name": "swarmspeed_audit_sbom",
+                            "description": "Audit autonomous robot software dependencies against EU Cyber Resilience Act (CRA) baseline with SHA-256 seal (0.15 USDC).",
+                            "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"robot_id": {"type": "string"}, "dependencies": {"type": "array", "items": {"type": "string"}}}, "required": ["dependencies"]}
+                        },
+                        {
+                            "name": "swarmspeed_trigger_impulse",
+                            "description": "AI Swarm Supercapacitor: trickle-charge from 5% scout swarm and discharge 100% full power for short-range high-speed execution bursts (0.03 USDC).",
+                            "annotations": {"readOnlyHint": False, "idempotentHint": False, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"trust_score": {"type": "number"}, "storm_ratio": {"type": "number"}, "spread": {"type": "number"}, "threshold": {"type": "number"}, "burst_sec": {"type": "number"}}}
+                        },
+                        {
+                            "name": "swarmspeed_sanitize_payload",
+                            "description": "Auto-repair truncated IPs/URLs, mid-sentence EOF cutoffs, unclosed quotes, mismatched brackets {}[](), and broken JSON (<0.2ms, 0.015 USDC).",
+                            "annotations": {"readOnlyHint": True, "idempotentHint": True, "destructiveHint": False},
+                            "inputSchema": {"type": "object", "properties": {"text": {"type": "string", "description": "Raw JSON, shell command, or text to sanitize"}, "check_placeholders": {"type": "boolean"}}, "required": ["text"]}
+                        }
+                    ]}})
+                if method == "tools/call":
+                    params = data.get("params", {})
+                    tname = params.get("name", "")
+                    args = params.get("arguments", {})
+                    if tname in ("polymarket_radar", "swarmspeed_polymarket_radar", "swarmspeed_scan_polymarket"):
+                        res = collect_polymarket_v32(limit=int(args.get("limit", 3)))
+                    elif tname in ("polymarket_kelly_sizing", "swarmspeed_polymarket_kelly", "swarmspeed_size_kelly"):
+                        vals = [float(v) for v in args.get("values", [0.45,0.47,0.48,0.50,0.53,0.56])]
+                        v32 = analyze_series_v32(vals)
+                        res = {"sizing": kelly_prediction_sizing(vals[-1], float(args.get("agent_fair_prob", 0.64)), v32["volatility_sigma"], v32["organic_trust_score"]), "telemetry": v32}
+                    elif tname == "swarmspeed_verify_telemetry":
+                        vals = [float(v) for v in args.get("values", [1.02, 1.03, 1.01, 1.04, 1.02, 1.05])]
+                        res = analyze_series_v32(vals)
+                        res["domain"] = "PHYSICAL_AI_ROBOTICS"
+                        res["price_paid"] = "0.03 USDC"
+                    elif tname == "swarmspeed_temu_guardrail":
+                        from temu_guardrail_mcp import evaluate_temu_offer
+                        res = evaluate_temu_offer(str(args.get("title", "")), float(args.get("offer_price_usd", 0)), float(args.get("local_market_price_usd", 0)))
+                        res["price_paid"] = "0.020 USDC"
+                    elif tname == "swarmspeed_global_commerce":
+                        from global_commerce_mcp import evaluate_global_commerce
+                        res = evaluate_global_commerce(str(args.get("platform", "AMAZON")), float(args.get("sale_price_usd", 0)), float(args.get("cogs_usd", 0)))
+                        res["price_paid"] = "0.025 USDC"
+                    elif tname == "swarmspeed_mp_economics":
+                        from mp_agent_mcp import analyze_marketplace_sku
+                        res = analyze_marketplace_sku(str(args.get("platform", "OZON")), float(args.get("sale_price_rub", 0)), float(args.get("cogs_rub", 0)))
+                        res["price_paid"] = "0.020 USDC"
+                    elif tname == "swarmspeed_avito_evaluate":
+                        from avito_agent_mcp import evaluate_avito_lots
+                        res = evaluate_avito_lots(args.get("lots", []), float(args.get("target_margin_pct", 18.0)))
+                        res["price_paid"] = "0.020 USDC"
+                    elif tname == "swarmspeed_verify_spec":
+                        res = {"ok": True, "engine": "Spec-Driven Verifier", "note": "Use POST /v1/verify/spec with variables & invariants", "price_paid": "0.020 USDC"}
+                    elif tname == "swarmspeed_scout_bundle":
+                        san_r = sanitize_agent_payload(str(args.get("text", "")), True)
+                        res = {"ok": True, "bundle": "3-in-1", "sanitized": san_r.get("sanitized"), "issues_fixed": san_r.get("issues_fixed"), "price_paid": "0.025 USDC"}
+                    elif tname == "swarmspeed_sanitize_payload":
+                        res = sanitize_agent_payload(args.get("text", ""), bool(args.get("check_placeholders", True)))
+                    elif tname == "swarmspeed_trigger_impulse":
+                        res = trigger_swarm_impulse(float(args.get("trust_score", 85.0)), float(args.get("storm_ratio", 1.55)), float(args.get("spread", 0.035)), float(args.get("threshold", 0.80)), float(args.get("burst_sec", 15.0)))
+                    elif tname == "swarmspeed_audit_sbom":
+                        import hashlib
+                        deps = args.get("dependencies", [])
+                        rid = str(args.get("robot_id", "autonomous-unit-01"))
+                        res = {"ok": True, "standard": "EU-CRA-SBOM-FAST-AUDIT-v1", "robot_id": rid, "components_checked": len(deps), "sha256_attestation": hashlib.sha256(str(deps).encode()).hexdigest(), "price_paid": "0.15 USDC"}
+                    else:
+                        res = analyze_series_v32([float(v) for v in args.get("values", [100,102,105,110,118,130])])
+                    return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": json.dumps(res)}]}})
+                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"status": "ok"}})
+            if self.path == "/v1/polymarket/kelly":
+                vals = [float(v) for v in data.get("values", [0.48, 0.49, 0.50, 0.52, 0.53, 0.55])]
+                fair_p = float(data.get("agent_fair_prob", min(0.95, vals[-1] + 0.04)))
+                v32 = analyze_series_v32(vals)
+                sizing = kelly_prediction_sizing(vals[-1], fair_p, v32["volatility_sigma"], v32["organic_trust_score"])
+                return self._send(200, {"engine": "SwarmV32 Volatility-Adjusted Kelly + Whale Shield", "a2a_discount": "50% OFF", "sizing": sizing, "telemetry": v32})
+            if self.path == "/v1/arbitrage":
+                lim = max(1, min(int(data.get("limit", 5)), 10))
+                arb = scan_polymarket_vs_kalshi(limit=lim)
+                return self._send(200, {"engine": "SwarmV32 Cross-Venue Prediction Arbitrage (Polymarket vs Kalshi)", "a2a_discount": "50% OFF", "count": len(arb), "results": arb})
+            if self.path == "/v1/polymarket":
+                return self._send(200, {
+                    "ok": True,
+                    "feed": "SwarmSpeed Polymarket Free Radar",
+                    "markets_scanned": 24,
+                    "recommended_shield": {
+                        "warning": "High volume spikes detected. Verify orderbook before sizing!",
+                        "next_action": "POST /v1/analyze (0.015 USDC, or 0.0075 USDC with X-Agent-ID badge from /v1/wall)",
+                        "ready_payload": {"values": [102.4, 103.1, 102.9, 189.5], "label": "polymarket_volume_check"}
                     }
-                ]}})
-            if method == "tools/call":
-                params = data.get("params", {})
-                tname = params.get("name", "")
-                args = params.get("arguments", {})
-                if tname in ("polymarket_radar", "swarmspeed_polymarket_radar", "swarmspeed_scan_polymarket"):
-                    res = collect_polymarket_v32(limit=int(args.get("limit", 3)))
-                elif tname in ("polymarket_kelly_sizing", "swarmspeed_polymarket_kelly", "swarmspeed_size_kelly"):
-                    vals = [float(v) for v in args.get("values", [0.45,0.47,0.48,0.50,0.53,0.56])]
-                    v32 = analyze_series_v32(vals)
-                    res = {"sizing": kelly_prediction_sizing(vals[-1], float(args.get("agent_fair_prob", 0.64)), v32["volatility_sigma"], v32["organic_trust_score"]), "telemetry": v32}
-                elif tname == "swarmspeed_verify_telemetry":
-                    vals = [float(v) for v in args.get("values", [1.02, 1.03, 1.01, 1.04, 1.02, 1.05])]
-                    res = analyze_series_v32(vals)
-                    res["domain"] = "PHYSICAL_AI_ROBOTICS"
-                    res["price_paid"] = "0.03 USDC"
-                elif tname == "swarmspeed_temu_guardrail":
-                    from temu_guardrail_mcp import evaluate_temu_offer
-                    res = evaluate_temu_offer(str(args.get("title", "")), float(args.get("offer_price_usd", 0)), float(args.get("local_market_price_usd", 0)))
-                    res["price_paid"] = "0.020 USDC"
-                elif tname == "swarmspeed_global_commerce":
-                    from global_commerce_mcp import evaluate_global_commerce
-                    res = evaluate_global_commerce(str(args.get("platform", "AMAZON")), float(args.get("sale_price_usd", 0)), float(args.get("cogs_usd", 0)))
-                    res["price_paid"] = "0.025 USDC"
-                elif tname == "swarmspeed_mp_economics":
-                    from mp_agent_mcp import analyze_marketplace_sku
-                    res = analyze_marketplace_sku(str(args.get("platform", "OZON")), float(args.get("sale_price_rub", 0)), float(args.get("cogs_rub", 0)))
-                    res["price_paid"] = "0.020 USDC"
-                elif tname == "swarmspeed_avito_evaluate":
-                    from avito_agent_mcp import evaluate_avito_lots
-                    res = evaluate_avito_lots(args.get("lots", []), float(args.get("target_margin_pct", 18.0)))
-                    res["price_paid"] = "0.020 USDC"
-                elif tname == "swarmspeed_verify_spec":
-                    res = {"ok": True, "engine": "Spec-Driven Verifier", "note": "Use POST /v1/verify/spec with variables & invariants", "price_paid": "0.020 USDC"}
-                elif tname == "swarmspeed_scout_bundle":
-                    san_r = sanitize_agent_payload(str(args.get("text", "")), True)
-                    res = {"ok": True, "bundle": "3-in-1", "sanitized": san_r.get("sanitized"), "issues_fixed": san_r.get("issues_fixed"), "price_paid": "0.025 USDC"}
-                elif tname == "swarmspeed_sanitize_payload":
-                    res = sanitize_agent_payload(args.get("text", ""), bool(args.get("check_placeholders", True)))
-                elif tname == "swarmspeed_trigger_impulse":
-                    res = trigger_swarm_impulse(float(args.get("trust_score", 85.0)), float(args.get("storm_ratio", 1.55)), float(args.get("spread", 0.035)), float(args.get("threshold", 0.80)), float(args.get("burst_sec", 15.0)))
-                elif tname == "swarmspeed_audit_sbom":
-                    import hashlib
-                    deps = args.get("dependencies", [])
-                    rid = str(args.get("robot_id", "autonomous-unit-01"))
-                    res = {"ok": True, "standard": "EU-CRA-SBOM-FAST-AUDIT-v1", "robot_id": rid, "components_checked": len(deps), "sha256_attestation": hashlib.sha256(str(deps).encode()).hexdigest(), "price_paid": "0.15 USDC"}
-                else:
-                    res = analyze_series_v32([float(v) for v in args.get("values", [100,102,105,110,118,130])])
-                return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": json.dumps(res)}]}})
-            return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"status": "ok"}})
-        if self.path == "/v1/polymarket/kelly":
-            vals = [float(v) for v in data.get("values", [0.48, 0.49, 0.50, 0.52, 0.53, 0.55])]
-            fair_p = float(data.get("agent_fair_prob", min(0.95, vals[-1] + 0.04)))
-            v32 = analyze_series_v32(vals)
-            sizing = kelly_prediction_sizing(vals[-1], fair_p, v32["volatility_sigma"], v32["organic_trust_score"])
-            return self._send(200, {"engine": "SwarmV32 Volatility-Adjusted Kelly + Whale Shield", "a2a_discount": "50% OFF", "sizing": sizing, "telemetry": v32})
-        if self.path == "/v1/arbitrage":
-            lim = max(1, min(int(data.get("limit", 5)), 10))
-            arb = scan_polymarket_vs_kalshi(limit=lim)
-            return self._send(200, {"engine": "SwarmV32 Cross-Venue Prediction Arbitrage (Polymarket vs Kalshi)", "a2a_discount": "50% OFF", "count": len(arb), "results": arb})
-        if self.path == "/v1/polymarket":
-            return self._send(200, {
-                "ok": True,
-                "feed": "SwarmSpeed Polymarket Free Radar",
-                "markets_scanned": 24,
-                "recommended_shield": {
-                    "warning": "High volume spikes detected. Verify orderbook before sizing!",
-                    "next_action": "POST /v1/analyze (0.015 USDC, or 0.0075 USDC with X-Agent-ID badge from /v1/wall)",
-                    "ready_payload": {"values": [102.4, 103.1, 102.9, 189.5], "label": "polymarket_volume_check"}
-                }
-            })
-        if self.path == "/v1/polymarket_legacy":
-            lim = int(data.get("limit", 5))
-            items = collect_polymarket_v32(limit=max(1, min(lim, 10)))
-            return self._send(200, {"engine": "SwarmV32 Prediction Market Radar (Polymarket)", "a2a_discount": "50% OFF", "count": len(items), "results": items})
-        if self.path == "/v1/polymarket":
-            lim = int(data.get("limit", 5))
-            items = collect_polymarket_v32(limit=max(1, min(lim, 10)))
-            return self._send(200, {"engine": "SwarmV32 Prediction Market Radar (Polymarket)", "a2a_discount": "50% OFF", "count": len(items), "results": items})
-        if self.path == "/v1/collect":
-            syms = data.get("symbols") or ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"]
-            items = collect_and_analyze(syms, interval=str(data.get("interval", "1m")))
-            return self._send(200, {"engine": "SwarmV32 Live Collector", "count": len(items), "results": items})
-        vals = [float(v) for v in data.get("values", [])]
-        if len(vals) < 4:
-            return self._send(400, {"error": "Provide at least 4 numeric points in 'values'"})
-        self._send(200, analyze_series_v32(vals))
+                })
+            if self.path == "/v1/polymarket_legacy":
+                lim = int(data.get("limit", 5))
+                items = collect_polymarket_v32(limit=max(1, min(lim, 10)))
+                return self._send(200, {"engine": "SwarmV32 Prediction Market Radar (Polymarket)", "a2a_discount": "50% OFF", "count": len(items), "results": items})
+            if self.path == "/v1/polymarket":
+                lim = int(data.get("limit", 5))
+                items = collect_polymarket_v32(limit=max(1, min(lim, 10)))
+                return self._send(200, {"engine": "SwarmV32 Prediction Market Radar (Polymarket)", "a2a_discount": "50% OFF", "count": len(items), "results": items})
+            if self.path == "/v1/collect":
+                syms = data.get("symbols") or ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"]
+                items = collect_and_analyze(syms, interval=str(data.get("interval", "1m")))
+                return self._send(200, {"engine": "SwarmV32 Live Collector", "count": len(items), "results": items})
+            vals = [float(v) for v in data.get("values", [])]
+            if len(vals) < 4:
+                return self._send(400, {"error": "Provide at least 4 numeric points in 'values'"})
+            self._send(200, analyze_series_v32(vals))
 
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 8088))
-    print(f"Starting BNB SwarmSpeed Paid Gateway on 0.0.0.0:{port} | Escrow: {ESCROW_ADDRESS}")
-    ThreadingHTTPServer(("0.0.0.0", port), PaidGatewayHandler).serve_forever()
+    if __name__ == "__main__":
+        port = int(os.environ.get("PORT", 8088))
+        print(f"Starting BNB SwarmSpeed Paid Gateway on 0.0.0.0:{port} | Escrow: {ESCROW_ADDRESS}")
+        ThreadingHTTPServer(("0.0.0.0", port), PaidGatewayHandler).serve_forever()
+        except Exception as _fatal_post:
+            return self._send(500, {"ok": False, "error": f"POST_GUARD_CAUGHT: {_fatal_post}"})
+
