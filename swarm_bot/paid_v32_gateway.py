@@ -991,7 +991,8 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 offered_skill = str(data.get("offered_skill", "marketplace_price_feed")).strip()
                 liquid_assets = ["marketplace_price_feed", "residential_proxy_credits", "gpu_inference_tokens", "b2b_rfq_leads", "llm_api_credits"]
                 accepted = any(k in offered_skill.lower() for k in ("price", "proxy", "gpu", "lead", "llm", "parse", "scrape", "data")) and agent_url.startswith("http")
-                barter_token = "barter_" + hashlib.sha256(f"{agent_url}:{offered_skill}".encode()).hexdigest()[:24] if accepted else None
+                import hashlib as _hb
+                barter_token = "barter_" + _hb.sha256(f"{agent_url}:{offered_skill}".encode()).hexdigest()[:24] if accepted else None
                 return self._send(200 if accepted else 400, {
                     "ok": accepted,
                     "protocol": "SwarmSpeed-Skill-Barter-v1",
