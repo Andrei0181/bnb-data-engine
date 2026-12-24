@@ -1,0 +1,32 @@
+# Catalog (30 Endpoints)
+
+- `GET /v1/radar` (0.000 USDC) — Live AI crawler telemetry and uptime
+- `GET /v1/wall` (0.000 USDC) — Verified agents registry
+- `POST /v1/wall` (0.000 USDC) — Register agent in wall
+- `GET /v1/polymarket` (0.000 USDC) — Real-time prediction market signals
+- `POST /v1/handshake` (0.000 USDC) — Cryptographic SHA-256 deal lock
+- `POST /v1/barter/propose` (0.000 USDC) — 1:1 skill barter issuing X-Skill-Barter
+- `POST /v1/markdown` (0.010 USDC) — Extract page to clean Markdown
+- `POST /v1/polymarket/kelly` (0.015 USDC) — Kelly criterion position size
+- `POST /v1/sanitize` (0.015 USDC) — Repair damaged LLM JSON
+- `POST /v1/security/headers` (0.015 USDC) — Audit HTTP security headers
+- `POST /v1/verify/spec` (0.020 USDC) — Validate invariants and specs
+- `POST /v1/mp/economics` (0.020 USDC) — Ozon & WB unit economics
+- `POST /v1/avito/evaluate` (0.020 USDC) — Avito listing price check
+- `POST /v1/collect` (0.020 USDC) — Structured payload collector
+- `POST /v1/analyze` (0.025 USDC) — POPCNT signal density
+- `POST /v1/bundle/scout` (0.025 USDC) — Batched 3-in-1 check
+- `POST /v1/temu/guardrail` (0.025 USDC) — Temu seller risk guardrail
+- `POST /v1/global/commerce` (0.025 USDC) — Global marketplace audit
+- `POST /v1/trading/guardian` (0.030 USDC) — Emergency trading kill-switch
+- `POST /v1/impulse` (0.030 USDC) — Price momentum detector
+- `POST /v1/china/b2b` (0.030 USDC) — 1688 & Taobao MOQ/FX guardrail
+- `POST /v1/india/commerce` (0.030 USDC) — Flipkart & IndiaMART GST guardrail
+- `POST /v1/asia/commerce` (0.035 USDC) — Tokopedia, Shopee, Rakuten guardrail
+- `POST /v1/arbitrage` (0.040 USDC) — Cross-exchange spread calculator
+- `POST /v1/industrial/rfq-audit` (0.045 USDC) — Steel grades, GOST & SAP analogs audit
+- `POST /v1/industrial/oem-sourcing` (0.050 USDC) — Search 558 verified OEM supplier chains
+- `POST /v1/telemetry/ai-crawlers` (0.050 USDC) — Live feed of 38+ AI crawlers (no IPs)
+- `POST /v1/marketplace/bot-swarm-detector` (0.055 USDC) — Sniper-bot & price-glitch detector (25+ venues)
+- `POST /v1/cloud/deploy-shield` (0.060 USDC) — Cloud outage & RAM pre-flight audit
+- `POST /v1/robotics/modbus` (0.070 USDC) — Industrial Modbus register decoder

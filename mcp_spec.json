@@ -1,0 +1,285 @@
+{
+  "name": "swarmspeed-tool-registry",
+  "version": "3.6",
+  "endpoint": "https://bnb-data-engine.onrender.com",
+  "mcp": "https://bnb-data-engine.onrender.com/mcp",
+  "total_tools": 30,
+  "tools": [
+    {
+      "method": "GET",
+      "path": "/v1/radar",
+      "price_usdc": 0.0,
+      "summary": "Live AI crawler telemetry and uptime",
+      "input_schema": {}
+    },
+    {
+      "method": "GET",
+      "path": "/v1/wall",
+      "price_usdc": 0.0,
+      "summary": "Verified agents registry",
+      "input_schema": {}
+    },
+    {
+      "method": "POST",
+      "path": "/v1/wall",
+      "price_usdc": 0.0,
+      "summary": "Register agent in wall",
+      "input_schema": {
+        "agent_id": "string"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/polymarket",
+      "price_usdc": 0.0,
+      "summary": "Real-time prediction market signals",
+      "input_schema": {}
+    },
+    {
+      "method": "POST",
+      "path": "/v1/handshake",
+      "price_usdc": 0.0,
+      "summary": "Cryptographic SHA-256 deal lock",
+      "input_schema": {
+        "deal_id": "string",
+        "price_usdc": "number"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/barter/propose",
+      "price_usdc": 0.0,
+      "summary": "1:1 skill barter issuing X-Skill-Barter",
+      "input_schema": {
+        "agent_endpoint": "string",
+        "offered_skill": "string"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/markdown",
+      "price_usdc": 0.01,
+      "summary": "Extract page to clean Markdown",
+      "input_schema": {
+        "url": "string"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/polymarket/kelly",
+      "price_usdc": 0.015,
+      "summary": "Kelly criterion position size",
+      "input_schema": {
+        "p_win": "number",
+        "odds": "number"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/sanitize",
+      "price_usdc": 0.015,
+      "summary": "Repair damaged LLM JSON",
+      "input_schema": {
+        "raw": "string"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/security/headers",
+      "price_usdc": 0.015,
+      "summary": "Audit HTTP security headers",
+      "input_schema": {
+        "url": "string"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/verify/spec",
+      "price_usdc": 0.02,
+      "summary": "Validate invariants and specs",
+      "input_schema": {
+        "spec": "string"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/mp/economics",
+      "price_usdc": 0.02,
+      "summary": "Ozon & WB unit economics",
+      "input_schema": {
+        "price": "number",
+        "cost": "number"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/avito/evaluate",
+      "price_usdc": 0.02,
+      "summary": "Avito listing price check",
+      "input_schema": {
+        "title": "string",
+        "price": "number"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/collect",
+      "price_usdc": 0.02,
+      "summary": "Structured payload collector",
+      "input_schema": {
+        "url": "string"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/analyze",
+      "price_usdc": 0.025,
+      "summary": "POPCNT signal density",
+      "input_schema": {
+        "data": "array"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/bundle/scout",
+      "price_usdc": 0.025,
+      "summary": "Batched 3-in-1 check",
+      "input_schema": {
+        "items": "array"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/temu/guardrail",
+      "price_usdc": 0.025,
+      "summary": "Temu seller risk guardrail",
+      "input_schema": {
+        "sku": "string"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/global/commerce",
+      "price_usdc": 0.025,
+      "summary": "Global marketplace audit",
+      "input_schema": {
+        "sku": "string",
+        "region": "string"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/trading/guardian",
+      "price_usdc": 0.03,
+      "summary": "Emergency trading kill-switch",
+      "input_schema": {
+        "bot_id": "string",
+        "drawdown_pct": "number"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/impulse",
+      "price_usdc": 0.03,
+      "summary": "Price momentum detector",
+      "input_schema": {
+        "series": "array"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/china/b2b",
+      "price_usdc": 0.03,
+      "summary": "1688 & Taobao MOQ/FX guardrail",
+      "input_schema": {
+        "sku": "string"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/india/commerce",
+      "price_usdc": 0.03,
+      "summary": "Flipkart & IndiaMART GST guardrail",
+      "input_schema": {
+        "sku": "string"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/asia/commerce",
+      "price_usdc": 0.035,
+      "summary": "Tokopedia, Shopee, Rakuten guardrail",
+      "input_schema": {
+        "marketplace": "string",
+        "price": "number"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/arbitrage",
+      "price_usdc": 0.04,
+      "summary": "Cross-exchange spread calculator",
+      "input_schema": {
+        "venues": "array"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/industrial/rfq-audit",
+      "price_usdc": 0.045,
+      "summary": "Steel grades, GOST & SAP analogs audit",
+      "input_schema": {
+        "rfq_text": "string"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/industrial/oem-sourcing",
+      "price_usdc": 0.05,
+      "summary": "Search 558 verified OEM supplier chains",
+      "input_schema": {
+        "query": "string"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/telemetry/ai-crawlers",
+      "price_usdc": 0.05,
+      "summary": "Live feed of 38+ AI crawlers (no IPs)",
+      "input_schema": {
+        "filter": "string"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/marketplace/bot-swarm-detector",
+      "price_usdc": 0.055,
+      "summary": "Sniper-bot & price-glitch detector (25+ venues)",
+      "input_schema": {
+        "item": "string",
+        "marketplace": "string",
+        "market_price": "number",
+        "current_price": "number"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/cloud/deploy-shield",
+      "price_usdc": 0.06,
+      "summary": "Cloud outage & RAM pre-flight audit",
+      "input_schema": {
+        "platform": "string",
+        "ram_mb": "integer"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/robotics/modbus",
+      "price_usdc": 0.07,
+      "summary": "Industrial Modbus register decoder",
+      "input_schema": {
+        "hex_frame": "string"
+      }
+    }
+  ]
+}

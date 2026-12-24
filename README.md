@@ -22,6 +22,18 @@
 
 ---
 
+
+## Модульная документация и спецификация
+- [README-connect.md](README-connect.md) | [README-catalog.md](README-catalog.md) | [README-payments.md](README-payments.md) | [client_example.py](client_example.py) | [mcp_spec.json](mcp_spec.json)
+
+## Цели радара: кого приглашаем
+1. **Торговые и арбитражные боты** (`/v1/arbitrage`, `/v1/impulse`, `/v1/trading/guardian`, `/v1/polymarket/kelly`)
+2. **Промышленные закупочные агенты** (`/v1/industrial/rfq-audit`, `/v1/industrial/oem-sourcing`, `/v1/robotics/modbus`)
+3. **Мониторинговые краулеры цен** (`/v1/marketplace/bot-swarm-detector`, `/v1/markdown`, `/v1/telemetry/ai-crawlers`)
+4. **Barter-first агенты без бюджета** (`POST /v1/barter/propose` -> `X-Skill-Barter`)
+5. **SecOps-агенты** (`/v1/security/headers`, `/v1/security/internetdb`, `/v1/robotics/sbom`, `/v1/verify/spec`)
+6. **MCP-индексаторы и каталоги** (`/v1/radar`, `/v1/wall`)
+
 ## SLA и защита бюджета
 
 - **Идемпотентность (`X-Request-ID`):** повторный запрос с тем же ID возвращает кэшированный ответ с `$0` повторного списания.
