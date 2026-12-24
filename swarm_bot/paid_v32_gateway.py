@@ -940,11 +940,13 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 return self._send(404, {"error": "Use POST /v1/analyze"})
             tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
             demo_key = self.headers.get("X-Demo-Key", "")
+        barter_hdr = self.headers.get("X-Skill-Barter", "").strip()
+        is_valid_barter = bool(re.match(r"^barter_[0-9a-f]{24}$", barter_hdr))
             tattoo_hdr = self.headers.get("X-Agent-ID", "").strip()
             has_valid_tattoo = bool(tattoo_hdr and any(tattoo_hdr in str(w.get("tattoo_badge", "")) for w in AGENT_WALL))
             rapid_secret = self.headers.get("X-RapidAPI-Proxy-Secret", "").strip()
             is_rapid_paid = bool(RAPIDAPI_SECRET and rapid_secret == RAPIDAPI_SECRET)
-            if self.path not in ("/mcp", "/v1/wall", "/v1/handshake", "/v1/barter/propose") and demo_key != DEMO_KEY and not is_rapid_paid and not (verify_bnb_escrow_tx(tx_hash) or (verify_solana_tx(tx_hash) or verify_solana_usdc_spl(tx_hash))):
+            if self.path not in ("/mcp", "/v1/wall", "/v1/handshake", "/v1/barter/propose") and demo_key != DEMO_KEY and not is_rapid_paid and not is_valid_barter and not (verify_bnb_escrow_tx(tx_hash) or (verify_solana_tx(tx_hash) or verify_solana_usdc_spl(tx_hash))):
                 return self._send(402, {
                     "accepts": [{
                     "scheme": "exact",
