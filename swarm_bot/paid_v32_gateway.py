@@ -1155,22 +1155,23 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 })
 
             if self.path == "/v1/industrial/rfq-audit":
-            _sap_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sap_analog_index.json")
-            _sap_matches = []
-            try:
-                _q_txt = str(data.get("rfq_text", data.get("text", ""))).lower()
-                if os.path.exists(_sap_file) and len(_q_txt) >= 3:
-                    with open(_sap_file, encoding="utf-8") as _sf:
-                        _sap_db = json.load(_sf)
-                    _tokens = [w for w in re.findall(r"[a-zа-я0-9-]{3,}", _q_txt) if w not in ("для", "или", "шт", "мм", "гост")]
-                    for _row in _sap_db:
-                        if any(t in _row["spec"].lower() for t in _tokens):
-                            _sap_matches.append(_row["spec"])
-                            if len(_sap_matches) >= 5:
-                                break
-            except Exception:
-                pass
-        if True and self.path == "/v1/industrial/rfq-audit":
+                _sap_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sap_analog_index.json")
+                _sap_matches = []
+                try:
+                    _q_txt = str(data.get("rfq_text", data.get("text", ""))).lower()
+                    if os.path.exists(_sap_file) and len(_q_txt) >= 3:
+                        with open(_sap_file, encoding="utf-8") as _sf:
+                            _sap_db = json.load(_sf)
+                        _tokens = [w for w in re.findall(r"[a-zа-я0-9-]{3,}", _q_txt) if w not in ("для", "или", "шт", "мм", "гост")]
+                        for _row in _sap_db:
+                            if any(t in _row["spec"].lower() for t in _tokens):
+                                _sap_matches.append(_row["spec"])
+                                if len(_sap_matches) >= 5:
+                                    break
+                except Exception:
+                    pass
+                data["_sap_matches"] = _sap_matches
+            if self.path == "/v1/industrial/rfq-audit":
                 spec_text = str(data.get("spec_text", data.get("description", ""))).strip()
                 qty = max(1, int(data.get("quantity", 1)))
                 has_drawing = bool(data.get("has_drawing", False))
