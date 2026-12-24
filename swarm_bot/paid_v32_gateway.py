@@ -534,9 +534,11 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.end_headers()
 
-    _RADAR_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "radar_archive.json")
+    _SEED_RADAR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "radar_archive.json")
+    _RADAR_FILE = "/tmp/radar_archive.json"
     try:
-        with open(_RADAR_FILE, "r", encoding="utf-8") as _rf:
+        _src = _RADAR_FILE if os.path.exists(_RADAR_FILE) else _SEED_RADAR
+        with open(_src, "r", encoding="utf-8") as _rf:
             BOT_RADAR = json.load(_rf)
     except Exception:
         BOT_RADAR = {"total_hits": 0, "by_agent": {}, "by_path": {}}
