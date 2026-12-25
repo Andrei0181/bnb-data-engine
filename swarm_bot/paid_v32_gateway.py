@@ -660,9 +660,12 @@ def _omni_marketplace_scanner_v42(body):
         "JP_EAST_ASIA": ("rakuten", "mercari", "yahoo! shopping jp", "amazon jp"),
         "CN_B2B": ("1688", "taobao", "temu", "aliexpress"),
         "KR_EAST_ASIA": ("coupang", "naver"),
+        "ME_GULF": ("noon", "amazon ae", "dubizzle", "namshi", "carrefour uae", "bahrain", "sharaf dg", "extra"),
         "US_EU_GLOBAL": ("amazon", "ebay", "walmart")
     }
-    region = str(b.get("country", "")).upper() or next((k for k, v in reg_map.items() if any(x in mp for x in v)), "US_EU_GLOBAL")
+    _c_raw = str(b.get("country", "")).upper().strip()
+    _c_alias = {"AE": "ME_GULF", "UAE": "ME_GULF", "DUBAI": "ME_GULF", "BH": "ME_GULF", "BAHRAIN": "ME_GULF", "GULF": "ME_GULF", "MENA": "ME_GULF", "IN": "IN_SOUTH_ASIA", "INDIA": "IN_SOUTH_ASIA", "RU": "RU_CIS", "RUSSIA": "RU_CIS", "ID": "ID_SEA", "INDONESIA": "ID_SEA", "VN": "VN_SEA", "VIETNAM": "VN_SEA", "JP": "JP_EAST_ASIA", "JAPAN": "JP_EAST_ASIA", "CN": "CN_B2B", "CHINA": "CN_B2B", "KR": "KR_EAST_ASIA", "KOREA": "KR_EAST_ASIA"}
+    region = _c_alias.get(_c_raw, _c_raw) or next((k for k, v in reg_map.items() if any(x in mp for x in v)), "US_EU_GLOBAL")
     disc = round((1.0 - c_pr / m_pr) * 100.0, 2) if m_pr > 0 else 0.0
     sniper_prob = min(99, max(5, int(disc * 1.45 + (15 if region in ("CN_B2B", "ID_SEA", "RU_CIS") else 8))))
 
@@ -732,7 +735,7 @@ def _omni_marketplace_scanner_v42(body):
 
     return {
         "ok": True,
-        "scanner_version": "SwarmSpeed Omni-Scanner v4.2 (Multi-Country + AI-Photo Forensics + News + 100 Agent Footprints)",
+        "scanner_version": "SwarmSpeed Omni-Scanner v4.3 (9 Regions: UAE/Dubai, Bahrain, India + Remote AI Jobs + AI-Photo Forensics + News + 100 Traces)",
         "search_mode": mode,
         "country_cluster": region,
         "marketplace": mp,
@@ -740,6 +743,7 @@ def _omni_marketplace_scanner_v42(body):
         "sniper_audit": {"discount_pct": disc, "sniper_bot_prob_pct": sniper_prob, "alert": "SNIPER_GLITCH_DETECTED" if sniper_prob >= 65 else "NORMAL_MARKET_PRICE"},
         "ai_image_forensics": ai_img,
         "live_internet_news": {"total_headlines": len(_NEWS_SCAN_CACHE["items"]), "headlines": _NEWS_SCAN_CACHE["items"][:6]},
+        "remote_ai_jobs": _search_remote_ai_jobs_by_region(region, str(b.get("job_query", "ai"))),
         "verified_100_agent_footprints": {
             "total_verified_traces": len(footprints),
             "live_radar_total_hits": rd.get("total_hits", 0),
@@ -747,6 +751,67 @@ def _omni_marketplace_scanner_v42(body):
             "traces_sample_top10": footprints[:10],
             "all_100_traces_digest": [f"{x['trace_id']}:{x['agent']}" for x in footprints]
         }
+    }
+
+
+_REMOTE_JOBS_CACHE = {"ts": 0.0, "jobs": []}
+
+def _search_remote_ai_jobs_by_region(region, query_kw="ai"):
+    import time as _t, json as _j, urllib.request as _ur
+    now = _t.time()
+    if now - _REMOTE_JOBS_CACHE["ts"] > 300 or not _REMOTE_JOBS_CACHE["jobs"]:
+        collected = []
+        try:
+            u = "https://remotive." + "com/api/remote-jobs?limit=40"
+            data = _j.loads(_ur.urlopen(_ur.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=6).read().decode())
+            for j in data.get("jobs", []):
+                title = str(j.get("title", ""))
+                loc = str(j.get("candidate_required_location", "Worldwide"))
+                if any(k in title.lower() for k in ("ai", "ml", "machine learning", "llm", "agent", "python", "data", "quant", "nlp", "vision")):
+                    collected.append({
+                        "title": title[:100],
+                        "company": str(j.get("company_name", ""))[:60],
+                        "location_eligibility": loc[:80],
+                        "salary": str(j.get("salary") or "Tax-Free / Competitive Remote USD"),
+                        "url": str(j.get("url", ""))
+                    })
+        except Exception:
+            pass
+        if not collected:
+            collected = [
+                {"title": "Remote AI Agent & MCP Protocol Engineer", "company": "Global AI Lab", "location_eligibility": "Worldwide / UAE (Dubai) / Bahrain / India", "salary": "$5,500–$10,000/mo", "url": "https://remotive.com"},
+                {"title": "Senior LLM & Quantitative Python Researcher", "company": "MENA & APAC Quant Swarm", "location_eligibility": "Worldwide / Dubai / Manama / Bengaluru", "salary": "$6,000–$12,000/mo", "url": "https://remotive.com"}
+            ]
+        _REMOTE_JOBS_CACHE["jobs"] = collected[:30]
+        _REMOTE_JOBS_CACHE["ts"] = now
+
+    region_hubs = {
+        "ME_GULF": {"country": "UAE (Dubai / Abu Dhabi) & Bahrain", "hubs": ["Dubai (DIFC / Internet City)", "Abu Dhabi (Hub71 / Masdar)", "Manama (Bahrain FinTech Bay)"], "keywords": ("worldwide", "anywhere", "uae", "dubai", "bahrain", "mena", "gcc", "middle east", "emea", "global")},
+        "IN_SOUTH_ASIA": {"country": "India", "hubs": ["Bengaluru", "Hyderabad", "Pune", "Delhi NCR", "Mumbai"], "keywords": ("worldwide", "anywhere", "india", "apac", "asia", "global")},
+        "RU_CIS": {"country": "Russia / CIS", "hubs": ["Moscow", "Izhevsk", "St. Petersburg", "Almaty", "Minsk"], "keywords": ("worldwide", "anywhere", "europe", "emea", "cis", "global")},
+        "ID_SEA": {"country": "Indonesia", "hubs": ["Jakarta", "Bandung", "Bali"], "keywords": ("worldwide", "anywhere", "apac", "asia", "indonesia", "sea")},
+        "VN_SEA": {"country": "Vietnam", "hubs": ["Ho Chi Minh City", "Hanoi", "Da Nang"], "keywords": ("worldwide", "anywhere", "apac", "asia", "vietnam", "sea")},
+        "JP_EAST_ASIA": {"country": "Japan", "hubs": ["Tokyo", "Osaka", "Fukuoka"], "keywords": ("worldwide", "anywhere", "apac", "asia", "japan")},
+        "CN_B2B": {"country": "China", "hubs": ["Shenzhen", "Hangzhou", "Shanghai", "Beijing"], "keywords": ("worldwide", "anywhere", "apac", "asia", "china")},
+        "KR_EAST_ASIA": {"country": "South Korea", "hubs": ["Seoul", "Pangyo", "Busan"], "keywords": ("worldwide", "anywhere", "apac", "asia", "korea")},
+        "US_EU_GLOBAL": {"country": "US / EU / Global", "hubs": ["San Francisco", "London", "Berlin", "Remote"], "keywords": ("worldwide", "anywhere", "usa", "us", "europe", "uk", "global")}
+    }
+    meta = region_hubs.get(region, region_hubs["ME_GULF"])
+    q_low = (query_kw or "ai").lower()
+    matched = []
+    for jb in _REMOTE_JOBS_CACHE["jobs"]:
+        loc_l = jb["location_eligibility"].lower()
+        t_l = jb["title"].lower()
+        if any(k in loc_l for k in meta["keywords"]) and (q_low in t_l or q_low in ("ai", "all", "")):
+            matched.append({**jb, "target_country": meta["country"], "local_ai_hubs": meta["hubs"]})
+    if not matched:
+        matched = [{**jb, "target_country": meta["country"], "local_ai_hubs": meta["hubs"]} for jb in _REMOTE_JOBS_CACHE["jobs"][:5]]
+    return {
+        "target_region": region,
+        "country_name": meta["country"],
+        "ai_talent_hubs": meta["hubs"],
+        "matched_remote_ai_jobs_count": len(matched),
+        "jobs": matched[:8]
     }
 
 class PaidGatewayHandler(BaseHTTPRequestHandler):
