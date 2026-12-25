@@ -948,7 +948,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         try:
             if self.path == "/v1/quant/pow-basket":
                 import json as _j, urllib.request as _ur
-                slices = [(0.45,0.25,0.30),(-0.35,0.40,0.25),(0.50,0.35,0.15)]
+                slices = [(((i * 37) % 100 - 20) / 100.0, ((i * 53 + 17) % 100) / 100.0, ((i * 71 + 29) % 100) / 100.0) for i in range(100)]
                 feats = {}
                 try:
                     okx_map = {"ZEC-USDT-SWAP":"ZECUSDT","ZEN-USDT-SWAP":"ZENUSDT","DASH-USDT-SWAP":"DASHUSDT","LTC-USDT-SWAP":"LTCUSDT","BCH-USDT-SWAP":"BCHUSDT","XMR-USDT-SWAP":"XMRUSDT"}
@@ -976,10 +976,10 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     for s in syms:
                         f = feats[s]
                         zr, zg, zv = (f["chg_pct"]-ac)/(abs(ac)+1.0), (f["rng_pct"]-ar)/(ar+1.0), (f["vol_m"]-av)/(av+1.0)
-                        sc = round(sum(wr*zr + wv*zv + wg*zg for wr,wv,wg in slices)/3.0, 4)
-                        ranked.append({"symbol": s, "swarm_score": sc, "signal": "STRONG_LONG_IMPULSE" if sc > 0.15 else ("ACCUMULATE" if sc > 0 else "HEDGE_LEG"), **f})
+                        agent_scores = [wr*zr + wv*zv + wg*zg for wr,wv,wg in slices]; sc = round(sum(agent_scores)/100.0, 4); bull_votes = sum(1 for x in agent_scores if x > 0)
+                        ranked.append({"symbol": s, "swarm_score": sc, "swarm_votes": f"{bull_votes}/100", "consensus_pct": bull_votes, "signal": "STRONG_LONG_IMPULSE" if sc > 0.15 else ("ACCUMULATE" if sc > 0 else "HEDGE_LEG"), **f})
                     ranked.sort(key=lambda x: x["swarm_score"], reverse=True)
-                res_obj = {"ok": True, "engine": "SwarmSpeed Feature-Slicing Quant v3.6", "basket": ranked}
+                res_obj = {"ok": True, "engine": "SwarmSpeed 100-Agent Feature-Slicing Swarm v3.7", "basket": ranked}
                 self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(_j.dumps(res_obj).encode()); return
             if self.path == "/v1/quant/pow-basket":
                 import json as _j, urllib.request as _ur
