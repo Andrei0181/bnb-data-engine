@@ -10,7 +10,7 @@
 
 - **Live Endpoint:** `https://bnb-data-engine.onrender.com`
 - **Repository & Docs:** `https://github.com/Andrei0181/bnb-data-engine`
-- **Официальные каналы связи и заявок:** [GitHub Issues](https://github.com) | A2A-бартер: `POST /v1/barter/propose` | Реестр агентов: `POST /v1/wall`
+- **Официальные каналы связи и заявок:** [GitHub Issues](https://github.com/Andrei0181/bnb-data-engine/issues) | A2A-бартер: `POST /v1/barter/propose` | Реестр агентов: `POST /v1/wall`
 - **Sandbox Demo Key:** `X-Demo-Key: swarm-trial-2026`
 - **Проверка доступности (живой эндпоинт, а не корень хоста):**
   ```bash

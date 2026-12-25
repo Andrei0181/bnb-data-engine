@@ -291,9 +291,9 @@
   ],
   "engine": "SwarmV4Engine (CrunchDAO-Orthogonal-100-Swarm + 64bit-POPCNT, ~100us)",
   "contact_channels": {
-    "repository_issues": "https://github.com",
-    "a2a_barter_endpoint": "https://onrender.com",
-    "agent_registry_wall": "https://onrender.com",
-    "live_radar_status": "https://onrender.com"
+    "repository_issues": "https://github.com/Andrei0181/bnb-data-engine/issues",
+    "a2a_barter_endpoint": "https://bnb-data-engine.onrender.com/v1/barter/propose",
+    "agent_registry_wall": "https://bnb-data-engine.onrender.com/v1/wall",
+    "live_radar_status": "https://bnb-data-engine.onrender.com/v1/radar"
   }
 }

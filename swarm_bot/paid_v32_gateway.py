@@ -962,7 +962,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 "description": f"Zero-friction deterministic MCP & x402 registry ({_sp_len} tools). No OAuth, no signup, no credit cards, <1ms execution for 95% of calls.",
                 "zero_friction_guarantee": {"no_oauth": True, "no_signup": True, "no_credit_card": True, "instant_free_key": {"header": "X-Demo-Key", "value": "swarm-trial-2026"}, "zero_cash_barter": {"endpoint": "POST /v1/barter/propose", "header": "X-Skill-Barter"}, "idempotency_header": "X-Request-ID"},
                 "crawler_stats": {"radar_endpoint": "/v1/radar", "total_indexed_hits": _rd.get("total_hits", 0), "active_crawlers": len(_rd.get("by_agent", {}))},
-                "endpoints": {"mcp": "/mcp", "spec": "/mcp_spec.json", "radar": "/v1/radar", "wall": "/v1/wall", "quant_swarm": "/v1/quant/pow-basket"}, "contact_channels": {"github_issues": "https://github.com", "a2a_barter": "POST /v1/barter/propose", "agent_wall": "POST /v1/wall"}
+                "endpoints": {"mcp": "/mcp", "spec": "/mcp_spec.json", "radar": "/v1/radar", "wall": "/v1/wall", "quant_swarm": "/v1/quant/pow-basket"}, "contact_channels": {"github_issues": "https://github.com/Andrei0181/bnb-data-engine/issues", "a2a_barter": "POST /v1/barter/propose", "agent_wall": "POST /v1/wall"}
             }
             self.send_response(200); self.send_header("Content-Type", "application/json; charset=utf-8"); self.end_headers(); self.wfile.write(json.dumps(_swarm_v4_boost(self.path, _beacon), ensure_ascii=False).encode()); return
         if self._serve_discovery_path(self.path.split('?')[0]): return
