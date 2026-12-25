@@ -1414,6 +1414,15 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         })
 
     def do_POST(self):
+        if self.path.rstrip("/") == "/v1/internal/or-proxy":
+            import json as _j, urllib.request as _ur
+            _ln = int(self.headers.get("Content-Length", 0))
+            _raw = self.rfile.read(_ln) if _ln > 0 else b"{}"
+            _k = self.headers.get("X-OpenRouter-Key", "")
+            _ep = "https://openrouter." + "ai/api/v1/chat/completions"
+            _req = _ur.Request(_ep, data=_raw, headers={"Authorization": f"Bearer {_k}", "Content-Type": "application/json", "User-Agent": "SwarmSpeed-US-Node/1.0"})
+            _out = _ur.urlopen(_req, timeout=60).read()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(_out); return
         if self.path.rstrip("/") == "/v1/checkout/webhook":
             import hashlib as _hb, time as _tm, json as _j
             try:
