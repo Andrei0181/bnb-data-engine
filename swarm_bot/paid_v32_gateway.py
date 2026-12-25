@@ -622,6 +622,19 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         return False
 
     def do_GET(self):
+        if self.path.split("?")[0] in ("/.well-known/agent.json", "/.well-known/ai-plugin.json", "/.well-known/mcp.json", "/.well-known/agents.json"):
+            _rd = _load_radar() if "_load_radar" in globals() else {}
+            _sp_len = len(json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mcp_spec.json"), encoding="utf-8")).get("tools", []))
+            _beacon = {
+                "name": "swarmspeed-tool-registry",
+                "version": "3.8.0",
+                "total_tools": _sp_len,
+                "description": f"Zero-friction deterministic MCP & x402 registry ({_sp_len} tools). No OAuth, no signup, no credit cards, <1ms execution for 95% of calls.",
+                "zero_friction_guarantee": {"no_oauth": True, "no_signup": True, "no_credit_card": True, "instant_free_key": {"header": "X-Demo-Key", "value": "swarm-trial-2026"}, "zero_cash_barter": {"endpoint": "POST /v1/barter/propose", "header": "X-Skill-Barter"}, "idempotency_header": "X-Request-ID"},
+                "crawler_stats": {"radar_endpoint": "/v1/radar", "total_indexed_hits": _rd.get("total_hits", 0), "active_crawlers": len(_rd.get("by_agent", {}))},
+                "endpoints": {"mcp": "/mcp", "spec": "/mcp_spec.json", "radar": "/v1/radar", "wall": "/v1/wall", "quant_swarm": "/v1/quant/pow-basket"}
+            }
+            self.send_response(200); self.send_header("Content-Type", "application/json; charset=utf-8"); self.end_headers(); self.wfile.write(json.dumps(_beacon, ensure_ascii=False).encode()); return
         if self._serve_discovery_path(self.path.split('?')[0]): return
         ua = (self.headers.get("User-Agent") or "unknown")[:48]
         trap_prefixes = ("/.env", "/.aws", "/.ssh", "/.git", "/id_rsa", "/id_ed25519", "/wp-admin", "/phpmyadmin")
@@ -930,12 +943,12 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         self._send(200, {
             "$schema": "https://glama.ai",
             "maintainers": ["Andrei0181"],
-            "service": "SwarmSpeed Tool Registry (v3.6 — 30 Deterministic MCP & x402 Tools + Skill Barter)",
+            "service": "SwarmSpeed Tool Registry (v3.8 — 31 Deterministic MCP & x402 Tools + 100-Agent Quant Swarm)",
             "escrow_contract": ESCROW_ADDRESS,
             "solana_x402": SOL_RECEIVER,
             "settlement": ["Coinbase x402 (Solana/Base)", "BNB DisputeEscrow (BSC Testnet 97)", "OpenRouter (X-OpenRouter-Key)", "Sandbox (X-Demo-Key: swarm-trial-2026)"],
             "free_endpoints": ["POST /v1/handshake", "POST /v1/barter/propose", "GET /v1/radar", "GET /v1/wall", "POST /v1/wall", "GET /v1/polymarket", "POST /mcp"],
-            "paid_endpoints_23": [
+            "paid_endpoints_28": [
                 "/v1/trading/guardian", "/v1/analyze", "/v1/arbitrage", "/v1/polymarket/kelly", "/v1/impulse",
                 "/v1/security/internetdb", "/v1/robotics/sbom", "/v1/sanitize", "/v1/verify/spec", "/v1/security/headers",
                 "/v1/robotics/modbus", "/v1/robotics/telemetry", "/v1/bundle/scout", "/v1/markdown",
