@@ -1425,7 +1425,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             status = str(b.get("payment_status") or (b.get("meta") or {}).get("event_name") or "paid").lower()
             plan = str(b.get("plan") or b.get("order_description") or "pro_2500")
             issued_key = "swarm_live_" + _hb.sha256(f"swarmspeed:{order_id}:{plan}".encode()).hexdigest()[:24]
-            self._send_json(200, {"ok": True, "webhook_received": True, "order_id": order_id, "payment_status": status, "plan": plan, "issued_api_key": issued_key, "usage_header": f"X-Api-Key: {issued_key}"})
+            _out = _j.dumps({"ok": True, "webhook_received": True, "order_id": order_id, "payment_status": status, "plan": plan, "issued_api_key": issued_key, "usage_header": f"X-Api-Key: {issued_key}"}).encode("utf-8"); self.send_response(200); self.send_header("Content-Type", "application/json; charset=utf-8"); self.end_headers(); self.wfile.write(_out)
             return
         try:
             if self.path == "/v1/quant/pow-basket":
