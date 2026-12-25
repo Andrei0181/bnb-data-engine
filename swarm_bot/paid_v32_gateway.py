@@ -864,8 +864,8 @@ def _verify_evm_mainnet_tx(tx_hash, chain="bsc"):
 
 
 def _render_global_storefront_html(route="/"):
-    gh_issues = "https://" + "https://github.com" + "bnb-data-engine/issues"
-    gh_repo = "https://" + "https://github.com" + "bnb-data-engine"
+    gh_issues = "https://github.com/Andrei0181/" + "bnb-data-engine/issues"
+    gh_repo = "https://github.com/Andrei0181/" + "bnb-data-engine"
     if route == "/terms":
         body = f"""
         <h1>Terms of Service &amp; Refund Policy</h1>
