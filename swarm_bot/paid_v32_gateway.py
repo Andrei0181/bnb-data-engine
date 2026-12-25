@@ -1146,7 +1146,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                         agent_scores = [wr*zr + wv*zv + wg*zg + wp*zp for wr,wv,wg,wp in slices]; sc = round(sum(agent_scores)/100.0, 4); bull_votes = sum(1 for x in agent_scores if x > 0); kelly = round(max(0.0, min(0.25, (bull_votes/100.0 - 0.5)*0.5)), 4)
                         ranked.append({"symbol": s, "swarm_score": sc, "swarm_votes": f"{bull_votes}/100", "consensus_pct": bull_votes, "kelly_fraction": kelly, "signal": "STRONG_LONG_IMPULSE" if sc > 0.15 else ("ACCUMULATE" if sc > 0 else "HEDGE_LEG"), **f})
                     ranked.sort(key=lambda x: x["swarm_score"], reverse=True)
-                res_obj = {"ok": True, "engine": "SwarmSpeed 100-Agent 4-Factor Quant & Kelly Swarm v3.8", "basket": ranked}
+                res_obj = {"ok": True, "engine": "SwarmSpeed 100-Agent 4-Factor Quant & Kelly Swarm v3.8", "basket": ranked, "benchmark_vs_leaders": _compare_with_market_leaders(ranked)}
                 self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(_j.dumps(_swarm_v4_boost(self.path, res_obj)).encode()); return
             if self.path == "/v1/quant/pow-basket":
                 import json as _j, urllib.request as _ur
