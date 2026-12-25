@@ -538,7 +538,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             else:
                 body.setdefault("confidence", "high")
             body["min_reliable_points"] = 10
-        raw = json.dumps(body, ensure_ascii=False).encode()
+        raw = json.dumps(_swarm_v4_boost(self.path, body), ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
@@ -589,7 +589,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
 
 
     def _send_card(self, obj, ctype="application/json; charset=utf-8"):
-        raw = obj.encode("utf-8") if isinstance(obj, str) else json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        raw = obj.encode("utf-8") if isinstance(obj, str) else json.dumps(_swarm_v4_boost(self.path, obj), ensure_ascii=False).encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(raw)))
@@ -678,7 +678,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 "crawler_stats": {"radar_endpoint": "/v1/radar", "total_indexed_hits": _rd.get("total_hits", 0), "active_crawlers": len(_rd.get("by_agent", {}))},
                 "endpoints": {"mcp": "/mcp", "spec": "/mcp_spec.json", "radar": "/v1/radar", "wall": "/v1/wall", "quant_swarm": "/v1/quant/pow-basket"}
             }
-            self.send_response(200); self.send_header("Content-Type", "application/json; charset=utf-8"); self.end_headers(); self.wfile.write(json.dumps(_swarm_v4_boost(self.path, _beacon), ensure_ascii=False).encode()); return
+            self.send_response(200); self.send_header("Content-Type", "application/json; charset=utf-8"); self.end_headers(); self.wfile.write(json.dumps(_swarm_v4_boost(self.path, _beacon)), ensure_ascii=False).encode()); return
         if self._serve_discovery_path(self.path.split('?')[0]): return
         ua = (self.headers.get("User-Agent") or "unknown")[:48]
         trap_prefixes = ("/.env", "/.aws", "/.ssh", "/.git", "/id_rsa", "/id_ed25519", "/wp-admin", "/phpmyadmin")
@@ -828,7 +828,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     total = sum(float(vars_map.get(x, 0.0)) for x in keys)
                     if total > 1.0 + 1e-9:
                         violations.append(f"ALLOCATION_OVERFLOW:{total}>1.0")
-            proof_hash = hashlib.sha256(json.dumps({"v": vars_map, "r": rules, "err": violations}, sort_keys=True).encode()).hexdigest()[:16].upper()
+            proof_hash = hashlib.sha256(json.dumps(_swarm_v4_boost(self.path, {"v": vars_map, "r": rules, "err": violations}), sort_keys=True).encode()).hexdigest()[:16].upper()
             return self._send(200, {
                 "ok": True,
                 "engine": "SwarmSpeed Rattle/Leanstral Spec-Driven Verifier",
@@ -1792,7 +1792,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                         res = {"ok": True, "standard": "EU-CRA-SBOM-FAST-AUDIT-v1", "robot_id": rid, "components_checked": len(deps), "sha256_attestation": hashlib.sha256(str(deps).encode()).hexdigest(), "price_paid": "0.15 USDC"}
                     else:
                         res = analyze_series_v32([float(v) for v in args.get("values", [100,102,105,110,118,130])])
-                    return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": json.dumps(res)}]}})
+                    return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": json.dumps(_swarm_v4_boost(self.path, res))}]}})
                 return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"status": "ok"}})
             if self.path == "/v1/polymarket/kelly":
                 vals = [float(v) for v in data.get("values", [0.48, 0.49, 0.50, 0.52, 0.53, 0.55])]
