@@ -948,7 +948,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         try:
             if self.path == "/v1/quant/pow-basket":
                 import json as _j, urllib.request as _ur
-                slices = [(((i * 37) % 100 - 20) / 100.0, ((i * 53 + 17) % 100) / 100.0, ((i * 71 + 29) % 100) / 100.0) for i in range(100)]
+                slices = [(((i * 37) % 100 - 20) / 100.0, ((i * 53 + 17) % 100) / 100.0, ((i * 71 + 29) % 100) / 100.0, ((i * 89 + 41) % 100 - 15) / 100.0) for i in range(100)]
                 feats = {}
                 try:
                     okx_map = {"ZEC-USDT-SWAP":"ZECUSDT","ZEN-USDT-SWAP":"ZENUSDT","DASH-USDT-SWAP":"DASHUSDT","LTC-USDT-SWAP":"LTCUSDT","BCH-USDT-SWAP":"BCHUSDT","XMR-USDT-SWAP":"XMRUSDT"}
@@ -958,7 +958,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                         sym = okx_map.get(r.get("instId", ""))
                         if sym and sym not in feats:
                             lp, op, hp, lo = float(r["last"]), float(r["open24h"]), float(r["high24h"]), float(r["low24h"])
-                            feats[sym] = {"price": lp, "chg_pct": round((lp-op)/op*100, 2) if op>0 else 0.0, "rng_pct": round((hp-lo)/lo*100, 2) if lo>0 else 0.0, "vol_m": round(float(r.get("volCcy24h",0))*lp/1e6, 2), "market": "OKX-SWAP"}
+                            feats[sym] = {"price": lp, "chg_pct": round((lp-op)/op*100, 2) if op>0 else 0.0, "rng_pct": round((hp-lo)/lo*100, 2) if lo>0 else 0.0, "pos_24h": round((lp-lo)/(hp-lo), 3) if hp>lo else 0.5, "vol_m": round(float(r.get("volCcy24h",0))*lp/1e6, 2), "market": "OKX-SWAP"}
                 except Exception:
                     pass
                 if not feats:
@@ -969,17 +969,17 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                         sym = cg_map.get(r.get("id", ""))
                         if sym:
                             lp, hp, lo = float(r["current_price"]), float(r["high_24h"] or r["current_price"]), float(r["low_24h"] or r["current_price"])
-                            feats[sym] = {"price": lp, "chg_pct": round(float(r.get("price_change_percentage_24h") or 0), 2), "rng_pct": round((hp-lo)/lo*100, 2) if lo>0 else 0.0, "vol_m": round(float(r.get("total_volume") or 0)/1e6, 2), "market": "CoinGecko"}
+                            feats[sym] = {"price": lp, "chg_pct": round(float(r.get("price_change_percentage_24h") or 0), 2), "rng_pct": round((hp-lo)/lo*100, 2) if lo>0 else 0.0, "pos_24h": round((lp-lo)/(hp-lo), 3) if hp>lo else 0.5, "vol_m": round(float(r.get("total_volume") or 0)/1e6, 2), "market": "CoinGecko"}
                 syms, ranked = list(feats.keys()), []
                 if syms:
                     ac, ar, av = sum(feats[s]["chg_pct"] for s in syms)/len(syms), sum(feats[s]["rng_pct"] for s in syms)/len(syms), sum(feats[s]["vol_m"] for s in syms)/len(syms)
                     for s in syms:
                         f = feats[s]
-                        zr, zg, zv = (f["chg_pct"]-ac)/(abs(ac)+1.0), (f["rng_pct"]-ar)/(ar+1.0), (f["vol_m"]-av)/(av+1.0)
-                        agent_scores = [wr*zr + wv*zv + wg*zg for wr,wv,wg in slices]; sc = round(sum(agent_scores)/100.0, 4); bull_votes = sum(1 for x in agent_scores if x > 0)
-                        ranked.append({"symbol": s, "swarm_score": sc, "swarm_votes": f"{bull_votes}/100", "consensus_pct": bull_votes, "signal": "STRONG_LONG_IMPULSE" if sc > 0.15 else ("ACCUMULATE" if sc > 0 else "HEDGE_LEG"), **f})
+                        zr, zg, zv, zp = (f["chg_pct"]-ac)/(abs(ac)+1.0), (f["rng_pct"]-ar)/(ar+1.0), (f["vol_m"]-av)/(av+1.0), (f["pos_24h"]-0.5)*2.0
+                        agent_scores = [wr*zr + wv*zv + wg*zg + wp*zp for wr,wv,wg,wp in slices]; sc = round(sum(agent_scores)/100.0, 4); bull_votes = sum(1 for x in agent_scores if x > 0); kelly = round(max(0.0, min(0.25, (bull_votes/100.0 - 0.5)*0.5)), 4)
+                        ranked.append({"symbol": s, "swarm_score": sc, "swarm_votes": f"{bull_votes}/100", "consensus_pct": bull_votes, "kelly_fraction": kelly, "signal": "STRONG_LONG_IMPULSE" if sc > 0.15 else ("ACCUMULATE" if sc > 0 else "HEDGE_LEG"), **f})
                     ranked.sort(key=lambda x: x["swarm_score"], reverse=True)
-                res_obj = {"ok": True, "engine": "SwarmSpeed 100-Agent Feature-Slicing Swarm v3.7", "basket": ranked}
+                res_obj = {"ok": True, "engine": "SwarmSpeed 100-Agent 4-Factor Quant & Kelly Swarm v3.8", "basket": ranked}
                 self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(_j.dumps(res_obj).encode()); return
             if self.path == "/v1/quant/pow-basket":
                 import json as _j, urllib.request as _ur
