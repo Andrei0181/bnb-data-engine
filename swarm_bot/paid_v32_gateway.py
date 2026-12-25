@@ -902,9 +902,9 @@ def _render_global_storefront_html(route="/"):
         <h1>SwarmSpeed Tool Registry</h1>
         <p class="sub">High-speed quantitative swarm intelligence, multi-country marketplace anti-sniper forensics, and deterministic utilities for autonomous AI agents &amp; B2B teams.</p>
         <div class="grid">
-          <div class="card"><h3>Starter Pack</h3><div class="price">$9 <span>/ 500 API credits</span></div><p>Full access to all 31 endpoints, SHA-256 audit stamps, and MCP integration.</p><a class="btn" target="_blank" rel="noopener" href="https://moonpay.com0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a&amp;baseCurrencyAmount=20">Pay with Card / Apple Pay</a></div>
-          <div class="card feat"><h3>Pro Quant &amp; Scanner</h3><div class="price">$29 <span>/ 2,500 API credits</span></div><p>100-Agent Orthogonal Swarm, Polymarket Brier benchmark, and 9-region AI photo/sniper scanner.</p><a class="btn" target="_blank" rel="noopener" href="https://moonpay.com0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a&amp;baseCurrencyAmount=29">Pay with Card / Apple Pay</a></div>
-          <div class="card"><h3>Enterprise Swarm</h3><div class="price">$99 <span>/ 12,000 API credits</span></div><p>Priority throughput, custom B2B RFQ/OEM sourcing, and dedicated A2A webhook routing.</p><a class="btn" target="_blank" rel="noopener" href="https://moonpay.com0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a&amp;baseCurrencyAmount=99">Pay with Card / Apple Pay</a></div>
+          <div class="card"><h3>Starter Pack</h3><div class="price">$9 <span>/ 500 API credits</span></div><p>Full access to all 31 endpoints, SHA-256 audit stamps, and MCP integration.</p><a class="btn" target="_blank" rel="noopener" href="https://buy.https://moonpay.com0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a&amp;baseCurrencyAmount=20">Pay with Card / Apple Pay</a></div>
+          <div class="card feat"><h3>Pro Quant &amp; Scanner</h3><div class="price">$29 <span>/ 2,500 API credits</span></div><p>100-Agent Orthogonal Swarm, Polymarket Brier benchmark, and 9-region AI photo/sniper scanner.</p><a class="btn" target="_blank" rel="noopener" href="https://buy.https://moonpay.com0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a&amp;baseCurrencyAmount=29">Pay with Card / Apple Pay</a></div>
+          <div class="card"><h3>Enterprise Swarm</h3><div class="price">$99 <span>/ 12,000 API credits</span></div><p>Priority throughput, custom B2B RFQ/OEM sourcing, and dedicated A2A webhook routing.</p><a class="btn" target="_blank" rel="noopener" href="https://buy.https://moonpay.com0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a&amp;baseCurrencyAmount=99">Pay with Card / Apple Pay</a></div>
         </div>
         <h2>Included API Endpoints (Pay-Per-Call $0.00 &ndash; $0.15)</h2>
         <ul>
@@ -1399,7 +1399,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         self._send(200, {
             "$schema": "https://glama.ai",
             "maintainers": ["Andrei0181"],
-            "service": "SwarmSpeed Tool Registry (v3.8 — 31 Deterministic MCP & x402 Tools + 100-Agent Quant Swarm)",
+            "service": "SwarmSpeed Tool Registry (v4.3 — 31 Deterministic MCP & x402 Tools + 100-Agent Quant Swarm + 9-Region Scanner)",
             "escrow_contract": ESCROW_ADDRESS,
             "solana_x402": SOL_RECEIVER,
             "settlement": ["Coinbase x402 (Solana/Base)", "BNB DisputeEscrow (BSC Testnet 97)", "OpenRouter (X-OpenRouter-Key)", "Sandbox (X-Demo-Key: swarm-trial-2026)"],
@@ -1537,7 +1537,24 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     "next_step": "Pass handshake_id to /v1/asia/commerce or /v1/global/commerce before x402 settlement"
                 })
 
-            if self.path == "/v1/barter/propose":
+                    if self.path == "/v1/checkout/webhook":
+            import hashlib as _hb, time as _tm
+            order_id = str(b.get("order_id") or b.get("payment_id") or b.get("data", {}).get("id") or int(_tm.time()))
+            status = str(b.get("payment_status") or b.get("meta", {}).get("event_name") or "paid").lower()
+            plan = str(b.get("plan") or b.get("order_description") or "pro_2500")
+            issued_key = "swarm_live_" + _hb.sha256(f"swarmspeed:{order_id}:{plan}".encode()).hexdigest()[:24]
+            self._send_json(200, {
+                "ok": True,
+                "webhook_received": True,
+                "order_id": order_id,
+                "payment_status": status,
+                "plan": plan,
+                "issued_api_key": issued_key,
+                "usage_header": f"X-Api-Key: {issued_key}"
+            })
+            return
+
+        if self.path == "/v1/barter/propose":
                 agent_url = str(data.get("agent_endpoint", "")).strip()
                 offered_skill = str(data.get("offered_skill", "marketplace_price_feed")).strip()
                 liquid_assets = ["marketplace_price_feed", "residential_proxy_credits", "gpu_inference_tokens", "b2b_rfq_leads", "llm_api_credits"]
