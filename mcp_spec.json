@@ -289,5 +289,11 @@
       "input_schema": {}
     }
   ],
-  "engine": "SwarmV4Engine (CrunchDAO-Orthogonal-100-Swarm + 64bit-POPCNT, ~100us)"
+  "engine": "SwarmV4Engine (CrunchDAO-Orthogonal-100-Swarm + 64bit-POPCNT, ~100us)",
+  "contact_channels": {
+    "repository_issues": "https://github.com",
+    "a2a_barter_endpoint": "https://onrender.com",
+    "agent_registry_wall": "https://onrender.com",
+    "live_radar_status": "https://onrender.com"
+  }
 }
