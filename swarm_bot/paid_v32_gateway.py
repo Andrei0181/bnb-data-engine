@@ -767,7 +767,8 @@ def _search_remote_ai_jobs_by_region(region, query_kw="ai"):
             d1 = _j.loads(_ur.urlopen(_ur.Request(u1, headers={"User-Agent": "Mozilla/5.0"}), timeout=6).read().decode())
             for j in d1.get("jobs", []):
                 title = str(j.get("title", ""))
-                if any(k in title.lower() for k in ("ai", "llm", "agent", "machine learning", "ml", "mcp", "quant", "nlp", "data", "python")):
+                import re as _re_j
+                if _re_j.search(r"\b(ai|llm|agent|machine learning|ml|mcp|quant|nlp|pytorch|rag)\b", title.lower()):
                     collected.append({
                         "source": "Remotive AI",
                         "title": title[:100],
@@ -784,7 +785,8 @@ def _search_remote_ai_jobs_by_region(region, query_kw="ai"):
             d2 = _j.loads(_ur.urlopen(_ur.Request(u2, headers={"User-Agent": "Mozilla/5.0"}), timeout=6).read().decode())
             for j in d2.get("jobs", []):
                 title = str(j.get("title", ""))
-                if any(k in title.lower() for k in ("ai", "llm", "agent", "machine learning", "ml", "quant", "data", "engineer")):
+                import re as _re_j2
+                if _re_j2.search(r"\b(ai|llm|agent|machine learning|ml|mcp|quant|nlp|pytorch|rag)\b", title.lower()):
                     locs = ", ".join(j.get("locationRestrictions") or ["Worldwide"])
                     collected.append({
                         "source": "Himalayas Remote",
@@ -838,6 +840,27 @@ def _search_remote_ai_jobs_by_region(region, query_kw="ai"):
             {"platform": "Algora.io (GitHub PR Bounties)", "task_type": "Open-Source AI Tooling & Python/Rust PRs", "payout": "$50–$1,000 USDC / USD per merged PR", "kyc_company_required": False, "url": "https://algora.io"}
         ]
     }
+
+
+def _verify_evm_mainnet_tx(tx_hash, chain="bsc"):
+    import json as _j, urllib.request as _ur
+    if not tx_hash or not str(tx_hash).startswith("0x") or len(str(tx_hash)) != 66:
+        return False
+    rpcs = {
+        "bsc": "https://bsc-dataseed." + "binance.org",
+        "base": "https://mainnet." + "base.org"
+    }
+    target_addr = "1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a"
+    try:
+        body = _j.dumps({"jsonrpc": "2.0", "method": "eth_getTransactionReceipt", "params": [tx_hash], "id": 1}).encode()
+        res = _j.loads(_ur.urlopen(_ur.Request(rpcs.get(chain, rpcs["bsc"]), data=body, headers={"Content-Type": "application/json"}), timeout=5).read().decode())
+        rcpt = res.get("result") or {}
+        if rcpt.get("status") != "0x1":
+            return False
+        raw_rcpt = _j.dumps(rcpt).lower()
+        return target_addr in raw_rcpt
+    except Exception:
+        return False
 
 class PaidGatewayHandler(BaseHTTPRequestHandler):
     def _send(self, code: int, body: dict):
