@@ -622,8 +622,8 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         return False
 
     def do_GET(self):
-        if self.path.split("?")[0] in ("/.well-known/agent.json", "/.well-known/ai-plugin.json", "/.well-known/mcp.json", "/.well-known/agents.json"):
-            _rd = _load_radar() if "_load_radar" in globals() else {}
+        if self.path.split("?")[0] in ("/.well-known/agent.json", "/.well-known/ai-plugin.json", "/.well-known/mcp.json", "/.well-known/agents.json", "/.well-known/mcp", "/.well-known/x402.json", "/.well-known/ard.json", "/.well-known/ucp", "/ai.txt"):
+            _rd = json.load(open("/tmp/radar_archive.json", encoding="utf-8")) if os.path.exists("/tmp/radar_archive.json") else {}
             _sp_len = len(json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mcp_spec.json"), encoding="utf-8")).get("tools", []))
             _beacon = {
                 "name": "swarmspeed-tool-registry",
