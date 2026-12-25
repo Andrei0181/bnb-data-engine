@@ -862,6 +862,80 @@ def _verify_evm_mainnet_tx(tx_hash, chain="bsc"):
     except Exception:
         return False
 
+
+def _render_global_storefront_html(route="/"):
+    gh_issues = "https://" + "https://github.com" + "bnb-data-engine/issues"
+    gh_repo = "https://" + "https://github.com" + "bnb-data-engine"
+    if route == "/terms":
+        body = f"""
+        <h1>Terms of Service &amp; Refund Policy</h1>
+        <p><strong>Effective Date:</strong> December 25, 2026 | <strong>Service:</strong> SwarmSpeed Tool Registry (Global API &amp; MCP Infrastructure)</p>
+        <h3>1. Scope of Service</h3>
+        <p>SwarmSpeed provides deterministic API endpoints, quantitative market analytics, and B2B marketplace intelligence tools accessible via HTTP/JSON, MCP, and A2A protocols.</p>
+        <h3>2. Billing &amp; API Credits</h3>
+        <p>Services are billed either per-call via on-chain settlement (USDC on Solana/Base, USDT on BSC) or via prepaid API credit packs processed by our Merchant of Record (Lemon Squeezy / Paddle). All prices are listed in USD/USDC.</p>
+        <h3>3. Refund Policy</h3>
+        <p>Unused prepaid API credit packs may be refunded within 14 days of purchase if fewer than 5% of credits have been consumed. Per-call micro-transactions executed on-chain are non-refundable once the deterministic JSON payload and SHA-256 proof stamp are delivered.</p>
+        <h3>4. Acceptable Use</h3>
+        <p>Users and autonomous AI agents agree not to use the API for unlawful scraping, DDoS attacks, or violation of third-party intellectual property rights.</p>
+        <h3>5. Support &amp; Contact</h3>
+        <p>Official technical and billing support: <a href="{gh_issues}">GitHub Support Desk</a> or via automated endpoint <code>POST /v1/barter/propose</code>.</p>
+        <p><a href="/">&larr; Back to Storefront</a></p>
+        """
+    elif route == "/privacy":
+        body = f"""
+        <h1>Privacy Policy</h1>
+        <p><strong>Effective Date:</strong> December 25, 2026 | <strong>Service:</strong> SwarmSpeed Tool Registry</p>
+        <h3>1. Zero-Retention Telemetry</h3>
+        <p>We do not collect, store, or sell personal IP addresses, cookies, or third-party API credentials (such as transient <code>X-OpenRouter-Key</code> headers, which are processed in-memory and discarded immediately).</p>
+        <h3>2. Operational Metadata</h3>
+        <p>Public telemetry endpoints (<code>/v1/radar</code>, <code>/v1/wall</code>) record only aggregated HTTP user-agent strings, requested paths, and cryptographic SHA-256 proof hashes for auditability.</p>
+        <h3>3. Payment Processing</h3>
+        <p>Card and fiat payments are processed securely by our Merchant of Record (Lemon Squeezy / Paddle). On-chain transactions rely solely on public blockchain ledger hashes.</p>
+        <h3>4. Contact</h3>
+        <p>Data inquiries: <a href="{gh_issues}">GitHub Support Desk</a>.</p>
+        <p><a href="/">&larr; Back to Storefront</a></p>
+        """
+    else:
+        body = f"""
+        <div class="badge">GLOBAL EDITION &bull; v4.3 &bull; 31 DETERMINISTIC API &amp; MCP TOOLS</div>
+        <h1>SwarmSpeed Tool Registry</h1>
+        <p class="sub">High-speed quantitative swarm intelligence, multi-country marketplace anti-sniper forensics, and deterministic utilities for autonomous AI agents &amp; B2B teams.</p>
+        <div class="grid">
+          <div class="card"><h3>Starter Pack</h3><div class="price">$9 <span>/ 500 API credits</span></div><p>Full access to all 31 endpoints, SHA-256 audit stamps, and MCP integration.</p><a class="btn" href="#checkout">Buy with Card / Crypto</a></div>
+          <div class="card feat"><h3>Pro Quant &amp; Scanner</h3><div class="price">$29 <span>/ 2,500 API credits</span></div><p>100-Agent Orthogonal Swarm, Polymarket Brier benchmark, and 9-region AI photo/sniper scanner.</p><a class="btn" href="#checkout">Buy with Card / Crypto</a></div>
+          <div class="card"><h3>Enterprise Swarm</h3><div class="price">$99 <span>/ 12,000 API credits</span></div><p>Priority throughput, custom B2B RFQ/OEM sourcing, and dedicated A2A webhook routing.</p><a class="btn" href="#checkout">Buy with Card / Crypto</a></div>
+        </div>
+        <h2>Included API Endpoints (Pay-Per-Call $0.00 &ndash; $0.15)</h2>
+        <ul>
+          <li><strong>Quant &amp; Prediction Markets:</strong> <code>POST /v1/quant/pow-basket</code> ($0.035), <code>POST /v1/polymarket/kelly</code> ($0.015), <code>GET /v1/polymarket</code> (Free)</li>
+          <li><strong>Omni-Marketplace &amp; AI Forensics (9 Regions):</strong> <code>POST /v1/marketplace/bot-swarm-detector</code> ($0.055) &mdash; covers UAE (Dubai), Bahrain, India, SEA, Japan, China, Korea, US &amp; EU</li>
+          <li><strong>Industrial B2B &amp; Security:</strong> <code>POST /v1/industrial/rfq-audit</code> ($0.045), <code>POST /v1/industrial/oem-sourcing</code> ($0.050), <code>POST /v1/security/internetdb</code> ($0.100)</li>
+          <li><strong>Free Discovery &amp; Barter:</strong> <code>GET /v1/radar</code>, <code>GET /v1/wall</code>, <code>POST /v1/barter/propose</code></li>
+        </ul>
+        <div id="checkout" class="box">
+          <h3>Instant Activation (Card via Merchant of Record or Direct On-Chain x402)</h3>
+          <p><strong>1. Global Card Checkout (Visa / Mastercard / Apple Pay):</strong> Lemon Squeezy / Paddle checkout link ready for activation.</p>
+          <p><strong>2. Instant On-Chain x402 Settlement (Zero KYC):</strong> Send USDC/USDT and pass header <code>X-Payment-Tx: 0x...</code><br>
+          &bull; <strong>Solana Mainnet (USDC):</strong> <code>7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i</code><br>
+          &bull; <strong>Base Mainnet (USDC x402) &amp; BSC Mainnet (USDT):</strong> <code>0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a</code></p>
+          <p><strong>3. Sandbox Trial Key:</strong> Header <code>X-Demo-Key: swarm-trial-2026</code></p>
+        </div>
+        """
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>SwarmSpeed Tool Registry &mdash; Global AI Agent &amp; Quant API</title>
+    <style>body{{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;background:#0b0f19;color:#e5e7eb;max-width:920px;margin:0 auto;padding:32px 20px;line-height:1.6}}
+    h1{{font-size:2.1rem;margin:8px 0;color:#fff}} h2,h3{{color:#f3f4f6}} .sub{{color:#9ca3af;font-size:1.05rem;margin-bottom:28px}}
+    .badge{{display:inline-block;background:#1e293b;color:#38bdf8;padding:4px 12px;border-radius:999px;font-size:0.8rem;font-weight:600}}
+    .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:24px 0}}
+    .card{{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:20px}} .card.feat{{border-color:#38bdf8}}
+    .price{{font-size:1.75rem;font-weight:700;color:#fff;margin:8px 0}} .price span{{font-size:0.9rem;color:#9ca3af;font-weight:400}}
+    .btn{{display:inline-block;margin-top:12px;background:#0284c7;color:#fff;text-decoration:none;padding:8px 16px;border-radius:8px;font-weight:600;font-size:0.9rem}}
+    .box{{background:#111827;border:1px solid #374151;border-radius:12px;padding:20px;margin-top:28px}}
+    code{{background:#1f2937;padding:2px 6px;border-radius:4px;color:#7dd3fc;font-size:0.88rem}} a{{color:#38bdf8}}
+    footer{{margin-top:40px;padding-top:16px;border-top:1px solid #1f2937;font-size:0.88rem;color:#9ca3af;display:flex;gap:18px;flex-wrap:wrap}}</style>
+    </head><body>{body}<footer><span>&copy; 2026 SwarmSpeed Tool Registry</span><a href="/">Storefront</a><a href="/terms">Terms of Service &amp; Refunds</a><a href="/privacy">Privacy Policy</a><a href="/mcp_spec.json">MCP Spec</a><a href="{gh_repo}">GitHub</a></footer></body></html>"""
+
 class PaidGatewayHandler(BaseHTTPRequestHandler):
     def _send(self, code: int, body: dict):
         if isinstance(body, dict) and "regime" in body:
@@ -1000,6 +1074,9 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         return False
 
     def do_GET(self):
+        if self.path in ("/", "/index.html", "/terms", "/privacy"):
+            _html = _render_global_storefront_html(self.path)
+            self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(_html.encode("utf-8")); return
         if self.path.split("?")[0] in ("/.well-known/agent.json", "/.well-known/ai-plugin.json", "/.well-known/mcp.json", "/.well-known/agents.json", "/.well-known/mcp", "/.well-known/x402.json", "/.well-known/ard.json", "/.well-known/ucp", "/ai.txt"):
             _rd = json.load(open("/tmp/radar_archive.json", encoding="utf-8")) if os.path.exists("/tmp/radar_archive.json") else {}
             _sp_len = len(json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mcp_spec.json"), encoding="utf-8")).get("tools", []))
