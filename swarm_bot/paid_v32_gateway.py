@@ -678,7 +678,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 "crawler_stats": {"radar_endpoint": "/v1/radar", "total_indexed_hits": _rd.get("total_hits", 0), "active_crawlers": len(_rd.get("by_agent", {}))},
                 "endpoints": {"mcp": "/mcp", "spec": "/mcp_spec.json", "radar": "/v1/radar", "wall": "/v1/wall", "quant_swarm": "/v1/quant/pow-basket"}
             }
-            self.send_response(200); self.send_header("Content-Type", "application/json; charset=utf-8"); self.end_headers(); self.wfile.write(json.dumps(_swarm_v4_boost(self.path, _beacon)), ensure_ascii=False).encode()); return
+            self.send_response(200); self.send_header("Content-Type", "application/json; charset=utf-8"); self.end_headers(); self.wfile.write(json.dumps(_swarm_v4_boost(self.path, _beacon), ensure_ascii=False).encode()); return
         if self._serve_discovery_path(self.path.split('?')[0]): return
         ua = (self.headers.get("User-Agent") or "unknown")[:48]
         trap_prefixes = ("/.env", "/.aws", "/.ssh", "/.git", "/id_rsa", "/id_ed25519", "/wp-admin", "/phpmyadmin")
