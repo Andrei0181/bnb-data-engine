@@ -1,6 +1,6 @@
 {
   "name": "swarmspeed-tool-registry",
-  "version": "3.6",
+  "version": "4.0.0",
   "endpoint": "https://bnb-data-engine.onrender.com",
   "mcp": "https://bnb-data-engine.onrender.com/mcp",
   "total_tools": 31,
@@ -288,5 +288,6 @@
       "summary": "Feature-slicing quant score for Zcash & PoW basket (ZEC, ZEN, DASH, LTC, BCH, XMR)",
       "input_schema": {}
     }
-  ]
+  ],
+  "engine": "SwarmV4Engine (CrunchDAO-Orthogonal-100-Swarm + 64bit-POPCNT, ~100us)"
 }

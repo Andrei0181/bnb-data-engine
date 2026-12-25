@@ -1,4 +1,4 @@
-# SwarmSpeed Tool Registry (v3.6 — 31 Deterministic MCP & x402 Tools)
+# SwarmSpeed Tool Registry (v4.0 — 31 Deterministic MCP & x402 Tools + 100-Agent Swarm)
 
 Детерминированные инструменты с оплатой за вызов (0.00–0.15 USDC) и прямым бартером 1:1.
 - **Endpoint:** https://bnb-data-engine.onrender.com | **MCP:** https://bnb-data-engine.onrender.com/mcp | **Spec (31 tools):** https://bnb-data-engine.onrender.com/mcp_spec.json
