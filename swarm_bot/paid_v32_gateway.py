@@ -1305,7 +1305,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                         sc = round(sum(sl["w_ret"] * zr + sl["w_vol"] * zv + sl["w_range"] * zg for sl in WEIGHT_SLICES) / len(WEIGHT_SLICES), 4)
                         ranked.append({"symbol": s, "swarm_score": sc, "signal": "STRONG_LONG_IMPULSE" if sc > 0.15 else ("ACCUMULATE" if sc > 0 else "HEDGE_LEG"), **f})
                     ranked.sort(key=lambda x: x["swarm_score"], reverse=True)
-                self._send_json(200, _swarm_v4_boost(self.path, {"ok": True, "engine": "SwarmSpeed Feature-Slicing Quant v3.6", "basket": ranked})
+                self._send_json(200, _swarm_v4_boost(self.path, {"ok": True, "engine": "SwarmSpeed Feature-Slicing Quant v3.6", "basket": ranked}))
                 return
             if self.path == "/v1/quant/pow-basket":
                 import json as _j, urllib.request as _ur
