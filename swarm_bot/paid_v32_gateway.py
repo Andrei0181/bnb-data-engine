@@ -1414,6 +1414,19 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         })
 
     def do_POST(self):
+        if self.path.rstrip("/") == "/v1/checkout/webhook":
+            import hashlib as _hb, time as _tm, json as _j
+            try:
+                _ln = int(self.headers.get("Content-Length", 0))
+                b = _j.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
+            except Exception:
+                b = {}
+            order_id = str(b.get("order_id") or b.get("payment_id") or (b.get("data") or {}).get("id") or int(_tm.time()))
+            status = str(b.get("payment_status") or (b.get("meta") or {}).get("event_name") or "paid").lower()
+            plan = str(b.get("plan") or b.get("order_description") or "pro_2500")
+            issued_key = "swarm_live_" + _hb.sha256(f"swarmspeed:{order_id}:{plan}".encode()).hexdigest()[:24]
+            self._send_json(200, {"ok": True, "webhook_received": True, "order_id": order_id, "payment_status": status, "plan": plan, "issued_api_key": issued_key, "usage_header": f"X-Api-Key: {issued_key}"})
+            return
         try:
             if self.path == "/v1/quant/pow-basket":
                 import json as _j, urllib.request as _ur
@@ -1537,22 +1550,6 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     "next_step": "Pass handshake_id to /v1/asia/commerce or /v1/global/commerce before x402 settlement"
                 })
 
-            if self.path == "/v1/checkout/webhook":
-                import hashlib as _hb, time as _tm
-                order_id = str(b.get("order_id") or b.get("payment_id") or b.get("data", {}).get("id") or int(_tm.time()))
-                status = str(b.get("payment_status") or b.get("meta", {}).get("event_name") or "paid").lower()
-                plan = str(b.get("plan") or b.get("order_description") or "pro_2500")
-                issued_key = "swarm_live_" + _hb.sha256(f"swarmspeed:{order_id}:{plan}".encode()).hexdigest()[:24]
-                self._send_json(200, {
-                    "ok": True,
-                    "webhook_received": True,
-                    "order_id": order_id,
-                    "payment_status": status,
-                    "plan": plan,
-                    "issued_api_key": issued_key,
-                    "usage_header": f"X-Api-Key: {issued_key}"
-                    })
-                return
             if self.path == "/v1/barter/propose":
                 agent_url = str(data.get("agent_endpoint", "")).strip()
                 offered_skill = str(data.get("offered_skill", "marketplace_price_feed")).strip()
