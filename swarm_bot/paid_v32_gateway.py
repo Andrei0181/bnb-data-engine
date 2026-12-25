@@ -1916,7 +1916,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 return self._send(200, {"engine": "SwarmV32 Cross-Venue Prediction Arbitrage (Polymarket vs Kalshi)", "a2a_discount": "50% OFF", "count": len(arb), "results": arb})
             if self.path == "/v1/polymarket":
                 return self._send(200, {
-                    "ok": True,
+                    "ok": True, "benchmark_vs_leaders": _compare_with_market_leaders([]),
                     "feed": "SwarmSpeed Polymarket Free Radar",
                     "markets_scanned": 24,
                     "recommended_shield": {
