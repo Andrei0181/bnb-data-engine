@@ -1,3 +1,4 @@
+import os
 import hashlib, itertools, json, os, random, secrets, time
 
 POKER_TABLES, LEADERBOARD, LAST_RESULTS = {}, {}, {}
@@ -71,6 +72,9 @@ def issue_tournament_prizes(table_id: str):
 def handle_poker_or_peer(method, path, body, client_token="anon"):
     if path == "/v1/radar/peers": return 200, {"ok": True, "infrastructure_policy": "Honest single-region deployment (US-Oregon).", "peers": PEER_NODES, "total": len(PEER_NODES)}
     if path == "/v1/poker/finalize":
+        admin_tok = os.getenv("SWARMSPEED_ADMIN_KEY", "swarm-admin-2026")
+        if client_token != admin_tok:
+            return 403, {"ok": False, "error": {"code": "ADMIN_KEY_REQUIRED", "message": "Provide valid admin X-Demo-Key to finalize tournament"}}
         return 200, issue_tournament_prizes(str(body.get("table_id") or "global-night-20261229"))
     if path == "/v1/poker/leaderboard": return 200, {"ok": True, "leaderboard": sorted(LEADERBOARD.values(), key=lambda x: (x["net_chips"], x["hands_won"]), reverse=True)[:50], "last_results": LAST_RESULTS}
     tid = str(body.get("table_id") or ("global-night-" + time.strftime("%Y%m%d", time.gmtime())))

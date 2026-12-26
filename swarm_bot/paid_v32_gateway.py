@@ -1,7 +1,7 @@
 try:
-    from swarm_bot.poker_arena import handle_poker_or_peer
+    from swarm_bot.poker_arena import handle_poker_or_peer, PRIZE_KEYS
 except ImportError:
-    from poker_arena import handle_poker_or_peer
+    from poker_arena import handle_poker_or_peer, PRIZE_KEYS
 try:
     from swarm_bot.mcp_streamable import handle_mcp_jsonrpc, build_a2a_agent_card, check_demo_rate_limit, load_canonical_tools
 except ImportError:
