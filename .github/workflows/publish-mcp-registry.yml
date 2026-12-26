@@ -18,7 +18,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release download --repo modelcontextprotocol/registry --pattern "mcp-publisher_*_linux_amd64.tar.gz" -O pub.tar.gz
+          gh release download --repo modelcontextprotocol/registry --pattern "mcp-publisher_linux_amd64.tar.gz" -O pub.tar.gz
           tar -xzf pub.tar.gz mcp-publisher
           ./mcp-publisher login github-oidc
           ./mcp-publisher publish
