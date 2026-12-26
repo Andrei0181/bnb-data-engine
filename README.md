@@ -1,4 +1,4 @@
-# SwarmSpeed Tool Registry (v4.0 — 100-Agent Orthogonal Swarm & 64-bit POPCNT Registry)
+# SwarmSpeed Tool Registry (v4.3 — 100-Agent Orthogonal Swarm & 64-bit POPCNT Registry)
 
 Детерминированные инструменты с оплатой за вызов (`0.00–0.15 USDC`). Без подписок, без регистрации, без передачи постоянных API-ключей третьим сторонам.
 
