@@ -1,4 +1,8 @@
 try:
+    from swarm_bot.poker_arena import handle_poker_or_peer
+except ImportError:
+    from poker_arena import handle_poker_or_peer
+try:
     from swarm_bot.mcp_streamable import handle_mcp_jsonrpc, build_a2a_agent_card, check_demo_rate_limit, load_canonical_tools
 except ImportError:
     from mcp_streamable import handle_mcp_jsonrpc, build_a2a_agent_card, check_demo_rate_limit, load_canonical_tools
@@ -1096,7 +1100,12 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         _p = self.path.split("?")[0].rstrip("/")
-        if _p == "/mcp":
+        if _p in ("/v1/radar/peers", "/v1/poker/join", "/v1/poker/act", "/v1/poker/state"):
+            _ln = int(self.headers.get("Content-Length", 0))
+            _bd = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
+            _pk = handle_poker_or_peer("POST", _p, _bd)
+            self.send_response(_pk[0]); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(_pk[1]).encode("utf-8")); return
+        if _p in ("/mcp", "/mcp/us", "/mcp/jp", "/mcp/cn"):
             if "text/event-stream" in (self.headers.get("Accept") or ""):
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")
@@ -1108,6 +1117,9 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 self.send_header("Allow", "POST, GET (Accept: text/event-stream)")
                 self.end_headers()
             return
+        _pk = handle_poker_or_peer("GET", _p, {})
+        if _pk is not None:
+            self.send_response(_pk[0]); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(_pk[1]).encode("utf-8")); return
         if _p == "/.well-known/agent.json":
             card = json.dumps(build_a2a_agent_card(), ensure_ascii=False).encode("utf-8")
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(card); return
@@ -1454,7 +1466,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
 
     def do_POST(self):
         _p = self.path.split("?")[0].rstrip("/")
-        if _p == "/mcp":
+        if _p in ("/mcp", "/mcp/us", "/mcp/jp", "/mcp/cn"):
             _ln = int(self.headers.get("Content-Length", 0))
             _raw = self.rfile.read(_ln) if _ln > 0 else b"{}"
             code, extra_hdrs, resp_obj = handle_mcp_jsonrpc(_raw, self._mcp_internal_dispatch)
