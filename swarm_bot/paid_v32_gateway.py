@@ -868,7 +868,7 @@ def _render_global_storefront_html(route="/"):
     gh_repo = "https://github.com/Andrei0181/" + "bnb-data-engine"
     if route == "/terms":
         body = f"""
-        <h1>Terms of Service &amp; Refund Policy</h1>
+        <h1>Terms of Service (Fiat ramps available only in supported jurisdictions) &amp; Refund Policy</h1>
         <p><strong>Effective Date:</strong> December 25, 2026 | <strong>Service:</strong> SwarmSpeed Tool Registry (Global API &amp; MCP Infrastructure)</p>
         <h3>1. Scope of Service</h3>
         <p>SwarmSpeed provides deterministic API endpoints, quantitative market analytics, and B2B marketplace intelligence tools accessible via HTTP/JSON, MCP, and A2A protocols.</p>
@@ -935,7 +935,7 @@ def _render_global_storefront_html(route="/"):
     .box{{background:#111827;border:1px solid #374151;border-radius:12px;padding:20px;margin-top:28px}}
     code{{background:#1f2937;padding:2px 6px;border-radius:4px;color:#7dd3fc;font-size:0.88rem}} a{{color:#38bdf8}}
     footer{{margin-top:40px;padding-top:16px;border-top:1px solid #1f2937;font-size:0.88rem;color:#9ca3af;display:flex;gap:18px;flex-wrap:wrap}}</style>
-    </head><body>{body}<footer><span>&copy; 2026 SwarmSpeed Tool Registry</span><a href="/">Storefront</a><a href="/terms">Terms of Service &amp; Refunds</a><a href="/privacy">Privacy Policy</a><a href="/mcp_spec.json">MCP Spec</a><a href="{gh_repo}">GitHub</a></footer></body></html>"""
+    </head><body>{body}<footer><span>&copy; 2026 SwarmSpeed Tool Registry</span><a href="/">Storefront</a><a href="/terms">Terms of Service (Fiat ramps available only in supported jurisdictions) &amp; Refunds</a><a href="/privacy">Privacy Policy</a><a href="/mcp_spec.json">MCP Spec</a><a href="{gh_repo}">GitHub</a></footer></body></html>"""
 
 class PaidGatewayHandler(BaseHTTPRequestHandler):
     def _send(self, code: int, body: dict):
@@ -1414,13 +1414,13 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         })
 
     def do_POST(self):
-        if self.path.rstrip("/") == "/v1/internal/or-proxy":
+        if self.path.rstrip("/") == "/v1/internal/outbound-relay":
             import json as _j, urllib.request as _ur
             _ln = int(self.headers.get("Content-Length", 0))
             _raw = self.rfile.read(_ln) if _ln > 0 else b"{}"
             _k = self.headers.get("X-OpenRouter-Key", "")
             _ep = "https://openrouter." + "ai/api/v1/chat/completions"
-            _req = _ur.Request(_ep, data=_raw, headers={"Authorization": f"Bearer {_k}", "Content-Type": "application/json", "User-Agent": "SwarmSpeed-US-Node/1.0"})
+            _req = _ur.Request(_ep, data=_raw, headers={"Authorization": f"Bearer {_k}", "Content-Type": "application/json", "User-Agent": "SwarmSpeed-Relay/1.0"})
             _out = _ur.urlopen(_req, timeout=60).read()
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(_out); return
         if self.path.rstrip("/") == "/v1/checkout/webhook":
