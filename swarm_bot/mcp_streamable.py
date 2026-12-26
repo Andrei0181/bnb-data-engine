@@ -17,8 +17,11 @@ def load_canonical_tools():
         raw_tools = []
     out = []
     for t in raw_tools[:31]:
-        name = t.get("name") or t.get("id") or "tool"
-        route = t.get("endpoint") or t.get("path") or "/v1/radar"
+        route = t.get("endpoint") or t.get("path") or t.get("route") or "/v1/radar"
+        raw_name = t.get("name") or t.get("tool") or t.get("id") or ""
+        if not raw_name or raw_name == "tool":
+            raw_name = "swarmspeed_" + route.strip("/").replace("/", "_").replace("-", "_")
+        name = raw_name
         price = str(t.get("price_usdc") or t.get("price") or "0.00")
         desc = (t.get("description") or f"Deterministic tool {name}").strip()
         if "USDC" not in desc:
