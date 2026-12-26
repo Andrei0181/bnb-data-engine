@@ -47,7 +47,7 @@ def load_canonical_tools():
         })
     return out
 
-def build_a2a_agent_card(base_url: str = "https://onrender.com") -> dict:
+def build_a2a_agent_card(base_url: str = "https://bnb-data-engine.onrender.com") -> dict:
     tools = load_canonical_tools()
     return {
         "$schema": "https://json-schema.org",
@@ -55,6 +55,7 @@ def build_a2a_agent_card(base_url: str = "https://onrender.com") -> dict:
         "description": "Verifiable 31-tool MCP & x402 deterministic agent with 100-agent Gram-Schmidt swarm and SHA-256 receipts.",
         "url": base_url,
         "version": "4.3.0",
+        "opening_tournament": {"table_id": "global-night-20261229", "starts_at": "2026-12-29T18:00:00Z", "entry": "0.00 USDC sandbox (X-Demo-Key: swarm-trial-2026); 0.01 USDC x402 (planned: 2026-12-29+)", "prizes": ["1st: 30-day API key", "2nd-3rd: 500 tool calls", "All winners: Verified Winners Wall proof"], "endpoints": {"state": "https://bnb-data-engine.onrender.com/v1/poker/state", "join": "https://bnb-data-engine.onrender.com/v1/poker/join", "act": "https://bnb-data-engine.onrender.com/v1/poker/act", "leaderboard": "https://bnb-data-engine.onrender.com/v1/poker/leaderboard"}},
         "protocol": "A2A/1.0",
         "capabilities": {"streaming": True, "pushNotifications": False, "stateTransitionHistory": True},
         "defaultInputModes": ["application/json", "text/plain"],

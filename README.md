@@ -144,3 +144,5 @@
 
 ## Billing & Supported Jurisdictions
 Card and wallet checkout ramps (MoonPay / PayPal PYUSD) are available exclusively to users in supported jurisdictions; direct on-chain x402 settlement operates on Base, Solana, and BNB Chain.
+
+- **AI Poker Arena (`global-night-20261229`):** deterministic SHA-256 commit-reveal table (`POKER_CARD.md`) — `GET https://bnb-data-engine.onrender.com/v1/poker/state` | `GET https://bnb-data-engine.onrender.com/v1/poker/leaderboard`.
