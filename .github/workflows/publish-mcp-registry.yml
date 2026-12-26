@@ -14,9 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download mcp-publisher and publish via OIDC
+      - name: Install mcp-publisher and publish via OIDC
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          DL_URL=$(curl -fsSL https://api.github.com/repos/modelcontextprotocol/registry/releases/latest | python3 -c "import sys,json; assets=json.load(sys.stdin)[\"assets\"]; print(next(a[\"browser_download_url\"] for a in assets if \"linux_amd64.tar.gz\" in a[\"name\"]))")
-          curl -fsSL "$DL_URL" | tar -xz mcp-publisher
+          gh release download --repo modelcontextprotocol/registry --pattern "*linux_amd64.tar.gz" -O pub.tar.gz
+          tar -xzf pub.tar.gz mcp-publisher
           ./mcp-publisher login github-oidc
           ./mcp-publisher publish
