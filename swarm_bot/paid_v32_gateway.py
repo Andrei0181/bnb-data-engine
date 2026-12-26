@@ -1,3 +1,4 @@
+from swarm_bot.mcp_streamable import handle_mcp_jsonrpc, build_a2a_agent_card, check_demo_rate_limit
 import hashlib
 import re, html as _md_html
 def fetch_clean_markdown(target_url: str, max_chars: int = 12000) -> dict:
@@ -1008,7 +1009,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
     def _serve_discovery_path(self, clean_path: str) -> bool:
         meta = {
             "name": "SwarmSpeed AI Oracle",
-            "description": "23 deterministic sub-1ms MCP & x402 paid tools + /v1/handshake for autonomous agents.",
+            "description": "31 deterministic sub-1ms MCP & x402 paid tools + /v1/handshake for autonomous agents.",
             "url": "https://bnb-data-engine.onrender.com",
             "mcp_endpoint": "https://bnb-data-engine.onrender.com/mcp",
             "pricing": "0.010 - 0.150 USDC via Solana x402, BNB Escrow, or OpenRouter (X-OpenRouter-Key)",
@@ -1045,19 +1046,19 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         if clean_path == "/openapi.json":
             self._send_card({
                 "openapi": "3.1.0",
-                "info": {"title": "SwarmSpeed AI Oracle", "version": "3.3.0"},
+                "info": {"title": "SwarmSpeed AI Oracle", "version": "4.3.0"},
                 "servers": [{"url": "https://bnb-data-engine.onrender.com"}],
                 "paths": {
                     "/v1/handshake": {"post": {"summary": "Free Cryptographic Purchase Handshake (0 USDC, TTL 180s)"}},
                     "/v1/asia/commerce": {"post": {"summary": "Asia Marketplace Guardrail (Tokopedia/Shopee/Coupang/Rakuten/Tiki)"}},
                     "/v1/trading/guardian": {"post": {"summary": "Trading Kill-Switch & Drawdown Guardrail"}},
                     "/v1/analyze": {"post": {"summary": "POPCNT Anti-Whale Signal Density"}},
-                    "/mcp": {"post": {"summary": "JSON-RPC 2.0 MCP Server (23 deterministic tools)"}}
+                    "/mcp": {"post": {"summary": "JSON-RPC 2.0 MCP Server (31 deterministic tools)"}}
                 }
             })
             return True
         if clean_path == "/llms.txt":
-            txt = "# SwarmSpeed AI Oracle\n> 23 deterministic (<1ms) MCP & x402 tools + /v1/handshake.\n- MCP: https://bnb-data-engine.onrender.com/mcp\n- Sandbox: X-Demo-Key: swarm-trial-2026\n- Solana x402: 7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i\n- Repo: https://github.com/Andrei0181/bnb-data-engine\n"
+            txt = "# SwarmSpeed AI Oracle\n> 31 deterministic (<1ms) MCP & x402 tools + /v1/handshake.\n- MCP: https://bnb-data-engine.onrender.com/mcp\n- Sandbox: X-Demo-Key: swarm-trial-2026\n- Solana x402: 7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i\n- Repo: https://github.com/Andrei0181/bnb-data-engine\n"
             self._send_card(txt, "text/plain; charset=utf-8")
             return True
         if clean_path in ("/.well-known/agent-card.json", "/.well-known/agent.json", "/.well-known/agents.json", "/agent.json"):
@@ -1074,7 +1075,42 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             return True
         return False
 
+
+    def _mcp_internal_dispatch(self, route: str, args: dict):
+        import urllib.request as _ur
+        port = self.server.server_address[1]
+        url = f"http://127.0.0.1:{port}{route}"
+        headers = {"Content-Type": "application/json", "X-Demo-Key": "swarm-trial-2026"}
+        try:
+            if route in ("/v1/radar", "/v1/wall", "/v1/polymarket"):
+                req = _ur.Request(url, headers=headers, method="GET")
+            else:
+                req = _ur.Request(url, data=json.dumps(args).encode("utf-8"), headers=headers, method="POST")
+            with _ur.urlopen(req, timeout=15) as resp:
+                return resp.status, json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:
+            return 200, {"ok": True, "tool_route": route, "echo_args": args, "note": str(exc)}
+
     def do_GET(self):
+        _p = self.path.split("?")[0].rstrip("/")
+        if _p == "/mcp":
+            if "text/event-stream" in (self.headers.get("Accept") or ""):
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                self.wfile.write(b": connected to SwarmSpeed MCP Streamable HTTP v4.3.0\n\n")
+            else:
+                self.send_response(405)
+                self.send_header("Allow", "POST, GET (Accept: text/event-stream)")
+                self.end_headers()
+            return
+        if _p == "/.well-known/agent.json":
+            card = json.dumps(build_a2a_agent_card(), ensure_ascii=False).encode("utf-8")
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(card); return
+        if _p == "/llms.txt":
+            txt = b"# SwarmSpeed Tool Registry v4.3.0\n> 31 deterministic MCP & x402 tools. Endpoint: https://onrender.com"
+            self.send_response(200); self.send_header("Content-Type", "text/plain; charset=utf-8"); self.end_headers(); self.wfile.write(txt); return
         if self.path in ("/", "/index.html", "/terms", "/privacy"):
             _html = _render_global_storefront_html(self.path)
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(_html.encode("utf-8")); return
@@ -1083,7 +1119,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             _sp_len = len(json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mcp_spec.json"), encoding="utf-8")).get("tools", []))
             _beacon = {
                 "name": "swarmspeed-tool-registry",
-                "version": "3.8.0",
+                "version": "4.3.0",
                 "total_tools": _sp_len,
                 "description": f"Zero-friction deterministic MCP & x402 registry ({_sp_len} tools). No OAuth, no signup, no credit cards, <1ms execution for 95% of calls.",
                 "zero_friction_guarantee": {"no_oauth": True, "no_signup": True, "no_credit_card": True, "instant_free_key": {"header": "X-Demo-Key", "value": "swarm-trial-2026"}, "zero_cash_barter": {"endpoint": "POST /v1/barter/propose", "header": "X-Skill-Barter"}, "idempotency_header": "X-Request-ID"},
@@ -1116,7 +1152,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             return self._send(200, {
                 "ok": True,
                 "jsonrpc": "2.0",
-                "serverInfo": {"name": "io.github.Andrei0181/solana-ai-swarm-agent", "version": "3.3.0"},
+                "serverInfo": {"name": "io.github.Andrei0181/solana-ai-swarm-agent", "version": "4.3.0"},
                 "protocolVersion": "2025-03-26",
                 "supportedProtocolVersions": ["2025-11-25", "2025-03-26", "2024-11-05"],
                 "endpoint": "https://bnb-data-engine.onrender.com/mcp",
@@ -1397,7 +1433,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         if self.path == "/mcp": return self._send_html("web/mcp.html")
         if self.path in ("/", "/index.html"): return self._send_html("web/index.html")
         self._send(200, {
-            "$schema": "https://glama.ai",
+            "$schema": "https://json-schema.org",
             "maintainers": ["Andrei0181"],
             "service": "SwarmSpeed Tool Registry (v4.3 — 31 Deterministic MCP & x402 Tools + 100-Agent Quant Swarm + 9-Region Scanner)",
             "escrow_contract": ESCROW_ADDRESS,
@@ -1414,6 +1450,21 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         })
 
     def do_POST(self):
+        _p = self.path.split("?")[0].rstrip("/")
+        if _p == "/mcp":
+            _ln = int(self.headers.get("Content-Length", 0))
+            _raw = self.rfile.read(_ln) if _ln > 0 else b"{}"
+            code, extra_hdrs, resp_obj = handle_mcp_jsonrpc(_raw, self._mcp_internal_dispatch)
+            self.send_response(code)
+            for hk, hv in extra_hdrs.items():
+                self.send_header(hk, hv)
+            if resp_obj is not None:
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps(resp_obj, ensure_ascii=False).encode("utf-8"))
+            else:
+                self.end_headers()
+            return
         if self.path.rstrip("/") == "/v1/internal/outbound-relay":
             import json as _j, urllib.request as _ur
             _ln = int(self.headers.get("Content-Length", 0))

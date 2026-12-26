@@ -295,5 +295,6 @@
     "a2a_barter_endpoint": "https://bnb-data-engine.onrender.com/v1/barter/propose",
     "agent_registry_wall": "https://bnb-data-engine.onrender.com/v1/wall",
     "live_radar_status": "https://bnb-data-engine.onrender.com/v1/radar"
-  }
+  },
+  "$schema": "https://json-schema.org"
 }
