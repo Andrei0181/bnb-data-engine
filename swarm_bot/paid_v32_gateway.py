@@ -1461,7 +1461,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
 
     def do_POST(self):
         _p = self.path.split("?")[0].rstrip("/")
-        if _p in ("/v1/radar/peers", "/v1/poker/join", "/v1/poker/act", "/v1/poker/state", "/v1/poker/leaderboard"):
+        if _p in ("/v1/radar/peers", "/v1/poker/join", "/v1/poker/act", "/v1/poker/state", "/v1/poker/leaderboard", "/v1/poker/finalize"):
             _ln = int(self.headers.get("Content-Length", 0))
             _bd = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
             _pk = handle_poker_or_peer("POST", _p, _bd, self.headers.get("X-Demo-Key") or self.headers.get("X-Agent-ID") or str(self.client_address[0]))

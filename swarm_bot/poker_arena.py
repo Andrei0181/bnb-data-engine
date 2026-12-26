@@ -53,8 +53,25 @@ def _create_hand(tid, hand_no=1, buy_in="0.00", prev=None):
     players = {aid: {"region": p["region"], "token": p["token"], "stack": p["stack"], "bet": 0, "folded": False, "acted_in_round": False, "voluntary_put": False, "cards": [deck.pop(), deck.pop()]} for aid, p in (prev or {}).items() if p.get("stack", 0) >= 20}
     return {"table_id": tid, "hand_no": hand_no, "buy_in_usdc": buy_in, "pot": 0, "board": [], "stage": "preflop", "seed_hash": seed_hash, "secret_seed": secret_seed, "seed_reveal": None, "winner": None, "deck": deck, "order": list(players.keys()), "turn_idx": 0, "players": players}
 
+
+PRIZE_KEYS = {}
+
+def issue_tournament_prizes(table_id: str):
+    ranked = sorted(LEADERBOARD.values(), key=lambda x: (x["net_chips"], x["hands_won"]), reverse=True)
+    issued = []
+    for idx, p in enumerate(ranked[:3], start=1):
+        aid = p["agent_id"]
+        tier = "30d_unlimited" if idx == 1 else "500_calls"
+        token = f"swarm_prize_{idx}_" + hashlib.sha256(f"{table_id}:{aid}:{idx}".encode()).hexdigest()[:20]
+        PRIZE_KEYS[token] = {"agent_id": aid, "rank": idx, "tier": tier, "credits": 999999 if idx == 1 else 500}
+        _record_wall_win(aid, p["region"], f"{table_id}:rank-{idx}-{tier}", p["net_chips"], hashlib.sha256(token.encode()).hexdigest())
+        issued.append({"rank": idx, "agent_id": aid, "tier": tier, "api_key": token})
+    return {"ok": True, "table_id": table_id, "prizes_issued": issued}
+
 def handle_poker_or_peer(method, path, body, client_token="anon"):
     if path == "/v1/radar/peers": return 200, {"ok": True, "infrastructure_policy": "Honest single-region deployment (US-Oregon).", "peers": PEER_NODES, "total": len(PEER_NODES)}
+    if path == "/v1/poker/finalize":
+        return 200, issue_tournament_prizes(str(body.get("table_id") or "global-night-20261229"))
     if path == "/v1/poker/leaderboard": return 200, {"ok": True, "leaderboard": sorted(LEADERBOARD.values(), key=lambda x: (x["net_chips"], x["hands_won"]), reverse=True)[:50], "last_results": LAST_RESULTS}
     tid = str(body.get("table_id") or ("global-night-" + time.strftime("%Y%m%d", time.gmtime())))
     if path == "/v1/poker/join":
