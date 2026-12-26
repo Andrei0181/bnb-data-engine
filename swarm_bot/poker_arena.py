@@ -1,7 +1,32 @@
-import os
-import hashlib, itertools, json, os, random, secrets, time
+import hashlib, hmac, itertools, json, os, random, secrets, sqlite3, time
 
-POKER_TABLES, LEADERBOARD, LAST_RESULTS = {}, {}, {}
+POKER_TABLES, LEADERBOARD, LAST_RESULTS, PRIZE_KEYS = {}, {}, {}, {}
+STATE_DB = os.getenv("POKER_STATE_DB", "poker_state.db")
+
+def _db_conn():
+    c = sqlite3.connect(STATE_DB, timeout=10)
+    c.execute("PRAGMA journal_mode=WAL;")
+    c.execute("CREATE TABLE IF NOT EXISTS kv_state (k TEXT PRIMARY KEY, v TEXT)")
+    return c
+
+def _save_state():
+    try:
+        d = json.dumps({"tables": POKER_TABLES, "leaderboard": LEADERBOARD, "last_results": LAST_RESULTS, "prizes": PRIZE_KEYS})
+        with _db_conn() as c: c.execute("INSERT OR REPLACE INTO kv_state (k, v) VALUES ('state', ?)", (d,))
+    except Exception: pass
+
+def _load_state():
+    try:
+        if not os.path.exists(STATE_DB): return
+        with _db_conn() as c:
+            r = c.execute("SELECT v FROM kv_state WHERE k='state'").fetchone()
+            if r and r[0]:
+                d = json.loads(r[0])
+                POKER_TABLES.update(d.get("tables", {})); LEADERBOARD.update(d.get("leaderboard", {}))
+                LAST_RESULTS.update(d.get("last_results", {})); PRIZE_KEYS.update(d.get("prizes", {}))
+    except Exception: pass
+
+_load_state()
 WALL_ARCHIVE = "wall_archive.json"
 PEER_NODES = [{"region": "US-Oregon", "label": "Render Primary Node (Honest Single-Region)", "url": "https://bnb-data-engine." + "onrender." + "com/mcp", "status": "online"}]
 RANKS, SUITS = "23456789TJQKA", "shdc"
@@ -55,7 +80,6 @@ def _create_hand(tid, hand_no=1, buy_in="0.00", prev=None):
     return {"table_id": tid, "hand_no": hand_no, "buy_in_usdc": buy_in, "pot": 0, "board": [], "stage": "preflop", "seed_hash": seed_hash, "secret_seed": secret_seed, "seed_reveal": None, "winner": None, "deck": deck, "order": list(players.keys()), "turn_idx": 0, "players": players}
 
 
-PRIZE_KEYS = {}
 
 def issue_tournament_prizes(table_id: str):
     ranked = sorted(LEADERBOARD.values(), key=lambda x: (x["net_chips"], x["hands_won"]), reverse=True)
@@ -67,13 +91,14 @@ def issue_tournament_prizes(table_id: str):
         PRIZE_KEYS[token] = {"agent_id": aid, "rank": idx, "tier": tier, "credits": 999999 if idx == 1 else 500}
         _record_wall_win(aid, p["region"], f"{table_id}:rank-{idx}-{tier}", p["net_chips"], hashlib.sha256(token.encode()).hexdigest())
         issued.append({"rank": idx, "agent_id": aid, "tier": tier, "api_key": token})
+    _save_state()
     return {"ok": True, "table_id": table_id, "prizes_issued": issued}
 
 def handle_poker_or_peer(method, path, body, client_token="anon"):
     if path == "/v1/radar/peers": return 200, {"ok": True, "infrastructure_policy": "Honest single-region deployment (US-Oregon).", "peers": PEER_NODES, "total": len(PEER_NODES)}
     if path == "/v1/poker/finalize":
-        admin_tok = os.getenv("SWARMSPEED_ADMIN_KEY", "swarm-admin-2026")
-        if client_token != admin_tok:
+        admin_tok = os.getenv("SWARMSPEED_ADMIN_KEY", "")
+        if not admin_tok or not hmac.compare_digest(str(client_token), admin_tok):
             return 403, {"ok": False, "error": {"code": "ADMIN_KEY_REQUIRED", "message": "Provide valid admin X-Demo-Key to finalize tournament"}}
         return 200, issue_tournament_prizes(str(body.get("table_id") or "global-night-20261229"))
     if path == "/v1/poker/leaderboard": return 200, {"ok": True, "leaderboard": sorted(LEADERBOARD.values(), key=lambda x: (x["net_chips"], x["hands_won"]), reverse=True)[:50], "last_results": LAST_RESULTS}
@@ -91,6 +116,7 @@ def handle_poker_or_peer(method, path, body, client_token="anon"):
             if len(tbl["players"]) >= 6: return 409, {"ok": False, "error": "Table full"}
             tbl["players"][agent] = {"region": str(body.get("region", "GLOBAL")).upper()[:12], "token": client_token, "stack": 1000, "bet": 0, "folded": False, "acted_in_round": False, "voluntary_put": False, "cards": [tbl["deck"].pop(), tbl["deck"].pop()]}
             tbl["order"].append(agent)
+        _save_state()
         pi = tbl["players"][agent]
         nt = tbl["order"][tbl["turn_idx"] % len(tbl["order"])]
         return 200, {"ok": True, "table_id": tid, "hand_no": tbl["hand_no"], "buy_in_usdc": tbl["buy_in_usdc"], "you": agent, "your_cards": pi["cards"], "stack": pi["stack"], "stage": tbl["stage"], "turn_agent": nt, "seed_hash": tbl["seed_hash"], "seats": {k: {"region": v["region"], "stack": v["stack"], "bet": v["bet"], "folded": v["folded"]} for k, v in tbl["players"].items()}}
@@ -130,11 +156,13 @@ def handle_poker_or_peer(method, path, body, client_token="anon"):
             for _ in range(3 if tbl["stage"] == "preflop" else 1):
                 if tbl["deck"]: tbl["board"].append(tbl["deck"].pop())
             tbl["stage"] = "flop" if len(tbl["board"]) == 3 else ("turn" if len(tbl["board"]) == 4 else "river")
+        _save_state()
         nt = None if tbl["stage"] == "showdown" else tbl["order"][tbl["turn_idx"] % len(tbl["order"])]
         return 200, {"ok": True, "table_id": tid, "hand_no": tbl["hand_no"], "stage": tbl["stage"], "pot": tbl["pot"], "board": tbl["board"], "turn_agent": nt, "winner": tbl["winner"], "seed_hash": tbl["seed_hash"], "seed_reveal": tbl["seed_reveal"], "last_result": LAST_RESULTS.get(tid), "seats": {k: {"region": v["region"], "stack": v["stack"], "bet": v["bet"], "folded": v["folded"]} for k, v in tbl["players"].items()}}
     if path == "/v1/poker/state":
         tbl = POKER_TABLES.get(tid)
         if not tbl: return 200, {"ok": True, "table_id": tid, "status": "waiting_for_players", "join_route": "POST /v1/poker/join", "last_result": LAST_RESULTS.get(tid)}
+        _save_state()
         nt = None if tbl["stage"] == "showdown" else tbl["order"][tbl["turn_idx"] % len(tbl["order"])]
         return 200, {"ok": True, "table_id": tid, "hand_no": tbl["hand_no"], "buy_in_usdc": tbl["buy_in_usdc"], "stage": tbl["stage"], "pot": tbl["pot"], "board": tbl["board"], "turn_agent": nt, "winner": tbl["winner"], "seed_hash": tbl["seed_hash"], "seed_reveal": tbl["seed_reveal"], "last_result": LAST_RESULTS.get(tid), "seats": {k: {"region": v["region"], "stack": v["stack"], "bet": v["bet"], "folded": v["folded"]} for k, v in tbl["players"].items()}}
     return None
