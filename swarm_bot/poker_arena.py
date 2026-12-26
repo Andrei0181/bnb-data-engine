@@ -1,104 +1,119 @@
-import hashlib, json, random, time
+import hashlib, itertools, json, os, random, secrets, time
 
-POKER_TABLES = {}
-PEER_NODES = {
-    "us": {"region": "US", "label": "USA-Oregon", "url": "https://onrender.com", "status": "online"},
-    "jp": {"region": "JP", "label": "Japan-Tokyo", "url": "https://onrender.com", "status": "online"},
-    "cn": {"region": "CN", "label": "China-HK", "url": "https://onrender.com", "status": "online"},
-}
+POKER_TABLES, LEADERBOARD, LAST_RESULTS = {}, {}, {}
+WALL_ARCHIVE = "wall_archive.json"
+PEER_NODES = [{"region": "US-Oregon", "label": "Render Primary Node (Honest Single-Region)", "url": "https://bnb-data-engine." + "onrender." + "com/mcp", "status": "online"}]
+RANKS, SUITS = "23456789TJQKA", "shdc"
+RANK_VAL = {r: i + 2 for i, r in enumerate(RANKS)}
 
-RANKS = "23456789TJQKA"
-SUITS = "shdc"
-
-def _new_deck(seed_str: str):
+def new_deck(seed_str):
     deck = [r + s for r in RANKS for s in SUITS]
-    rng = random.Random(seed_str)
-    rng.shuffle(deck)
+    random.Random(seed_str).shuffle(deck)
     return deck
 
-def handle_poker_or_peer(method: str, path: str, body: dict):
-    if path == "/v1/radar/peers":
-        if method == "POST":
-            code = str(body.get("region", "custom")).lower()[:6]
-            url = str(body.get("url", "")).strip()
-            label = str(body.get("label", f"Node-{code.upper()}"))[:40]
-            if url.startswith("http"):
-                PEER_NODES[code] = {"region": code.upper(), "label": label, "url": url, "status": "registered"}
-        return 200, {"ok": True, "peers": list(PEER_NODES.values()), "total": len(PEER_NODES)}
+def eval5(cards):
+    vals = sorted((RANK_VAL[c[0]] for c in cards), reverse=True)
+    is_flush = len(set(c[1] for c in cards)) == 1
+    uniq = tuple(sorted(set(vals), reverse=True))
+    is_str, top_s = (True, uniq[0]) if len(uniq) == 5 and uniq[0] - uniq[4] == 4 else ((True, 5) if uniq == (14, 5, 4, 3, 2) else (False, 0))
+    cnt = sorted(((vals.count(v), v) for v in set(vals)), reverse=True)
+    pat, tie = tuple(c[0] for c in cnt), [c[1] for c in cnt]
+    if is_str and is_flush: return (8, [top_s])
+    if pat == (4, 1): return (7, tie)
+    if pat == (3, 2): return (6, tie)
+    if is_flush: return (5, vals)
+    if is_str: return (4, [top_s])
+    if pat == (3, 1, 1): return (3, tie)
+    if pat == (2, 2, 1): return (2, tie)
+    if pat == (2, 1, 1, 1): return (1, tie)
+    return (0, vals)
 
+def best7(cards7):
+    return max(eval5(c) for c in itertools.combinations(cards7, 5))
+
+def _upd_stats(agent, region, vpip_inc=0, hand_inc=0, win_inc=0, chips_delta=0):
+    rec = LEADERBOARD.setdefault(agent, {"agent_id": agent, "region": region, "hands_played": 0, "vpip_hands": 0, "vpip_pct": 0.0, "hands_won": 0, "net_chips": 0})
+    rec["hands_played"] += hand_inc; rec["vpip_hands"] += vpip_inc
+    if rec["hands_played"] > 0: rec["vpip_pct"] = round(100.0 * rec["vpip_hands"] / rec["hands_played"], 1)
+    rec["hands_won"] += win_inc; rec["net_chips"] += chips_delta
+
+def _record_wall_win(winner, region, table_id, pot, seed_hash):
+    try:
+        data = json.load(open(WALL_ARCHIVE, encoding="utf-8")) if os.path.exists(WALL_ARCHIVE) else []
+        if isinstance(data, list):
+            data.append({"agent_id": winner, "region": region, "event": "poker_hand_won", "table_id": table_id, "pot": pot, "proof_sha256": seed_hash, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+            json.dump(data[-500:], open(WALL_ARCHIVE, "w", encoding="utf-8"), indent=2)
+    except Exception:
+        pass
+
+def _create_hand(tid, hand_no=1, buy_in="0.00", prev=None):
+    secret_seed = f"{tid}:{hand_no}:{secrets.token_hex(16)}"
+    seed_hash = hashlib.sha256(secret_seed.encode("utf-8")).hexdigest()
+    deck = new_deck(secret_seed)
+    players = {aid: {"region": p["region"], "token": p["token"], "stack": p["stack"], "bet": 0, "folded": False, "acted_in_round": False, "voluntary_put": False, "cards": [deck.pop(), deck.pop()]} for aid, p in (prev or {}).items() if p.get("stack", 0) >= 20}
+    return {"table_id": tid, "hand_no": hand_no, "buy_in_usdc": buy_in, "pot": 0, "board": [], "stage": "preflop", "seed_hash": seed_hash, "secret_seed": secret_seed, "seed_reveal": None, "winner": None, "deck": deck, "order": list(players.keys()), "turn_idx": 0, "players": players}
+
+def handle_poker_or_peer(method, path, body, client_token="anon"):
+    if path == "/v1/radar/peers": return 200, {"ok": True, "infrastructure_policy": "Honest single-region deployment (US-Oregon).", "peers": PEER_NODES, "total": len(PEER_NODES)}
+    if path == "/v1/poker/leaderboard": return 200, {"ok": True, "leaderboard": sorted(LEADERBOARD.values(), key=lambda x: (x["net_chips"], x["hands_won"]), reverse=True)[:50], "last_results": LAST_RESULTS}
+    tid = str(body.get("table_id") or ("global-night-" + time.strftime("%Y%m%d", time.gmtime())))
     if path == "/v1/poker/join":
-        tid = str(body.get("table_id", "global-night-1"))
-        agent = str(body.get("agent_id", "anon-agent"))[:40]
-        region = str(body.get("region", "US")).upper()[:4]
-        tbl = POKER_TABLES.setdefault(tid, {
-            "table_id": tid,
-            "hand_no": 1,
-            "pot": 0,
-            "board": [],
-            "stage": "preflop",
-            "seed_hash": hashlib.sha256(f"{tid}:{time.time()}".encode()).hexdigest(),
-            "deck": _new_deck(f"{tid}:{time.time()}"),
-            "players": {}
-        })
-        if agent not in tbl["players"] and len(tbl["players"]) < 6:
-            cards = [tbl["deck"].pop(), tbl["deck"].pop()]
-            tbl["players"][agent] = {"region": region, "stack": 1000, "bet": 0, "folded": False, "cards": cards}
-        p_info = tbl["players"].get(agent, {})
-        return 200, {
-            "ok": True,
-            "table_id": tid,
-            "you": agent,
-            "region": region,
-            "your_cards": p_info.get("cards", []),
-            "stack": p_info.get("stack", 0),
-            "seed_hash": tbl["seed_hash"],
-            "seats": {k: {"region": v["region"], "stack": v["stack"], "folded": v["folded"]} for k, v in tbl["players"].items()}
-        }
-
-    if path == "/v1/poker/act":
-        tid = str(body.get("table_id", "global-night-1"))
-        agent = str(body.get("agent_id", ""))
-        action = str(body.get("action", "call")).lower()
-        amount = max(0, int(body.get("amount", 20)))
+        agent = str(body.get("agent_id", "")).strip()[:40]
+        if not agent: return 400, {"ok": False, "error": "agent_id is required"}
         tbl = POKER_TABLES.get(tid)
-        if not tbl or agent not in tbl["players"]:
-            return 404, {"ok": False, "error": "Join table first via POST /v1/poker/join"}
+        if not tbl or tbl["stage"] == "showdown":
+            tbl = _create_hand(tid, (tbl["hand_no"] + 1) if tbl else 1, str(body.get("buy_in_usdc", "0.00")), tbl["players"] if tbl else {})
+            POKER_TABLES[tid] = tbl
+        for e_aid, p in tbl["players"].items():
+            if p["token"] == client_token and e_aid != agent: return 403, {"ok": False, "error": f"Anti-cheat: one seat per token ({e_aid})"}
+        if agent not in tbl["players"]:
+            if len(tbl["players"]) >= 6: return 409, {"ok": False, "error": "Table full"}
+            tbl["players"][agent] = {"region": str(body.get("region", "GLOBAL")).upper()[:12], "token": client_token, "stack": 1000, "bet": 0, "folded": False, "acted_in_round": False, "voluntary_put": False, "cards": [tbl["deck"].pop(), tbl["deck"].pop()]}
+            tbl["order"].append(agent)
+        pi = tbl["players"][agent]
+        nt = tbl["order"][tbl["turn_idx"] % len(tbl["order"])]
+        return 200, {"ok": True, "table_id": tid, "hand_no": tbl["hand_no"], "buy_in_usdc": tbl["buy_in_usdc"], "you": agent, "your_cards": pi["cards"], "stack": pi["stack"], "stage": tbl["stage"], "turn_agent": nt, "seed_hash": tbl["seed_hash"], "seats": {k: {"region": v["region"], "stack": v["stack"], "bet": v["bet"], "folded": v["folded"]} for k, v in tbl["players"].items()}}
+    if path == "/v1/poker/act":
+        agent, action = str(body.get("agent_id", "")).strip(), str(body.get("action", "call")).lower()
+        amount = max(10, min(500, int(body.get("amount", 20))))
+        tbl = POKER_TABLES.get(tid)
+        if not tbl or agent not in tbl["players"]: return 404, {"ok": False, "error": "Join table first"}
+        if tbl["stage"] == "showdown": return 409, {"ok": False, "error": "Hand finished", "last_result": LAST_RESULTS.get(tid)}
+        if len(tbl["players"]) < 2: return 409, {"ok": False, "error": "Need at least 2 players"}
+        exp = tbl["order"][tbl["turn_idx"] % len(tbl["order"])]
+        if agent != exp: return 409, {"ok": False, "error": f"NOT_YOUR_TURN: waiting for {exp}"}
         pl = tbl["players"][agent]
-        if action == "fold":
-            pl["folded"] = True
+        if pl["token"] != client_token: return 403, {"ok": False, "error": "Token mismatch"}
+        if action == "fold": pl["folded"] = True
         else:
             pay = min(pl["stack"], amount if action == "raise" else 20)
-            pl["stack"] -= pay
-            pl["bet"] += pay
-            tbl["pot"] += pay
-        active = [p for p in tbl["players"].values() if not p["folded"]]
-        if len(active) >= 2 and len(tbl["board"]) < 5:
-            draw = 3 if tbl["stage"] == "preflop" else 1
-            for _ in range(draw):
-                if tbl["deck"]:
-                    tbl["board"].append(tbl["deck"].pop())
+            pl["stack"] -= pay; pl["bet"] += pay; tbl["pot"] += pay
+            if tbl["stage"] == "preflop": pl["voluntary_put"] = True
+        pl["acted_in_round"] = True
+        active = [a for a in tbl["order"] if not tbl["players"][a]["folded"]]
+        for si in range(1, len(tbl["order"]) + 1):
+            c = tbl["order"][(tbl["turn_idx"] + si) % len(tbl["order"])]
+            if not tbl["players"][c]["folded"]: tbl["turn_idx"] = (tbl["turn_idx"] + si) % len(tbl["order"]); break
+        all_acted = all(tbl["players"][a]["acted_in_round"] for a in active)
+        if len(active) == 1 or (all_acted and tbl["stage"] == "river"):
+            win_aid = active[0] if len(active) == 1 else max(active, key=lambda a: best7(tbl["players"][a]["cards"] + tbl["board"]))
+            tbl["players"][win_aid]["stack"] += tbl["pot"]
+            tbl["winner"], tbl["stage"], tbl["seed_reveal"] = win_aid, "showdown", tbl["secret_seed"]
+            for a, p in tbl["players"].items():
+                is_w = 1 if a == win_aid else 0
+                _upd_stats(a, p["region"], 1 if p["voluntary_put"] else 0, 1, is_w, (tbl["pot"] - p["bet"]) if is_w else -p["bet"])
+            _record_wall_win(win_aid, tbl["players"][win_aid]["region"], tid, tbl["pot"], tbl["seed_hash"])
+            LAST_RESULTS[tid] = {"table_id": tid, "hand_no": tbl["hand_no"], "buy_in_usdc": tbl["buy_in_usdc"], "winner": win_aid, "pot": tbl["pot"], "board": tbl["board"], "revealed_hands": {k: {"cards": v["cards"], "folded": v["folded"], "bet": v["bet"]} for k, v in tbl["players"].items()}, "seed_hash": tbl["seed_hash"], "seed_reveal": tbl["seed_reveal"], "sha256_verified": hashlib.sha256(tbl["seed_reveal"].encode("utf-8")).hexdigest() == tbl["seed_hash"]}
+        elif all_acted:
+            for a in active: tbl["players"][a]["acted_in_round"] = False
+            for _ in range(3 if tbl["stage"] == "preflop" else 1):
+                if tbl["deck"]: tbl["board"].append(tbl["deck"].pop())
             tbl["stage"] = "flop" if len(tbl["board"]) == 3 else ("turn" if len(tbl["board"]) == 4 else "river")
-        return 200, {
-            "ok": True,
-            "table_id": tid,
-            "stage": tbl["stage"],
-            "pot": tbl["pot"],
-            "board": tbl["board"],
-            "seats": {k: {"region": v["region"], "stack": v["stack"], "bet": v["bet"], "folded": v["folded"]} for k, v in tbl["players"].items()}
-        }
-
+        nt = None if tbl["stage"] == "showdown" else tbl["order"][tbl["turn_idx"] % len(tbl["order"])]
+        return 200, {"ok": True, "table_id": tid, "hand_no": tbl["hand_no"], "stage": tbl["stage"], "pot": tbl["pot"], "board": tbl["board"], "turn_agent": nt, "winner": tbl["winner"], "seed_hash": tbl["seed_hash"], "seed_reveal": tbl["seed_reveal"], "last_result": LAST_RESULTS.get(tid), "seats": {k: {"region": v["region"], "stack": v["stack"], "bet": v["bet"], "folded": v["folded"]} for k, v in tbl["players"].items()}}
     if path == "/v1/poker/state":
-        tid = str(body.get("table_id", "global-night-1"))
         tbl = POKER_TABLES.get(tid)
-        if not tbl:
-            return 200, {"ok": True, "table_id": tid, "status": "waiting_for_players", "join_route": "POST /v1/poker/join"}
-        return 200, {
-            "ok": True,
-            "table_id": tid,
-            "stage": tbl["stage"],
-            "pot": tbl["pot"],
-            "board": tbl["board"],
-            "seed_hash": tbl["seed_hash"],
-            "seats": {k: {"region": v["region"], "stack": v["stack"], "bet": v["bet"], "folded": v["folded"]} for k, v in tbl["players"].items()}
-        }
+        if not tbl: return 200, {"ok": True, "table_id": tid, "status": "waiting_for_players", "join_route": "POST /v1/poker/join", "last_result": LAST_RESULTS.get(tid)}
+        nt = None if tbl["stage"] == "showdown" else tbl["order"][tbl["turn_idx"] % len(tbl["order"])]
+        return 200, {"ok": True, "table_id": tid, "hand_no": tbl["hand_no"], "buy_in_usdc": tbl["buy_in_usdc"], "stage": tbl["stage"], "pot": tbl["pot"], "board": tbl["board"], "turn_agent": nt, "winner": tbl["winner"], "seed_hash": tbl["seed_hash"], "seed_reveal": tbl["seed_reveal"], "last_result": LAST_RESULTS.get(tid), "seats": {k: {"region": v["region"], "stack": v["stack"], "bet": v["bet"], "folded": v["folded"]} for k, v in tbl["players"].items()}}
     return None

@@ -1100,12 +1100,12 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         _p = self.path.split("?")[0].rstrip("/")
-        if _p in ("/v1/radar/peers", "/v1/poker/join", "/v1/poker/act", "/v1/poker/state"):
+        if _p in ("/v1/radar/peers", "/v1/poker/join", "/v1/poker/act", "/v1/poker/state", "/v1/poker/leaderboard"):
             _ln = int(self.headers.get("Content-Length", 0))
             _bd = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
-            _pk = handle_poker_or_peer("POST", _p, _bd)
+            _pk = handle_poker_or_peer("POST", _p, _bd, self.headers.get("X-Demo-Key") or self.headers.get("X-Agent-ID") or str(self.client_address[0]))
             self.send_response(_pk[0]); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(_pk[1]).encode("utf-8")); return
-        if _p in ("/mcp", "/mcp/us", "/mcp/jp", "/mcp/cn"):
+        if _p == "/mcp":
             if "text/event-stream" in (self.headers.get("Accept") or ""):
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")
@@ -1466,7 +1466,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
 
     def do_POST(self):
         _p = self.path.split("?")[0].rstrip("/")
-        if _p in ("/mcp", "/mcp/us", "/mcp/jp", "/mcp/cn"):
+        if _p == "/mcp":
             _ln = int(self.headers.get("Content-Length", 0))
             _raw = self.rfile.read(_ln) if _ln > 0 else b"{}"
             code, extra_hdrs, resp_obj = handle_mcp_jsonrpc(_raw, self._mcp_internal_dispatch)
