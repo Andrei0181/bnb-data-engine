@@ -1,5 +1,7 @@
-from swarm_bot.mcp_streamable import load_canonical_tools
-from swarm_bot.mcp_streamable import handle_mcp_jsonrpc, build_a2a_agent_card, check_demo_rate_limit
+try:
+    from swarm_bot.mcp_streamable import handle_mcp_jsonrpc, build_a2a_agent_card, check_demo_rate_limit, load_canonical_tools
+except ImportError:
+    from mcp_streamable import handle_mcp_jsonrpc, build_a2a_agent_card, check_demo_rate_limit, load_canonical_tools
 import hashlib
 import re, html as _md_html
 def fetch_clean_markdown(target_url: str, max_chars: int = 12000) -> dict:
