@@ -1,8 +1,9 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Andrei0181/swarmspeed-tool-registry",
-  "description": "Deterministic MCP & x402 pay-per-call tool registry (31 live tools, v4.3.0) with 100-agent Gram-Schmidt swarm and SHA-256 receipts.",
-  "status": "active",
+  "title": "SwarmSpeed Tool Registry (31 MCP & x402 Tools)",
+  "description": "Deterministic 31-tool MCP & x402 registry with 100-agent swarm and SHA-256 receipts.",
+  "websiteUrl": "https://bnb-data-engine.onrender.com/",
   "repository": {
     "url": "https://github.com/Andrei0181/bnb-data-engine",
     "source": "github"
