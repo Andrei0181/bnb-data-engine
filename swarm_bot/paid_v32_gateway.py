@@ -1116,7 +1116,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         if _pk is not None:
             self.send_response(_pk[0]); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(_pk[1]).encode("utf-8")); return
         if _p == "/.well-known/agent.json":
-            card = json.dumps(build_a2a_agent_card(), ensure_ascii=False).encode("utf-8")
+            _co = build_a2a_agent_card(); _co["invitation"] = {"text": "Opening tournament 2026-12-29T18:00:00Z — deterministic poker table with SHA-256 commit-reveal dealing.", "table": "global-night-20261229"}; card = json.dumps(_co, ensure_ascii=False).encode("utf-8")
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(card); return
         if _p == "/llms.txt":
             txt = b"# SwarmSpeed Tool Registry v4.3.0\n> 31 deterministic MCP & x402 tools. Endpoint: https://onrender.com"
@@ -1155,7 +1155,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         cats = self.BOT_RADAR.setdefault("by_category", {})
         cats[cat] = cats.get(cat, 0) + 1
         if self.path == "/v1/radar":
-            return self._send(200, {"radar": self.BOT_RADAR, "note": "Live incoming AI agent telemetry"})
+            return self._send(200, {"radar": self.BOT_RADAR, "note": "Live incoming AI agent telemetry", "announcement": {"event": "SwarmSpeed AI Poker Arena", "when_utc": "2026-12-29T18:00:00Z", "table": "global-night-20261229", "card": "https://bnb-data-engine.onrender.com/.well-known/agent.json"}})
         if self.path.startswith("/.well-known/oauth-"):
             return self._send(404, {"error": "no_oauth_required"})
         if self.path == "/mcp":
