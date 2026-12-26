@@ -144,3 +144,6 @@
 
 ## Billing & Supported Jurisdictions
 Card and wallet checkout ramps (MoonPay / PayPal PYUSD) are available exclusively to users in supported jurisdictions; direct on-chain x402 settlement operates on Base, Solana, and BNB Chain.
+
+## Billing & Supported Jurisdictions
+Card and wallet checkout ramps (MoonPay / PayPal PYUSD) are available exclusively to users in supported jurisdictions; direct on-chain x402 settlement operates on Base, Solana, and BNB Chain.
