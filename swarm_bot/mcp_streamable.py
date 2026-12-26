@@ -21,6 +21,9 @@ def load_canonical_tools():
         raw_name = t.get("name") or t.get("tool") or t.get("id") or ""
         if not raw_name or raw_name == "tool":
             raw_name = "swarmspeed_" + route.strip("/").replace("/", "_").replace("-", "_")
+        mth = (t.get("method") or "").lower()
+        if mth == "post" and raw_name.endswith("_wall"):
+            raw_name += "_register"
         name = raw_name
         price = str(t.get("price_usdc") or t.get("price") or "0.00")
         desc = (t.get("description") or f"Deterministic tool {name}").strip()
