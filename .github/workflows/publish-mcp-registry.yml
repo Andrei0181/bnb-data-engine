@@ -1,0 +1,21 @@
+name: Publish to Official MCP Registry
+on:
+  push:
+    branches: [main]
+    paths: ["server.json", ".github/workflows/publish-mcp-registry.yml"]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mcp-publisher and publish
+        run: |
+          curl -fsSL https://github.com | tar -xz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
