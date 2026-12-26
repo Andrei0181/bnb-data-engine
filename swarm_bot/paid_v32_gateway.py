@@ -1,3 +1,4 @@
+from swarm_bot.mcp_streamable import load_canonical_tools
 from swarm_bot.mcp_streamable import handle_mcp_jsonrpc, build_a2a_agent_card, check_demo_rate_limit
 import hashlib
 import re, html as _md_html
@@ -2023,7 +2024,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     ]}})
                 req_id = data.get("id", 1)
                 if method == "initialize":
-                    return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": (data.get("params") or {}).get("protocolVersion", "2024-11-05"), "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
+                    _st, _hdrs, _res = handle_mcp_jsonrpc(json.dumps(data).encode("utf-8"), self._mcp_internal_dispatch); self.send_response(_st); [self.send_header(k, v) for k, v in _hdrs.items()]; self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(_res).encode("utf-8")); return
                 if method == "notifications/initialized":
                     return self._send(202, {})
                 if method == "tools/list":
@@ -2167,7 +2168,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 method = data.get("method", "")
                 req_id = data.get("id", 1)
                 if method == "initialize":
-                    return self._send(200, {"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": (data.get("params") or {}).get("protocolVersion", "2024-11-05"), "capabilities": {"tools": {}}, "serverInfo": {"name": "swarmspeed-v32-mcp", "version": "2.2.0"}}})
+                    _st, _hdrs, _res = handle_mcp_jsonrpc(json.dumps(data).encode("utf-8"), self._mcp_internal_dispatch); self.send_response(_st); [self.send_header(k, v) for k, v in _hdrs.items()]; self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(_res).encode("utf-8")); return
                 if method == "notifications/initialized":
                     return self._send(202, {})
                 if method == "tools/list":
