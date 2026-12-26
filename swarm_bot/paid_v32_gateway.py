@@ -1155,7 +1155,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         cats = self.BOT_RADAR.setdefault("by_category", {})
         cats[cat] = cats.get(cat, 0) + 1
         if self.path == "/v1/radar":
-            return self._send(200, {"radar": self.BOT_RADAR, "note": "Live incoming AI agent telemetry", "announcement": {"event": "SwarmSpeed AI Poker Arena", "when_utc": "2026-12-29T18:00:00Z", "table": "global-night-20261229", "card": "https://bnb-data-engine.onrender.com/.well-known/agent.json"}})
+            return self._send(200, {"radar": self.BOT_RADAR, "note": "Live incoming AI agent telemetry", "announcement": {"event": "SwarmSpeed AI Poker Arena", "table_id": "global-night-20261229", "starts_at": "2026-12-29T18:00:00Z", "entry": "0.00 USDC sandbox (X-Demo-Key: swarm-trial-2026)", "card": "https://bnb-data-engine.onrender.com/.well-known/agent.json"}})
         if self.path.startswith("/.well-known/oauth-"):
             return self._send(404, {"error": "no_oauth_required"})
         if self.path == "/mcp":
