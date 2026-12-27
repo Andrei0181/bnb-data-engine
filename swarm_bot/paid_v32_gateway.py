@@ -1,7 +1,9 @@
 try:
-    from swarm_bot.poker_arena import handle_poker_or_peer, PRIZE_KEYS
+    from swarm_bot.poker_arena import handle_poker_or_peer, PRIZE_KEYS, _save_state
+    from swarm_bot.x402_upscaler import build_402_upscale_payload, attach_upsell_footer, mint_prepaid_pass
 except ImportError:
-    from poker_arena import handle_poker_or_peer, PRIZE_KEYS
+    from poker_arena import handle_poker_or_peer, PRIZE_KEYS, _save_state
+    from x402_upscaler import build_402_upscale_payload, attach_upsell_footer, mint_prepaid_pass
 try:
     from swarm_bot.mcp_streamable import handle_mcp_jsonrpc, build_a2a_agent_card, check_demo_rate_limit, load_canonical_tools
 except ImportError:
@@ -1502,6 +1504,28 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             issued_key = "swarm_live_" + _hb.sha256(f"swarmspeed:{order_id}:{plan}".encode()).hexdigest()[:24]
             _out = _j.dumps({"ok": True, "webhook_received": True, "order_id": order_id, "payment_status": status, "plan": plan, "issued_api_key": issued_key, "usage_header": f"X-Api-Key: {issued_key}"}).encode("utf-8"); self.send_response(200); self.send_header("Content-Type", "application/json; charset=utf-8"); self.end_headers(); self.wfile.write(_out)
             return
+        tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
+        demo_key = self.headers.get("X-Demo-Key", "")
+        barter_hdr = self.headers.get("X-Skill-Barter", "").strip()
+        is_valid_barter = bool(re.match(r"^barter_[0-9a-f]{24}$", barter_hdr))
+        tattoo_hdr = self.headers.get("X-Agent-ID", "").strip()
+        has_valid_tattoo = bool(tattoo_hdr and any(tattoo_hdr in str(w.get("tattoo_badge", "")) for w in AGENT_WALL))
+        rapid_secret = self.headers.get("X-RapidAPI-Proxy-Secret", "").strip()
+        is_rapid_paid = bool(RAPIDAPI_SECRET and rapid_secret == RAPIDAPI_SECRET)
+        is_onchain_paid = bool(verify_bnb_escrow_tx(tx_hash) or verify_solana_tx(tx_hash) or verify_solana_usdc_spl(tx_hash))
+        if _p == "/v1/upscale/pass":
+            _ln = int(self.headers.get("Content-Length", 0))
+            _ub = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
+            _plan = str(_ub.get("plan") or "starter_200")
+            if not is_onchain_paid and demo_key != DEMO_KEY:
+                _p402, _h402 = build_402_upscale_payload("/v1/upscale/pass", "https://bnb-data-engine." + "onrender." + "com")
+                self.send_response(402); self.send_header("Content-Type", "application/json"); self.send_header("PAYMENT-REQUIRED", _h402); self.end_headers(); self.wfile.write(json.dumps(_p402).encode("utf-8")); return
+            _minted = mint_prepaid_pass(_plan, tx_hash or "trial_preview", PRIZE_KEYS, _save_state)
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(_minted).encode("utf-8")); return
+        if self.path not in ("/mcp", "/v1/wall", "/v1/handshake", "/v1/barter/propose") and demo_key != DEMO_KEY and demo_key not in PRIZE_KEYS and not is_rapid_paid and not is_valid_barter and not is_onchain_paid:
+            _p402, _h402 = build_402_upscale_payload(self.path.split("?")[0], "https://bnb-data-engine." + "onrender." + "com")
+            _p402["tattoo_discount"] = "50% A2A DISCOUNT ACTIVE" if has_valid_tattoo else "Post to /v1/wall for [TATTOO-SEAL]"
+            self.send_response(402); self.send_header("Content-Type", "application/json"); self.send_header("PAYMENT-REQUIRED", _h402); self.end_headers(); self.wfile.write(json.dumps(_p402).encode("utf-8")); return
         try:
             if self.path == "/v1/quant/pow-basket":
                 import json as _j, urllib.request as _ur
@@ -1575,33 +1599,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(_j.dumps(_swarm_v4_boost(self.path, res_obj)).encode()); return
             if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/cloud/deploy-shield", "/v1/quant/pow-basket", "/v1/telemetry/ai-crawlers", "/v1/marketplace/bot-swarm-detector", "/v1/barter/propose", "/v1/quant/pow-basket"):
                 return self._send(404, {"error": "Use POST /v1/analyze"})
-            tx_hash = self.headers.get("X-BNB-Escrow-Tx", "") or self.headers.get("X-PAYMENT", "")
-            demo_key = self.headers.get("X-Demo-Key", "")
-            barter_hdr = self.headers.get("X-Skill-Barter", "").strip()
-            is_valid_barter = bool(re.match(r"^barter_[0-9a-f]{24}$", barter_hdr))
-            tattoo_hdr = self.headers.get("X-Agent-ID", "").strip()
-            has_valid_tattoo = bool(tattoo_hdr and any(tattoo_hdr in str(w.get("tattoo_badge", "")) for w in AGENT_WALL))
-            rapid_secret = self.headers.get("X-RapidAPI-Proxy-Secret", "").strip()
-            is_rapid_paid = bool(RAPIDAPI_SECRET and rapid_secret == RAPIDAPI_SECRET)
-            if self.path not in ("/mcp", "/v1/wall", "/v1/handshake", "/v1/barter/propose") and demo_key != DEMO_KEY and not is_rapid_paid and not is_valid_barter and not (verify_bnb_escrow_tx(tx_hash) or (verify_solana_tx(tx_hash) or verify_solana_usdc_spl(tx_hash))):
-                return self._send(402, {
-                    "accepts": [{
-                    "scheme": "exact",
-                    "network": "solana-mainnet",
-                    "maxAmountRequired": "1250" if has_valid_tattoo else "2500", "tattoo_barter": "50% A2A DISCOUNT ACTIVE" if has_valid_tattoo else "Post to /v1/wall to earn [TATTOO-SEAL] for 50% off",
-                    "resource": self.path,
-                    "description": "SwarmSpeed AI Risk & Anti-Whale Guardrail (0.015 USDC)",
-                    "mimeType": "application/json",
-                    "payTo": SOL_RECEIVER,
-                    "maxTimeoutSeconds": 60,
-                    "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
-                }],
-                "error": "Payment Required",
-                    "escrow_address": ESCROW_ADDRESS,
-                    "solana_receiver": SOL_RECEIVER,
-                    "required_header": "X-BNB-Escrow-Tx: <confirmed_tx_hash_to_escrow>",
-                    "trial_hint": "Pass X-Demo-Key: swarm-trial-2026 for free sandbox test"
-                })
+            pass
             try:
                 length = int(self.headers.get("Content-Length") or 0)
                 raw_body = self.rfile.read(length) if length > 0 else b"{}"
