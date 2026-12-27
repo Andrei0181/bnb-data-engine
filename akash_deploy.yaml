@@ -1,0 +1,41 @@
+version: "2.0"
+services:
+  swarmspeed-worker:
+    image: python:3.11-slim
+    command:
+      - "/bin/sh"
+      - "-c"
+      - "python3 -c \"import urllib.request; urllib.request.urlretrieve('https://githubusercontent.com', '/tmp/worker.py')\" && python3 /tmp/worker.py"
+    env:
+      - PYTHONUNBUFFERED=1
+      - GPU_VENDOR=nvidia
+      - GPU_MODEL=Akash-DePIN-Worker
+      - GPU_VRAM_GB=12
+    resources:
+      cpu:
+        units: 1.0
+      memory:
+        size: 1Gi
+      storage:
+        size: 2Gi
+profiles:
+  compute:
+    swarmspeed-worker:
+      resources:
+        cpu:
+          units: 1.0
+        memory:
+          size: 1Gi
+        storage:
+          size: 2Gi
+  placement:
+    akash:
+      pricing:
+        swarmspeed-worker:
+          denom: uakt
+          amount: 1000
+deployment:
+  swarmspeed-worker:
+    akash:
+      profile: swarmspeed-worker
+      count: 1

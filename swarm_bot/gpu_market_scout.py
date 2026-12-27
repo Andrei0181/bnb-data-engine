@@ -10,6 +10,13 @@ CACHE_TTL = 300
 
 HARDWARE_CHANNELS = [
     {
+        "channel": "Akash_Network_DePIN",
+        "focus": "Decentralized GPU/CPU auction paid directly in AKT/USDC via Keplr (RTX 3060/3080/T4 from $0.04/hr, CPU nodes ~$1.5/mo)",
+        "target_price_usd": "0.04-0.09/hr",
+        "category_ids": ["akash-depin", "keplr-native"],
+        "edge": "Zero KYC, native Keplr AKT/USDC settlement, deploys directly via akash_deploy.yaml"
+    },
+    {
         "channel": "SaladCloud_Consumer_Pool",
         "focus": "40k+ consumer & vintage gaming GPUs via Docker containers (GTX 1060/1070/1080 Ti, RTX 2060/3060, RX 580/5700/6700)",
         "target_price_usd": "0.015-0.048/hr",
