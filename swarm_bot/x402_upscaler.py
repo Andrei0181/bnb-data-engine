@@ -18,6 +18,7 @@ TOOL_TIERS = {
     "/v1/marketplace/bot-swarm-detector": ("25000", "0.025", ["ok", "sniper_audit", "swarm_v4_engine"]),
     "/v1/quant/pow-basket": ("35000", "0.035", ["ok", "engine", "basket", "swarm_v4_engine"]),
     "/v1/gpu/vintage-attest": ("25000", "0.025", ["ok", "attestation_type", "vintage_proof_sha256", "swarm_v4_engine"]),
+    "/v1/gpu/infer": ("20000", "0.02", ["ok", "job_id", "output", "swarm_v4_engine"]),
 }
 
 PASS_PLANS = {

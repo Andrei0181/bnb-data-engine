@@ -10,6 +10,13 @@ CACHE_TTL = 300
 
 HARDWARE_CHANNELS = [
     {
+        "channel": "SaladCloud_Consumer_Pool",
+        "focus": "40k+ consumer & vintage gaming GPUs via Docker containers (GTX 1060/1070/1080 Ti, RTX 2060/3060, RX 580/5700/6700)",
+        "target_price_usd": "0.015-0.048/hr",
+        "category_ids": ["salad-cloud", "consumer-vintage"],
+        "edge": "Lowest hourly spot rates ($0.015/hr); outbound worker container (Dockerfile.gpu-worker) needs zero open ports"
+    },
+    {
         "channel": "eBay_US_EU_ITAD",
         "focus": "Server & workstation liquidations (Tesla P40 24GB, P100 16GB, Titan Xp, CMP 90HX, bulk 5-20x lots)",
         "target_price_usd": "120-260",

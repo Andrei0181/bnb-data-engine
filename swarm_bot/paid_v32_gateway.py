@@ -1,12 +1,12 @@
 try:
     from swarm_bot.poker_arena import handle_poker_or_peer, PRIZE_KEYS, _save_state
     from swarm_bot.x402_upscaler import build_402_upscale_payload, attach_upsell_footer, mint_prepaid_pass
-    from swarm_bot.gpu_arbitrage_router import register_gpu_worker, get_gpu_pools_summary, build_vintage_attestation
+    from swarm_bot.gpu_arbitrage_router import register_gpu_worker, get_gpu_pools_summary, build_vintage_attestation, enqueue_and_wait_gpu_job, pull_next_gpu_job, submit_gpu_job_result
     from swarm_bot.gpu_market_scout import get_live_gpu_spots
 except ImportError:
     from poker_arena import handle_poker_or_peer, PRIZE_KEYS, _save_state
     from x402_upscaler import build_402_upscale_payload, attach_upsell_footer, mint_prepaid_pass
-    from gpu_arbitrage_router import register_gpu_worker, get_gpu_pools_summary, build_vintage_attestation
+    from gpu_arbitrage_router import register_gpu_worker, get_gpu_pools_summary, build_vintage_attestation, enqueue_and_wait_gpu_job, pull_next_gpu_job, submit_gpu_job_result
     from gpu_market_scout import get_live_gpu_spots
 try:
     from swarm_bot.mcp_streamable import handle_mcp_jsonrpc, build_a2a_agent_card, check_demo_rate_limit, load_canonical_tools
@@ -1525,6 +1525,14 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         rapid_secret = self.headers.get("X-RapidAPI-Proxy-Secret", "").strip()
         is_rapid_paid = bool(RAPIDAPI_SECRET and rapid_secret == RAPIDAPI_SECRET)
         is_onchain_paid = bool(verify_bnb_escrow_tx(tx_hash) or verify_solana_tx(tx_hash) or verify_solana_usdc_spl(tx_hash))
+        if _p == "/v1/gpu/pull-job":
+            _ln = int(self.headers.get("Content-Length", 0))
+            _jb = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(pull_next_gpu_job(_jb)).encode("utf-8")); return
+        if _p == "/v1/gpu/submit-job":
+            _ln = int(self.headers.get("Content-Length", 0))
+            _sb = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(submit_gpu_job_result(_sb)).encode("utf-8")); return
         if _p == "/v1/gpu/register":
             _ln = int(self.headers.get("Content-Length", 0))
             _gb = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
@@ -1543,6 +1551,11 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             _p402["tattoo_discount"] = "50% A2A DISCOUNT ACTIVE" if has_valid_tattoo else "Post to /v1/wall for [TATTOO-SEAL]"
             self.send_response(402); self.send_header("Content-Type", "application/json"); self.send_header("PAYMENT-REQUIRED", _h402); self.end_headers(); self.wfile.write(json.dumps(_p402).encode("utf-8")); return
         try:
+            if _p == "/v1/gpu/infer":
+                _ln = int(self.headers.get("Content-Length", 0))
+                _ib = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
+                _ir = _swarm_v4_boost(_p, enqueue_and_wait_gpu_job(_ib))
+                self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(_ir).encode("utf-8")); return
             if _p == "/v1/gpu/vintage-attest":
                 _ln = int(self.headers.get("Content-Length", 0))
                 _vb = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
