@@ -5,17 +5,18 @@ BASE_PAYTO = os.getenv("X402_BASE_PAYTO", "0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cf
 SOL_PAYTO = os.getenv("X402_SOL_PAYTO", "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i")
 
 TOOL_TIERS = {
-    "/v1/markdown": ("10000", "0.01", ["ok", "markdown", "chars"]),
-    "/v1/sanitize": ("10000", "0.01", ["ok", "clean", "removed_patterns"]),
-    "/v1/security/headers": ("10000", "0.01", ["ok", "score", "missing_headers"]),
-    "/v1/security/internetdb": ("10000", "0.01", ["ok", "ip", "ports", "vulns"]),
-    "/v1/polymarket/kelly": ("15000", "0.015", ["ok", "kelly_fraction", "edge"]),
-    "/v1/analyze": ("15000", "0.015", ["ok", "wash_score", "verdict"]),
-    "/v1/arbitrage": ("15000", "0.015", ["ok", "spread_pct", "net_profit"]),
-    "/v1/trading/guardian": ("15000", "0.015", ["ok", "risk_level", "action"]),
-    "/v1/bundle/scout": ("35000", "0.035", ["ok", "bundle", "savings_pct"]),
-    "/v1/industrial/rfq-audit": ("50000", "0.05", ["ok", "audit", "flags"]),
-    "/v1/marketplace/bot-swarm-detector": ("25000", "0.025", ["ok", "bot_ratio", "verdict"]),
+    "/v1/markdown": ("10000", "0.01", ["url", "markdown", "tokens_saved_pct", "swarm_v4_engine"]),
+    "/v1/sanitize": ("10000", "0.01", ["ok", "sanitized", "valid_json", "swarm_v4_engine"]),
+    "/v1/security/headers": ("10000", "0.01", ["swarm_v4_engine"]),
+    "/v1/security/internetdb": ("10000", "0.01", ["swarm_v4_engine"]),
+    "/v1/polymarket/kelly": ("15000", "0.015", ["engine", "sizing", "telemetry", "swarm_v4_engine"]),
+    "/v1/analyze": ("15000", "0.015", ["swarm_v4_engine"]),
+    "/v1/arbitrage": ("15000", "0.015", ["engine", "count", "results", "swarm_v4_engine"]),
+    "/v1/trading/guardian": ("15000", "0.015", ["swarm_v4_engine"]),
+    "/v1/bundle/scout": ("35000", "0.035", ["swarm_v4_engine"]),
+    "/v1/industrial/rfq-audit": ("50000", "0.05", ["ok", "detected_category", "verdict", "swarm_v4_engine"]),
+    "/v1/marketplace/bot-swarm-detector": ("25000", "0.025", ["ok", "sniper_audit", "swarm_v4_engine"]),
+    "/v1/quant/pow-basket": ("35000", "0.035", ["ok", "engine", "basket", "swarm_v4_engine"]),
 }
 
 PASS_PLANS = {
@@ -24,7 +25,7 @@ PASS_PLANS = {
 }
 
 def build_402_upscale_payload(route: str, base_url: str):
-    atomic, usd, out_keys = TOOL_TIERS.get(route, ("15000", "0.015", ["ok", "result"]))
+    atomic, usd, out_keys = TOOL_TIERS.get(route, ("15000", "0.015", ["swarm_v4_engine"]))
     resource_url = base_url.rstrip("/") + route
     schema = {
         "input": {"type": "http", "method": "POST", "bodyType": "json"},
