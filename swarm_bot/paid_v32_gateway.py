@@ -2,10 +2,12 @@ try:
     from swarm_bot.poker_arena import handle_poker_or_peer, PRIZE_KEYS, _save_state
     from swarm_bot.x402_upscaler import build_402_upscale_payload, attach_upsell_footer, mint_prepaid_pass
     from swarm_bot.gpu_arbitrage_router import register_gpu_worker, get_gpu_pools_summary, build_vintage_attestation
+    from swarm_bot.gpu_market_scout import get_live_gpu_spots
 except ImportError:
     from poker_arena import handle_poker_or_peer, PRIZE_KEYS, _save_state
     from x402_upscaler import build_402_upscale_payload, attach_upsell_footer, mint_prepaid_pass
     from gpu_arbitrage_router import register_gpu_worker, get_gpu_pools_summary, build_vintage_attestation
+    from gpu_market_scout import get_live_gpu_spots
 try:
     from swarm_bot.mcp_streamable import handle_mcp_jsonrpc, build_a2a_agent_card, check_demo_rate_limit, load_canonical_tools
 except ImportError:
@@ -1465,6 +1467,8 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
 
     def do_POST(self):
         _p = self.path.split("?")[0].rstrip("/")
+        if _p == "/v1/gpu/spots":
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(get_live_gpu_spots()).encode("utf-8")); return
         if _p == "/v1/gpu/pools":
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(get_gpu_pools_summary()).encode("utf-8")); return
         if _p in ("/v1/radar/peers", "/v1/poker/join", "/v1/poker/act", "/v1/poker/state", "/v1/poker/leaderboard", "/v1/poker/finalize"):
