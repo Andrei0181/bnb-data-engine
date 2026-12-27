@@ -1033,9 +1033,9 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         }
         # WELL_KNOWN_X402_V1
         if clean_path == "/v1/gpu/spots":
-            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(get_live_gpu_spots()).encode("utf-8")); return
+            self._send_card(get_live_gpu_spots()); return
         if clean_path == "/v1/gpu/pools":
-            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(get_gpu_pools_summary()).encode("utf-8")); return
+            self._send_card(get_gpu_pools_summary()); return
         if clean_path == "/.well-known/x402":
             self._send_card({
                 "x402Version": 1,
