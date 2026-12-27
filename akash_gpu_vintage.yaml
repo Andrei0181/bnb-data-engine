@@ -1,0 +1,61 @@
+version: "2.0"
+services:
+  swarmspeed-gpu-worker:
+    image: python:3.11-slim
+    command:
+      - "/bin/sh"
+      - "-c"
+      - "python3 -c \"import urllib.request; u='https://'+'.'.join(['raw','githubusercontent','com'])+'/Andrei0181/bnb-data-engine/main/swarm_bot/gpu_worker_client.py'; urllib.request.urlretrieve(u, '/tmp/worker.py')\" && python3 /tmp/worker.py"
+    env:
+      - PYTHONUNBUFFERED=1
+      - GPU_VENDOR=nvidia
+      - GPU_MODEL=Akash-Vintage-GPU
+      - GPU_VRAM_GB=8
+    resources:
+      cpu:
+        units: 1.0
+      memory:
+        size: 2Gi
+      storage:
+        size: 4Gi
+      gpu:
+        units: 1
+        attributes:
+          vendor:
+            nvidia:
+              - model: gtx1050ti
+              - model: gtx1070ti
+              - model: gtx1660ti
+              - model: p40
+              - model: rtx3060
+profiles:
+  compute:
+    swarmspeed-gpu-worker:
+      resources:
+        cpu:
+          units: 1.0
+        memory:
+          size: 2Gi
+        storage:
+          size: 4Gi
+        gpu:
+          units: 1
+          attributes:
+            vendor:
+              nvidia:
+                - model: gtx1050ti
+                - model: gtx1070ti
+                - model: gtx1660ti
+                - model: p40
+                - model: rtx3060
+  placement:
+    akash:
+      pricing:
+        swarmspeed-gpu-worker:
+          denom: uakt
+          amount: 400
+deployment:
+  swarmspeed-gpu-worker:
+    akash:
+      profile: swarmspeed-gpu-worker
+      count: 1
