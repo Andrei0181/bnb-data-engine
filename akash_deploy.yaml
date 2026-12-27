@@ -5,7 +5,7 @@ services:
     command:
       - "/bin/sh"
       - "-c"
-      - "python3 -c \"import urllib.request; urllib.request.urlretrieve('https://githubusercontent.com', '/tmp/worker.py')\" && python3 /tmp/worker.py"
+      - "python3 -c \"import urllib.request; urllib.request.urlretrieve('https://raw.githubusercontent.com/Andrei0181/bnb-data-engine/main/swarm_bot/gpu_worker_client.py', '/tmp/worker.py')\" && python3 /tmp/worker.py"
     env:
       - PYTHONUNBUFFERED=1
       - GPU_VENDOR=nvidia
