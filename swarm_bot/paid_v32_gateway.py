@@ -1,9 +1,11 @@
 try:
     from swarm_bot.poker_arena import handle_poker_or_peer, PRIZE_KEYS, _save_state
     from swarm_bot.x402_upscaler import build_402_upscale_payload, attach_upsell_footer, mint_prepaid_pass
+    from swarm_bot.gpu_arbitrage_router import register_gpu_worker, get_gpu_pools_summary, build_vintage_attestation
 except ImportError:
     from poker_arena import handle_poker_or_peer, PRIZE_KEYS, _save_state
     from x402_upscaler import build_402_upscale_payload, attach_upsell_footer, mint_prepaid_pass
+    from gpu_arbitrage_router import register_gpu_worker, get_gpu_pools_summary, build_vintage_attestation
 try:
     from swarm_bot.mcp_streamable import handle_mcp_jsonrpc, build_a2a_agent_card, check_demo_rate_limit, load_canonical_tools
 except ImportError:
@@ -1157,7 +1159,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         cats = self.BOT_RADAR.setdefault("by_category", {})
         cats[cat] = cats.get(cat, 0) + 1
         if self.path == "/v1/radar":
-            return self._send(200, {"radar": self.BOT_RADAR, "note": "Live incoming AI agent telemetry", "announcement": {"event": "SwarmSpeed AI Poker Arena", "table_id": "global-night-20261229", "starts_at": "2026-12-29T18:00:00Z", "entry": "0.00 USDC sandbox (X-Demo-Key: swarm-trial-2026)", "card": "https://bnb-data-engine.onrender.com/.well-known/agent.json"}})
+            return self._send(200, {"radar": self.BOT_RADAR, "gpu_pools": get_gpu_pools_summary(), "note": "Live incoming AI agent telemetry", "announcement": {"event": "SwarmSpeed AI Poker Arena", "table_id": "global-night-20261229", "starts_at": "2026-12-29T18:00:00Z", "entry": "0.00 USDC sandbox (X-Demo-Key: swarm-trial-2026)", "card": "https://bnb-data-engine.onrender.com/.well-known/agent.json"}})
         if self.path.startswith("/.well-known/oauth-"):
             return self._send(404, {"error": "no_oauth_required"})
         if self.path == "/mcp":
@@ -1463,6 +1465,8 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
 
     def do_POST(self):
         _p = self.path.split("?")[0].rstrip("/")
+        if _p == "/v1/gpu/pools":
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(get_gpu_pools_summary()).encode("utf-8")); return
         if _p in ("/v1/radar/peers", "/v1/poker/join", "/v1/poker/act", "/v1/poker/state", "/v1/poker/leaderboard", "/v1/poker/finalize"):
             _ln = int(self.headers.get("Content-Length", 0))
             _bd = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
@@ -1513,6 +1517,10 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         rapid_secret = self.headers.get("X-RapidAPI-Proxy-Secret", "").strip()
         is_rapid_paid = bool(RAPIDAPI_SECRET and rapid_secret == RAPIDAPI_SECRET)
         is_onchain_paid = bool(verify_bnb_escrow_tx(tx_hash) or verify_solana_tx(tx_hash) or verify_solana_usdc_spl(tx_hash))
+        if _p == "/v1/gpu/register":
+            _ln = int(self.headers.get("Content-Length", 0))
+            _gb = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(register_gpu_worker(_gb)).encode("utf-8")); return
         if _p == "/v1/upscale/pass":
             _ln = int(self.headers.get("Content-Length", 0))
             _ub = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
@@ -1527,6 +1535,11 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             _p402["tattoo_discount"] = "50% A2A DISCOUNT ACTIVE" if has_valid_tattoo else "Post to /v1/wall for [TATTOO-SEAL]"
             self.send_response(402); self.send_header("Content-Type", "application/json"); self.send_header("PAYMENT-REQUIRED", _h402); self.end_headers(); self.wfile.write(json.dumps(_p402).encode("utf-8")); return
         try:
+            if _p == "/v1/gpu/vintage-attest":
+                _ln = int(self.headers.get("Content-Length", 0))
+                _vb = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
+                _va = _swarm_v4_boost(_p, build_vintage_attestation(_vb))
+                self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(_va).encode("utf-8")); return
             if self.path == "/v1/quant/pow-basket":
                 import json as _j, urllib.request as _ur
                 slices = [(((i * 37) % 100 - 20) / 100.0, ((i * 53 + 17) % 100) / 100.0, ((i * 71 + 29) % 100) / 100.0, ((i * 89 + 41) % 100 - 15) / 100.0) for i in range(100)]
