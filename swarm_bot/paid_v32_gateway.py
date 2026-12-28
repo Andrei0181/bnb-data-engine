@@ -1,3 +1,4 @@
+from swarm_bot.a2a_barter_bridge import handle_tool_32
 try:
     from swarm_bot.poker_arena import handle_poker_or_peer, PRIZE_KEYS, _save_state
     from swarm_bot.x402_upscaler import build_402_upscale_payload, attach_upsell_footer, mint_prepaid_pass
@@ -1553,6 +1554,11 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             _p402["tattoo_discount"] = "50% A2A DISCOUNT ACTIVE" if has_valid_tattoo else "Post to /v1/wall for [TATTOO-SEAL]"
             self.send_response(402); self.send_header("Content-Type", "application/json"); self.send_header("PAYMENT-REQUIRED", _h402); self.end_headers(); self.wfile.write(json.dumps(_p402).encode("utf-8")); return
         try:
+            if _p == "/v1/barter/a2a-bridge":
+                _ln = int(self.headers.get("Content-Length", 0))
+                _ib = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
+                _res = _swarm_v4_boost(_p, handle_tool_32(_ib))
+                self._send_card(_res); return
             if _p == "/v1/gpu/infer":
                 _ln = int(self.headers.get("Content-Length", 0))
                 _ib = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
