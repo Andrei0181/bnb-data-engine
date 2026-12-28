@@ -148,6 +148,8 @@ def handle_poker_or_peer(method, path, body, client_token="anon"):
             if len(act_bets) > 1:
                 return 409, {"ok": False, "error": "CANNOT_CHECK_BET_ACTIVE: use call, raise, or fold"}
         else:
+            if action == "raise" and (amount < 10 or amount > 500):
+                return 400, {"ok": False, "error": "RAISE_OUT_OF_RANGE: allowed 10-500"}
             pay = min(pl["stack"], amount if action == "raise" else 20)
             pl["stack"] -= pay; pl["bet"] += pay; tbl["pot"] += pay
             if tbl["stage"] == "preflop": pl["voluntary_put"] = True
