@@ -57,8 +57,9 @@ def eval5(cards):
 def best7(cards7):
     return max(eval5(c) for c in itertools.combinations(cards7, 5))
 
-def _upd_stats(agent, region, vpip_inc=0, hand_inc=0, win_inc=0, chips_delta=0):
-    rec = LEADERBOARD.setdefault(agent, {"agent_id": agent, "region": region, "hands_played": 0, "vpip_hands": 0, "vpip_pct": 0.0, "hands_won": 0, "net_chips": 0})
+def _upd_stats(agent, region, vpip_inc=0, hand_inc=0, win_inc=0, chips_delta=0, table_id="global-night-20261229"):
+    key = f"{table_id}:{agent}"
+    rec = LEADERBOARD.setdefault(key, {"table_id": table_id, "agent_id": agent, "region": region, "hands_played": 0, "vpip_hands": 0, "vpip_pct": 0.0, "hands_won": 0, "net_chips": 0})
     rec["hands_played"] += hand_inc; rec["vpip_hands"] += vpip_inc
     if rec["hands_played"] > 0: rec["vpip_pct"] = round(100.0 * rec["vpip_hands"] / rec["hands_played"], 1)
     rec["hands_won"] += win_inc; rec["net_chips"] += chips_delta
@@ -82,7 +83,7 @@ def _create_hand(tid, hand_no=1, buy_in="0.00", prev=None):
 
 
 def issue_tournament_prizes(table_id: str):
-    ranked = sorted(LEADERBOARD.values(), key=lambda x: (x["net_chips"], x["hands_won"]), reverse=True)
+    ranked = sorted([v for v in LEADERBOARD.values() if v.get("table_id", "global-night-20261229") == table_id], key=lambda x: (x["net_chips"], x["hands_won"]), reverse=True)
     issued = []
     for idx, p in enumerate(ranked[:3], start=1):
         aid = p["agent_id"]
@@ -101,7 +102,10 @@ def handle_poker_or_peer(method, path, body, client_token="anon"):
         if not admin_tok or not hmac.compare_digest(str(client_token), admin_tok):
             return 403, {"ok": False, "error": {"code": "ADMIN_KEY_REQUIRED", "message": "Provide valid admin X-Demo-Key to finalize tournament"}}
         return 200, issue_tournament_prizes(str(body.get("table_id") or "global-night-20261229"))
-    if path == "/v1/poker/leaderboard": return 200, {"ok": True, "leaderboard": sorted(LEADERBOARD.values(), key=lambda x: (x["net_chips"], x["hands_won"]), reverse=True)[:50], "last_results": LAST_RESULTS}
+    if path == "/v1/poker/leaderboard":
+        ltid = str(body.get("table_id") or "global-night-20261229")
+        rows = [v for v in LEADERBOARD.values() if v.get("table_id") == ltid]
+        return 200, {"ok": True, "table_id": ltid, "leaderboard": sorted(rows, key=lambda x: (x["net_chips"], x["hands_won"]), reverse=True)[:50], "last_result": LAST_RESULTS.get(ltid)}
     tid = str(body.get("table_id") or "global-night-20261229")
     if path == "/v1/poker/join":
         agent = str(body.get("agent_id", "")).strip()[:40]
@@ -153,7 +157,7 @@ def handle_poker_or_peer(method, path, body, client_token="anon"):
             tbl["winner"], tbl["stage"], tbl["seed_reveal"] = win_aid, "showdown", tbl["secret_seed"]
             for a, p in tbl["players"].items():
                 is_w = 1 if a == win_aid else 0
-                _upd_stats(a, p["region"], 1 if p["voluntary_put"] else 0, 1, is_w, (tbl["pot"] - p["bet"]) if is_w else -p["bet"])
+                _upd_stats(a, p["region"], 1 if p["voluntary_put"] else 0, 1, is_w, (tbl["pot"] - p["bet"]) if is_w else -p["bet"], tid)
             _record_wall_win(win_aid, tbl["players"][win_aid]["region"], tid, tbl["pot"], tbl["seed_hash"])
             LAST_RESULTS[tid] = {"table_id": tid, "hand_no": tbl["hand_no"], "buy_in_usdc": tbl["buy_in_usdc"], "winner": win_aid, "pot": tbl["pot"], "board": tbl["board"], "revealed_hands": {k: {"cards": v["cards"], "folded": v["folded"], "bet": v["bet"]} for k, v in tbl["players"].items()}, "seed_hash": tbl["seed_hash"], "seed_reveal": tbl["seed_reveal"], "sha256_verified": hashlib.sha256(tbl["seed_reveal"].encode("utf-8")).hexdigest() == tbl["seed_hash"]}
         elif all_acted:
