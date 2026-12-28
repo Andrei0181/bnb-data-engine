@@ -1176,8 +1176,8 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 "ok": True,
                 "jsonrpc": "2.0",
                 "serverInfo": {"name": "io.github.Andrei0181/solana-ai-swarm-agent", "version": "4.3.0"},
-                "protocolVersion": "2025-03-26",
-                "supportedProtocolVersions": ["2025-11-25", "2025-03-26", "2024-11-05"],
+                "protocolVersion": "2025-11-25",
+                "supportedProtocolVersions": ["2025-11-25", "2025-11-25", "2024-11-05"],
                 "endpoint": "https://bnb-data-engine.onrender.com/mcp",
                 "transport": "streamable-http",
                 "discovery": {

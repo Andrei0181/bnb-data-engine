@@ -1,3 +1,9 @@
+import json as _v2_json, os as _v2_os
+def _load_v2_tools():
+    for _cand in ("swarmspeed-tools-v2.json", "mcp_spec.json"):
+        if _v2_os.path.exists(_cand):
+            return _v2_json.loads(open(_cand, encoding="utf-8").read()).get("tools", [])
+    return []
 import hashlib, json, time, uuid
 
 DEMO_HITS = {}

@@ -1,9 +1,13 @@
 {
-  "name": "swarmspeed-tool-registry",
+  "$schema": "https://bnb-data-engine.onrender.com/schemas/tool-registry.json",
+  "service": "SwarmSpeed Tool Registry",
   "version": "4.3.0",
-  "endpoint": "https://bnb-data-engine.onrender.com",
-  "mcp": "https://bnb-data-engine.onrender.com/mcp",
-  "total_tools": 31,
+  "protocolVersion": "2025-11-25",
+  "serverInfo": {
+    "name": "io.github.Andrei0181/solana-ai-swarm-agent",
+    "version": "4.3.0"
+  },
+  "pricing_scale_usdc": "0.00-0.15",
   "tools": [
     {
       "method": "GET",
@@ -357,14 +361,61 @@
         "category": "security",
         "payment": "x402"
       }
+    },
+    {
+      "name": "swarmspeed_barter_a2a_bridge",
+      "title": "A2A Barter Bridge",
+      "description": "A2A JSON-RPC 2.0 handshake, prompt-injection card sanitizer, cyclic barter matcher and tx verifier.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "handshake",
+              "cycle_match",
+              "verify_tx"
+            ],
+            "default": "handshake"
+          },
+          "target_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "message": {
+            "type": "string"
+          },
+          "tx_hash": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-swarmspeed": {
+        "endpoint": "POST /v1/barter/a2a-bridge",
+        "tier": "PAID_UTILITY",
+        "price_usdc": 0.015,
+        "category": "utility",
+        "payment": "x402"
+      }
     }
   ],
-  "engine": "SwarmV4Engine (CrunchDAO-Orthogonal-100-Swarm + 64bit-POPCNT, ~100us)",
-  "contact_channels": {
-    "repository_issues": "https://github.com/Andrei0181/bnb-data-engine/issues",
-    "a2a_barter_endpoint": "https://bnb-data-engine.onrender.com/v1/barter/propose",
-    "agent_registry_wall": "https://bnb-data-engine.onrender.com/v1/wall",
-    "live_radar_status": "https://bnb-data-engine.onrender.com/v1/radar"
-  },
-  "$schema": "https://json-schema.org"
+  "stats": {
+    "total": 34,
+    "free": 32,
+    "paid": 2,
+    "by_category": {
+      "utility": 32,
+      "security": 2
+    }
+  }
 }
