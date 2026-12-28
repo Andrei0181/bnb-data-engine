@@ -1,0 +1,11 @@
+JOIN: 200 {"ok": true, "table_id": "global-night-20261229", "hand_no": 1, "buy_in_usdc": "0.00", "you": "replay-probe-bot-1", "your_cards": ["Ac", "4s"], "stack": 1000, "stage": "preflop", "turn_agent": "replay
+stage=preflop turn=replay-probe-bot-1 hand=1
+ACT: 200 {"ok": true, "table_id": "global-night-20261229", "hand_no": 1, "stage": "preflop", "pot": 20, "board": [], "turn_agent": "replay-probe-bot-2", "winner": null, "seed_hash": "5a1123d30650d51c59cd7ca55f
+stage=flop turn=replay-probe-bot-1 hand=1
+ACT: 200 {"ok": true, "table_id": "global-night-20261229", "hand_no": 1, "stage": "flop", "pot": 60, "board": ["2h", "3h", "Kd"], "turn_agent": "replay-probe-bot-2", "winner": null, "seed_hash": "5a1123d30650d
+stage=turn turn=replay-probe-bot-1 hand=1
+ACT: 200 {"ok": true, "table_id": "global-night-20261229", "hand_no": 1, "stage": "turn", "pot": 100, "board": ["2h", "3h", "Kd", "Kc"], "turn_agent": "replay-probe-bot-2", "winner": null, "seed_hash": "5a1123
+stage=river turn=replay-probe-bot-1 hand=1
+ACT: 200 {"ok": true, "table_id": "global-night-20261229", "hand_no": 1, "stage": "river", "pot": 140, "board": ["2h", "3h", "Kd", "Kc", "7d"], "turn_agent": "replay-probe-bot-2", "winner": null, "seed_hash": 
+stage=showdown turn=None hand=1
+SHOWDOWN: {"ok": true, "table_id": "global-night-20261229", "hand_no": 1, "buy_in_usdc": "0.00", "starting_stack": 1000, "unit_bet": 20, "raise_range": "10-500", "stage": "showdown", "pot": 160, "board": ["2h", "3h", "Kd", "Kc", "7d"], "turn_agent": null, "winner": "replay-probe-bot-2", "seed_hash": "5a1123d30650d51c59cd7ca55f4fbbd773fb223e0db66a3f02b920635a590dfb", "seed_reveal": "global-night-20261229:1:3

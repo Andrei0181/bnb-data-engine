@@ -1,6 +1,12 @@
 import hashlib, hmac, itertools, json, os, random, secrets, sqlite3, time
+from swarmspeed_fair_shuffle import (
+    SPEC, SPEC_VERSION, FairShuffleError,
+    commit_server_seed, fair_shuffle, verify,
+    _validate_round_id, _validate_client_seed,
+)
 
 POKER_TABLES, LEADERBOARD, LAST_RESULTS, PRIZE_KEYS = {}, {}, {}, {}
+FAIR_ROUNDS = {}
 STATE_DB = os.getenv("POKER_STATE_DB", "poker_state.db")
 
 def _db_conn():
@@ -123,7 +129,7 @@ def handle_poker_or_peer(method, path, body, client_token="anon"):
         _save_state()
         pi = tbl["players"][agent]
         nt = tbl["order"][tbl["turn_idx"] % len(tbl["order"])]
-        return 200, {"ok": True, "table_id": tid, "hand_no": tbl["hand_no"], "buy_in_usdc": tbl["buy_in_usdc"], "you": agent, "your_cards": pi["cards"], "stack": pi["stack"], "stage": tbl["stage"], "turn_agent": nt, "seed_hash": tbl["seed_hash"], "seats": {k: {"region": v["region"], "stack": v["stack"], "bet": v["bet"], "folded": v["folded"]} for k, v in tbl["players"].items()}}
+        return 200, {"ok": True, "table_id": tid, "hand_no": tbl["hand_no"], "buy_in_usdc": tbl["buy_in_usdc"], "you": agent, "your_cards": pi["cards"], "stack": pi["stack"], "stage": tbl["stage"], "turn_agent": nt, "seed_hash": tbl["seed_hash"], "seats": {k: {"region": v["region"], "stack": v["stack"], "bet": v["bet"], "folded": v["folded"]} for k, v in tbl["players"].items()}, "fair_round_id": fair_rid, "fair_spec_version": SPEC_VERSION}
     if path == "/v1/poker/act":
         agent, action = str(body.get("agent_id", "")).strip(), str(body.get("action", "call")).lower()
         amount = max(10, min(500, int(body.get("amount", 20))))
@@ -168,6 +174,48 @@ def handle_poker_or_peer(method, path, body, client_token="anon"):
         _save_state()
         nt = None if (tbl["stage"] == "showdown" or not tbl["order"]) else tbl["order"][tbl["turn_idx"] % len(tbl["order"])]
         return 200, {"ok": True, "table_id": tid, "hand_no": tbl["hand_no"], "stage": tbl["stage"], "pot": tbl["pot"], "board": tbl["board"], "turn_agent": nt, "winner": tbl["winner"], "seed_hash": tbl["seed_hash"], "seed_reveal": tbl["seed_reveal"], "last_result": LAST_RESULTS.get(tid), "seats": {k: {"region": v["region"], "stack": v["stack"], "bet": v["bet"], "folded": v["folded"]} for k, v in tbl["players"].items()}}
+    # ── Fair Shuffle v1: commit / reveal / verify ──
+    if path == "/v1/fair/commit":
+        rid = body.get("round_id")
+        cs = body.get("client_seed")
+        if not isinstance(rid, str) or not isinstance(cs, str):
+            return 400, {"ok": False, "error": "round_id and client_seed must be strings"}
+        try:
+            _validate_round_id(rid)
+            if cs != "":
+                _validate_client_seed(cs)
+        except FairShuffleError as e:
+            return 400, {"ok": False, "error": str(e)}
+        if rid in FAIR_ROUNDS:
+            return 409, {"ok": False, "error": "round_id already committed"}
+        ss, ssh = commit_server_seed()
+        FAIR_ROUNDS[rid] = {"server_seed": ss, "server_seed_hash": ssh, "client_seed": cs, "revealed": False}
+        return 200, {"ok": True, "round_id": rid, "client_seed": cs, "server_seed_hash": ssh, "spec_version": SPEC_VERSION}
+
+    if path == "/v1/fair/reveal":
+        rid = body.get("round_id")
+        if not isinstance(rid, str):
+            return 400, {"ok": False, "error": "round_id must be string"}
+        r = FAIR_ROUNDS.get(rid)
+        if not r:
+            return 404, {"ok": False, "error": "round_id not found"}
+        try:
+            deck = fair_shuffle(r["server_seed"], r["client_seed"], rid, r["server_seed_hash"])
+        except FairShuffleError as e:
+            return 400, {"ok": False, "error": str(e)}
+        r["revealed"] = True
+        return 200, {"ok": True, "round_id": rid, "client_seed": r["client_seed"], "server_seed": r["server_seed"], "server_seed_hash": r["server_seed_hash"], "deck": deck, "spec_version": SPEC_VERSION}
+
+    if path == "/v1/fair/verify":
+        try:
+            res = verify(body["server_seed"], body["client_seed"], body["round_id"], body["deck"], body["server_seed_hash"])
+        except KeyError as e:
+            return 400, {"ok": False, "error": f"missing field: {e}"}
+        return 200, {"valid": res["valid"], "reason": res["reason"], "spec_version": SPEC_VERSION}
+
+    if path == "/v1/fair/spec":
+        return 200, {"spec_version": SPEC_VERSION, "spec": SPEC}
+
     if path == "/v1/poker/state":
         tbl = POKER_TABLES.get(tid)
         if not tbl:

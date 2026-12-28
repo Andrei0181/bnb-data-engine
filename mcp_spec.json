@@ -287,6 +287,76 @@
       "price_usdc": 0.035,
       "summary": "Feature-slicing quant score for Zcash & PoW basket (ZEC, ZEN, DASH, LTC, BCH, XMR)",
       "input_schema": {}
+    },
+    {
+      "name": "swarmspeed_fair_shuffle_commit",
+      "title": "Fair Shuffle Commit",
+      "description": "Publish SHA-256 server seed commitment and bind client_seed + round_id before dealing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "round_id": {
+            "type": "string",
+            "default": "default"
+          },
+          "client_seed": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "x-swarmspeed": {
+        "endpoint": "POST /v1/poker/fair-commit",
+        "tier": "FREE_DISCOVERY",
+        "price_usdc": 0.0,
+        "category": "security",
+        "payment": "none"
+      }
+    },
+    {
+      "name": "swarmspeed_fair_shuffle_reveal",
+      "title": "Fair Shuffle Reveal",
+      "description": "Timing-safe reveal verification and deterministic HMAC-SHA256 Fisher-Yates 52-card shuffle.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "round_id": {
+            "type": "string",
+            "default": "default"
+          },
+          "client_seed": {
+            "type": "string"
+          },
+          "server_seed": {
+            "type": "string"
+          },
+          "published_hash": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "x-swarmspeed": {
+        "endpoint": "POST /v1/poker/fair-reveal",
+        "tier": "PAID_SECURITY",
+        "price_usdc": 0.015,
+        "category": "security",
+        "payment": "x402"
+      }
     }
   ],
   "engine": "SwarmV4Engine (CrunchDAO-Orthogonal-100-Swarm + 64bit-POPCNT, ~100us)",

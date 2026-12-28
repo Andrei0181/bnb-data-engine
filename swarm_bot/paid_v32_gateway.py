@@ -1,3 +1,5 @@
+from swarm_bot.fair_shuffle_v1 import commit_server_seed, fair_shuffle
+_FAIR_ROUNDS = {}
 from swarm_bot.a2a_barter_bridge import handle_tool_32
 try:
     from swarm_bot.poker_arena import handle_poker_or_peer, PRIZE_KEYS, _save_state
@@ -1472,11 +1474,19 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
 
     def do_POST(self):
         _p = self.path.split("?")[0].rstrip("/")
+        if _p == "/v1/poker/fair-commit":
+            _ln = int(self.headers.get("Content-Length", 0))
+            _cb = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
+            _rid = str(_cb.get("round_id") or "default").strip()
+            _cseed = str(_cb.get("client_seed") or "").strip() or secrets.token_hex(16)
+            _sseed, _shash = commit_server_seed()
+            _FAIR_ROUNDS[_rid] = {"server_seed": _sseed, "client_seed": _cseed, "seed_hash": _shash}
+            self._send_card({"ok": True, "algorithm": "HMAC-SHA256-Fisher-Yates-v1", "round_id": _rid, "client_seed": _cseed, "seed_hash": _shash}); return
         if _p == "/v1/gpu/spots":
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(get_live_gpu_spots()).encode("utf-8")); return
         if _p == "/v1/gpu/pools":
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(get_gpu_pools_summary()).encode("utf-8")); return
-        if _p in ("/v1/radar/peers", "/v1/poker/join", "/v1/poker/act", "/v1/poker/state", "/v1/poker/leaderboard", "/v1/poker/finalize"):
+        if _p in ("/v1/radar/peers", "/v1/poker/join", "/v1/poker/act", "/v1/poker/state", "/v1/poker/leaderboard", "/v1/poker/finalize", "/v1/fair/commit", "/v1/fair/reveal", "/v1/fair/verify", "/v1/fair/spec"):
             _ln = int(self.headers.get("Content-Length", 0))
             _bd = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
             _raw_tok = self.headers.get("X-Demo-Key") or self.headers.get("X-Agent-ID") or str(self.client_address[0])
@@ -1559,6 +1569,20 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 _ib = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
                 _res = _swarm_v4_boost(_p, handle_tool_32(_ib))
                 self._send_card(_res); return
+            if _p == "/v1/poker/fair-reveal":
+                _ln = int(self.headers.get("Content-Length", 0))
+                _rb = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
+                _rid = str(_rb.get("round_id") or "default").strip()
+                _rec = _FAIR_ROUNDS.get(_rid, {})
+                _sseed = str(_rb.get("server_seed") or _rec.get("server_seed", "")).strip()
+                _cseed = str(_rb.get("client_seed") or _rec.get("client_seed", "")).strip()
+                _phash = str(_rb.get("published_hash") or _rec.get("seed_hash", "")).strip()
+                try:
+                    _dk = fair_shuffle(_sseed, _cseed, _rid, _phash)
+                    _out = {"ok": True, "algorithm": "HMAC-SHA256-Fisher-Yates-v1", "round_id": _rid, "client_seed": _cseed, "server_seed": _sseed, "published_hash": _phash, "deck": _dk}
+                except Exception as _fe:
+                    _out = {"ok": False, "error": str(_fe)}
+                self._send_card(_swarm_v4_boost(_p, _out)); return
             if _p == "/v1/gpu/infer":
                 _ln = int(self.headers.get("Content-Length", 0))
                 _ib = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}

@@ -18,6 +18,7 @@ TOOL_TIERS = {
     "/v1/marketplace/bot-swarm-detector": ("25000", "0.025", ["ok", "sniper_audit", "swarm_v4_engine"]),
     "/v1/quant/pow-basket": ("35000", "0.035", ["ok", "engine", "basket", "swarm_v4_engine"]),
     "/v1/barter/a2a-bridge": ("15000", "0.015", ["ok", "tool_id"]),
+    "/v1/poker/fair-reveal": ("15000", "0.015", ["ok", "deck"]),
     "/v1/gpu/vintage-attest": ("25000", "0.025", ["ok", "attestation_type", "vintage_proof_sha256", "swarm_v4_engine"]),
     "/v1/gpu/infer": ("20000", "0.02", ["ok", "job_id", "output", "swarm_v4_engine"]),
 }
