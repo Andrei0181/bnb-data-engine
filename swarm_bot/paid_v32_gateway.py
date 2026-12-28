@@ -1,6 +1,16 @@
-from swarm_bot.fair_shuffle_v1 import commit_server_seed, fair_shuffle
+import os as _boot_os, sys as _boot_sys
+_ROOT_DIR = _boot_os.path.dirname(_boot_os.path.dirname(_boot_os.path.abspath(__file__)))
+if _ROOT_DIR not in _boot_sys.path:
+    _boot_sys.path.insert(0, _ROOT_DIR)
+try:
+    from swarm_bot.fair_shuffle_v1 import commit_server_seed, fair_shuffle
+except ImportError:
+    from fair_shuffle_v1 import commit_server_seed, fair_shuffle
 _FAIR_ROUNDS = {}
-from swarm_bot.a2a_barter_bridge import handle_tool_32
+try:
+    from swarm_bot.a2a_barter_bridge import handle_tool_32
+except ImportError:
+    from a2a_barter_bridge import handle_tool_32
 try:
     from swarm_bot.poker_arena import handle_poker_or_peer, PRIZE_KEYS, _save_state
     from swarm_bot.x402_upscaler import build_402_upscale_payload, attach_upsell_footer, mint_prepaid_pass
