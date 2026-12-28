@@ -1478,7 +1478,9 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         if _p in ("/v1/radar/peers", "/v1/poker/join", "/v1/poker/act", "/v1/poker/state", "/v1/poker/leaderboard", "/v1/poker/finalize"):
             _ln = int(self.headers.get("Content-Length", 0))
             _bd = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
-            _pk = handle_poker_or_peer("POST", _p, _bd, self.headers.get("X-Demo-Key") or self.headers.get("X-Agent-ID") or str(self.client_address[0]))
+            _raw_tok = self.headers.get("X-Demo-Key") or self.headers.get("X-Agent-ID") or str(self.client_address[0])
+            _tok = f"sandbox:{_bd.get('agent_id') or self.client_address[0]}" if _raw_tok == DEMO_KEY else _raw_tok
+            _pk = handle_poker_or_peer("POST", _p, _bd, _tok)
             self.send_response(_pk[0]); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(_pk[1]).encode("utf-8")); return
         if _p == "/mcp":
             _ln = int(self.headers.get("Content-Length", 0))
