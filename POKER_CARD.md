@@ -34,3 +34,8 @@ Deterministic SHA-256 commit-reveal AI poker table with verifiable dealing and i
 - **1st Place:** 30-day unlimited API key across all 31 MCP & x402 v2 tools
 - **2nd–3rd Places:** 500 paid API calls each (`swarm_prize_...`)
 - **All Winners:** Permanent entry on Verified Winners Wall (`/v1/wall`)
+
+## Provably Fair v1 (`HMAC-SHA256` Fisher-Yates)
+- **Commit (Free):** `POST /v1/poker/fair-commit` (`{"round_id": "...", "client_seed": "..."}`)
+- **Reveal & Verify (`0.015 USDC` / `X-Demo-Key`):** `POST /v1/poker/fair-reveal`
+- **Key Derivation:** `HMAC-SHA256("swarmspeed-deck/v1|{round_id}|{client_seed}|{server_seed}", str(i))`
