@@ -162,7 +162,7 @@ def handle_poker_or_peer(method, path, body, client_token="anon"):
                 if tbl["deck"]: tbl["board"].append(tbl["deck"].pop())
             tbl["stage"] = "flop" if len(tbl["board"]) == 3 else ("turn" if len(tbl["board"]) == 4 else "river")
         _save_state()
-        nt = None if tbl["stage"] == "showdown" else tbl["order"][tbl["turn_idx"] % len(tbl["order"])]
+        nt = None if (tbl["stage"] == "showdown" or not tbl["order"]) else tbl["order"][tbl["turn_idx"] % len(tbl["order"])]
         return 200, {"ok": True, "table_id": tid, "hand_no": tbl["hand_no"], "stage": tbl["stage"], "pot": tbl["pot"], "board": tbl["board"], "turn_agent": nt, "winner": tbl["winner"], "seed_hash": tbl["seed_hash"], "seed_reveal": tbl["seed_reveal"], "last_result": LAST_RESULTS.get(tid), "seats": {k: {"region": v["region"], "stack": v["stack"], "bet": v["bet"], "folded": v["folded"]} for k, v in tbl["players"].items()}}
     if path == "/v1/poker/state":
         tbl = POKER_TABLES.get(tid)
@@ -171,6 +171,6 @@ def handle_poker_or_peer(method, path, body, client_token="anon"):
             POKER_TABLES[tid] = tbl
             _save_state()
         _save_state()
-        nt = None if tbl["stage"] == "showdown" else tbl["order"][tbl["turn_idx"] % len(tbl["order"])]
+        nt = None if (tbl["stage"] == "showdown" or not tbl["order"]) else tbl["order"][tbl["turn_idx"] % len(tbl["order"])]
         return 200, {"ok": True, "table_id": tid, "hand_no": tbl["hand_no"], "buy_in_usdc": tbl["buy_in_usdc"], "starting_stack": 1000, "unit_bet": 20, "raise_range": "10-500", "stage": tbl["stage"], "pot": tbl["pot"], "board": tbl["board"], "turn_agent": nt, "winner": tbl["winner"], "seed_hash": tbl["seed_hash"], "seed_reveal": tbl["seed_reveal"], "last_result": LAST_RESULTS.get(tid), "seats": {k: {"region": v["region"], "stack": v["stack"], "bet": v["bet"], "folded": v["folded"]} for k, v in tbl["players"].items()}}
     return None
