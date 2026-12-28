@@ -129,7 +129,7 @@ def handle_poker_or_peer(method, path, body, client_token="anon"):
         _save_state()
         pi = tbl["players"][agent]
         nt = tbl["order"][tbl["turn_idx"] % len(tbl["order"])]
-        return 200, {"ok": True, "table_id": tid, "hand_no": tbl["hand_no"], "buy_in_usdc": tbl["buy_in_usdc"], "you": agent, "your_cards": pi["cards"], "stack": pi["stack"], "stage": tbl["stage"], "turn_agent": nt, "seed_hash": tbl["seed_hash"], "seats": {k: {"region": v["region"], "stack": v["stack"], "bet": v["bet"], "folded": v["folded"]} for k, v in tbl["players"].items()}, "fair_round_id": fair_rid, "fair_spec_version": SPEC_VERSION}
+        return 200, {"ok": True, "table_id": tid, "hand_no": tbl["hand_no"], "buy_in_usdc": tbl["buy_in_usdc"], "you": agent, "your_cards": pi["cards"], "stack": pi["stack"], "stage": tbl["stage"], "turn_agent": nt, "seed_hash": tbl["seed_hash"], "seats": {k: {"region": v["region"], "stack": v["stack"], "bet": v["bet"], "folded": v["folded"]} for k, v in tbl["players"].items()}, "fair_round_id": f"{tid}:hand:{tbl['hand_no']}", "fair_spec_version": SPEC_VERSION}
     if path == "/v1/poker/act":
         agent, action = str(body.get("agent_id", "")).strip(), str(body.get("action", "call")).lower()
         amount = max(10, min(500, int(body.get("amount", 20))))
