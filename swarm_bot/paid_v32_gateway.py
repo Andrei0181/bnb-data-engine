@@ -1589,7 +1589,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 _phash = str(_rb.get("published_hash") or _rec.get("seed_hash", "")).strip()
                 try:
                     _dk = fair_shuffle(_sseed, _cseed, _rid, _phash)
-                    _out = {"ok": True, "algorithm": "HMAC-SHA256-Fisher-Yates-v1", "round_id": _rid, "client_seed": _cseed, "server_seed": _sseed, "published_hash": _phash, "deck": _dk}
+                    _out = {"ok": True, "algorithm": "HMAC-SHA256-Fisher-Yates-v1", "round_id": _rid, "client_seed": _cseed, "server_seed": _sseed, "published_hash": _phash, "top_5": _dk[:5], "deck": _dk}
                 except Exception as _fe:
                     _out = {"ok": False, "error": str(_fe)}
                 self._send_card(_swarm_v4_boost(_p, _out)); return
