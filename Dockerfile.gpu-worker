@@ -1,7 +1,7 @@
 FROM python:3.11-slim
 WORKDIR /app
 RUN apt-get update -qq && apt-get install -y -qq curl zstd ca-certificates && rm -rf /var/lib/apt/lists/*
-RUN curl -fsSL https://ollama.com | sh
+RUN curl -fsSL https://ollama.com/install.sh | sh
 COPY swarm_bot/gpu_worker_client.py /app/gpu_worker_client.py
 ENV PYTHONUNBUFFERED=1
 ENV OLLAMA_MODEL=qwen2.5:7b
