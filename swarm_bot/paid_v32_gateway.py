@@ -516,9 +516,31 @@ import time as _v4_time
 _V4_CACHE = {}
 _V4_SLICES = [(((i * 37) % 100 - 20) / 100.0, ((i * 53 + 17) % 100) / 100.0, ((i * 71 + 29) % 100) / 100.0, ((i * 89 + 41) % 100 - 15) / 100.0) for i in range(100)]
 
+HEAVY_GPU_SHOPS = {
+    "/v1/asia/commerce",
+    "/v1/china/b2b",
+    "/v1/india/commerce",
+    "/v1/temu/guardrail",
+    "/v1/global/commerce",
+    "/v1/mp/economics",
+    "/v1/avito/evaluate",
+    "/v1/marketplace/bot-swarm-detector",
+    "/v1/industrial/rfq-audit",
+    "/v1/industrial/oem-sourcing",
+    "/v1/verify/spec",
+}
+
 def _swarm_v4_boost(path, payload):
     if not isinstance(payload, dict) or not payload.get("ok", True):
         return payload
+    clean_p = str(path or "").split("?")[0]
+    if clean_p in HEAVY_GPU_SHOPS and "gpu_worker_analysis" not in payload:
+        try:
+            _gpu_prompt = f"Deep audit & arbitrage synthesis for {clean_p}: " + json.dumps(payload, ensure_ascii=False, default=str)[:3000]
+            payload["gpu_worker_analysis"] = enqueue_and_wait_gpu_job({"prompt": _gpu_prompt, "model": "qwen2.5:7b"}, wait_sec=25.0, shop_route=clean_p)
+        except Exception as _ge:
+            payload["gpu_worker_analysis"] = {"ok": False, "error": str(_ge)}
+
     t0 = _v4_time.perf_counter()
     raw_s = json.dumps(payload, sort_keys=True, ensure_ascii=False, default=str)
     # 64-битный вектор признаков (аппаратный POPCNT через int.bit_count)
@@ -1548,6 +1570,10 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         rapid_secret = self.headers.get("X-RapidAPI-Proxy-Secret", "").strip()
         is_rapid_paid = bool(RAPIDAPI_SECRET and rapid_secret == RAPIDAPI_SECRET)
         is_onchain_paid = bool(verify_bnb_escrow_tx(tx_hash) or verify_solana_tx(tx_hash) or verify_solana_usdc_spl(tx_hash))
+        if _p in ("/v1/gpu/pull-job", "/v1/gpu/submit-job", "/v1/gpu/register"):
+            _w_sec = os.getenv("GPU_WORKER_SECRET", "").strip()
+            if _w_sec and self.headers.get("X-Worker-Secret", "").strip() != _w_sec:
+                self.send_response(401); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(b'{"ok":false,"error":"invalid_worker_secret"}'); return
         if _p == "/v1/gpu/pull-job":
             _ln = int(self.headers.get("Content-Length", 0))
             _jb = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}

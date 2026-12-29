@@ -26,7 +26,7 @@ def post_json(path, body):
     req = urllib.request.Request(
         GATEWAY.rstrip("/") + path,
         data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json", "User-Agent": "SwarmGPU-Worker/1.0"},
+        headers={"Content-Type": "application/json", "User-Agent": "SwarmGPU-Worker/1.0", "X-Worker-Secret": os.getenv("GPU_WORKER_SECRET", "")},
         method="POST"
     )
     return json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))
@@ -40,7 +40,7 @@ def run_inference(prompt: str, model_hint: str) -> str:
             headers={"Content-Type": "application/json"},
             method="POST"
         )
-        res = json.loads(urllib.request.urlopen(req, timeout=20).read().decode())
+        res = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
         if res.get("response"):
             return res["response"]
     except Exception:
@@ -57,7 +57,11 @@ def main():
     print("REGISTERED:", json.dumps(reg, ensure_ascii=False))
     while True:
         try:
-            job = post_json("/v1/gpu/pull-job", {"worker_id": wid})
+            _shops_env = [s.strip() for s in os.getenv("GPU_WORKER_SHOPS", "").split(",") if s.strip()]
+            _pull_payload = {"worker_id": wid}
+            if _shops_env:
+                _pull_payload["shops"] = _shops_env
+            job = post_json("/v1/gpu/pull-job", _pull_payload)
             if job.get("has_job"):
                 jid = job["job_id"]
                 out = run_inference(job.get("prompt", ""), job.get("model", ""))
