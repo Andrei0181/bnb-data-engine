@@ -19,7 +19,8 @@ try:
 except ImportError:
     from poker_arena import handle_poker_or_peer, PRIZE_KEYS, _save_state
     from x402_upscaler import build_402_upscale_payload, attach_upsell_footer, mint_prepaid_pass
-    from gpu_arbitrage_router import register_gpu_worker, get_gpu_pools_summary, build_vintage_attestation, enqueue_and_wait_gpu_job, pull_next_gpu_job, submit_gpu_job_result
+    from crunch_crps_engine import predict_crps_v10
+from gpu_arbitrage_router import register_gpu_worker, get_gpu_pools_summary, build_vintage_attestation, enqueue_and_wait_gpu_job, pull_next_gpu_job, submit_gpu_job_result
     from gpu_market_scout import get_live_gpu_spots
 try:
     from swarm_bot.mcp_streamable import handle_mcp_jsonrpc, build_a2a_agent_card, check_demo_rate_limit, load_canonical_tools
@@ -534,6 +535,12 @@ def _swarm_v4_boost(path, payload):
     if not isinstance(payload, dict) or not payload.get("ok", True):
         return payload
     clean_p = str(path or "").split("?")[0]
+    if clean_p in ("/v1/quant/pow-basket", "/v1/polymarket/kelly") and "crunchdao_crps_v10" not in payload:
+        try:
+            _asset = str(payload.get("asset") or payload.get("symbol") or "BTC").upper()
+            payload["crunchdao_crps_v10"] = predict_crps_v10(asset=_asset)
+        except Exception as _ce:
+            payload["crunchdao_crps_v10"] = {"ok": False, "error": str(_ce)}
     if clean_p in HEAVY_GPU_SHOPS and "gpu_worker_analysis" not in payload:
         try:
             _gpu_prompt = f"Deep audit & arbitrage synthesis for {clean_p}: " + json.dumps(payload, ensure_ascii=False, default=str)[:3000]
