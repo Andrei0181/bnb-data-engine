@@ -1168,7 +1168,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         _pk = handle_poker_or_peer("GET", _p, {})
         if _pk is not None:
             self.send_response(_pk[0]); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(_pk[1]).encode("utf-8")); return
-        if _p == "/.well-known/agent.json":
+        if _p in ("/.well-known/agent.json", "/.well-known/agent-card.json", "/.well-known/brick-blue.json", "/.well-known/did.json"):
             _co = build_a2a_agent_card(); _co["invitation"] = {"text": "Opening tournament 2026-12-29T18:00:00Z — deterministic poker table with SHA-256 commit-reveal dealing.", "table": "global-night-20261229"}; card = json.dumps(_co, ensure_ascii=False).encode("utf-8")
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(card); return
         if _p == "/llms.txt":
