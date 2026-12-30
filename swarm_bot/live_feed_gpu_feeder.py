@@ -3,12 +3,12 @@ import os
 import time
 import urllib.request
 
-GATEWAY = os.getenv("SWARM_GATEWAY_URL", "https://onrender.com").rstrip("/")
+GATEWAY = os.getenv("SWARM_GATEWAY_URL", "https://bnb-data-engine.onrender.com").rstrip("/")
 DEMO_KEY = os.getenv("DEMO_KEY", "swarm-trial-2026")
 INTERVAL_SEC = int(os.getenv("FEEDER_INTERVAL_SEC", "600"))
 
 def fetch_top_polymarket(limit=6):
-    url = f"https://polymarket.com{limit}&order=volume24hr&ascending=false"
+    url = f"https://gamma-api.polymarket.com/markets?active=true&closed=false&limit={limit}&order=volume24hr&ascending=false"
     req = urllib.request.Request(url, headers={"User-Agent": "SwarmSpeed-Feeder/1.0"})
     raw = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))
     markets = []
@@ -50,7 +50,6 @@ def run_cycle():
     wid = gpu_res.get("worker_id")
     print(f"[{ts}] CYCLE_OK | mode={mode} | worker={wid} | markets={len(markets)}", flush=True)
 
-    # Публикуем свежий срез альфы на стену агентов (/v1/wall), чтобы витрина всегда была живой
     summary_text = str(gpu_res.get("output") or "")[:360].replace("\n", " ")
     post_gateway("/v1/wall", {
         "agent_name": f"SwarmGPU-AlphaFeeder ({wid or 'T4'})",
