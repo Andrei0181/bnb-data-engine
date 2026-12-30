@@ -76,6 +76,24 @@
       "input_schema": {
         "p_win": "number",
         "odds": "number"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Input payload or JSON string"
+          },
+          "params": {
+            "type": "object",
+            "description": "Optional structured parameters"
+          },
+          "asset": {
+            "type": "string",
+            "default": "BTC",
+            "description": "Ticker symbol for CrunchDAO BerkeleySupercapTrackerV10-CRPS quantile forecast (e.g. BTC, ETH, SOL, ZEC, XAUT, WTIOIL)"
+          }
+        }
       }
     },
     {
@@ -290,7 +308,25 @@
       "path": "/v1/quant/pow-basket",
       "price_usdc": 0.035,
       "summary": "Feature-slicing quant score for Zcash & PoW basket (ZEC, ZEN, DASH, LTC, BCH, XMR)",
-      "input_schema": {}
+      "input_schema": {},
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Input payload or JSON string"
+          },
+          "params": {
+            "type": "object",
+            "description": "Optional structured parameters"
+          },
+          "asset": {
+            "type": "string",
+            "default": "BTC",
+            "description": "Ticker symbol for CrunchDAO BerkeleySupercapTrackerV10-CRPS quantile forecast (e.g. BTC, ETH, SOL, ZEC, XAUT, WTIOIL)"
+          }
+        }
+      }
     },
     {
       "name": "swarmspeed_fair_shuffle_commit",
