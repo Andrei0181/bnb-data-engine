@@ -159,3 +159,53 @@ def predict_crps_v10(asset="BTC", prices_series=None, horizon=3600, step=300):
         "first_step_mixture": distributions[0],
         "final_step_mixture": distributions[-1],
     }
+
+
+def _dod_4bit_quant_dequant_list(vec, block_size=8):
+    n = len(vec)
+    if n == 0:
+        return []
+    pad = (block_size - (n % block_size)) % block_size
+    v_pad = list(vec) + [0.0] * pad
+    out = []
+    for i in range(0, len(v_pad), block_size):
+        blk = v_pad[i:i + block_size]
+        mn, mx = min(blk), max(blk)
+        sc = (mx - mn) / 15.0 if (mx - mn) > 1e-12 else 1.0
+        for x in blk:
+            q = max(0, min(15, round((x - mn) / sc)))
+            out.append(round(q * sc + mn, 6))
+    return out[:n]
+
+def capacitor_v14_basket_score(ranked_items):
+    """Лёгкий адаптер архитектуры crunch_v14_capacitor (DOD 4-bit + билинейный апскейлинг + L1-ячейка)."""
+    if not ranked_items:
+        return {"ok": False, "engine": "CrunchV14-DOD4Bit-Capacitor", "reason": "empty_basket"}
+    raw_scores = [float(x.get("swarm_score", 0.0)) for x in ranked_items]
+    dod_scores = _dod_4bit_quant_dequant_list(raw_scores, block_size=4)
+    # 12-битный горячий ключ по знакам топ-активов корзины (аналог 4096-ячеечного конденсатора)
+    hk = 0
+    for idx, s in enumerate(raw_scores[:12]):
+        if s > 0:
+            hk |= (1 << idx)
+    enriched = []
+    for item, d_sc in zip(ranked_items, dod_scores):
+        chg = float(item.get("chg_pct", 0.0))
+        rng = float(item.get("rng_pct", 0.0))
+        bilin = math.tanh((chg * rng) / 25.0)
+        cap_alpha = round(0.75 * d_sc + 0.25 * bilin, 4)
+        enriched.append({
+            "symbol": item.get("symbol"),
+            "dod_4bit_score": d_sc,
+            "bilinear_interaction": round(bilin, 4),
+            "v14_capacitor_alpha": cap_alpha,
+        })
+    enriched.sort(key=lambda x: x["v14_capacitor_alpha"], reverse=True)
+    return {
+        "ok": True,
+        "engine": "CrunchV14-DOD4Bit-Capacitor",
+        "hotkey_cell_4096": hk,
+        "quantization": "DOD_4BIT_BLOCK_DEQUANT",
+        "top_signal": enriched[0] if enriched else None,
+        "ranked_v14": enriched,
+    }

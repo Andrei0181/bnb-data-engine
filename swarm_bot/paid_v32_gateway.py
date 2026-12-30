@@ -19,7 +19,7 @@ try:
 except ImportError:
     from poker_arena import handle_poker_or_peer, PRIZE_KEYS, _save_state
     from x402_upscaler import build_402_upscale_payload, attach_upsell_footer, mint_prepaid_pass
-    from crunch_crps_engine import predict_crps_v10
+    from crunch_crps_engine import predict_crps_v10, capacitor_v14_basket_score
 from gpu_arbitrage_router import register_gpu_worker, get_gpu_pools_summary, build_vintage_attestation, enqueue_and_wait_gpu_job, pull_next_gpu_job, submit_gpu_job_result
     from gpu_market_scout import get_live_gpu_spots
 try:
@@ -1704,7 +1704,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                         sc = round(sum(wr*zr + wv*zv + wg*zg for wr,wv,wg in slices)/3.0, 4)
                         ranked.append({"symbol": s, "swarm_score": sc, "signal": "STRONG_LONG_IMPULSE" if sc > 0.15 else ("ACCUMULATE" if sc > 0 else "HEDGE_LEG"), **f})
                     ranked.sort(key=lambda x: x["swarm_score"], reverse=True)
-                res_obj = {"ok": True, "engine": "SwarmSpeed Feature-Slicing Quant v3.6", "basket": ranked}
+                res_obj = {"ok": True, "engine": "SwarmSpeed Feature-Slicing Quant v3.6 + CrunchV14", "basket": ranked, "crunchdao_v14_capacitor": capacitor_v14_basket_score(ranked), "crunchdao_crps_v10": predict_crps_v10(asset=ranked[0]["symbol"].replace("USDT", "") if ranked else "BTC")}
                 self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(_j.dumps(_swarm_v4_boost(self.path, res_obj)).encode()); return
             if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/cloud/deploy-shield", "/v1/quant/pow-basket", "/v1/telemetry/ai-crawlers", "/v1/marketplace/bot-swarm-detector", "/v1/barter/propose", "/v1/quant/pow-basket", "/v1/barter/a2a-bridge", "/v1/poker/fair-commit", "/v1/poker/fair-reveal"):
                 return self._send(404, {"error": "Use POST /v1/analyze"})
@@ -2407,9 +2407,14 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             if self.path == "/v1/polymarket/kelly":
                 vals = [float(v) for v in data.get("values", [0.48, 0.49, 0.50, 0.52, 0.53, 0.55])]
                 fair_p = float(data.get("agent_fair_prob", min(0.95, vals[-1] + 0.04)))
+                _asset = str(data.get("asset") or data.get("symbol") or "BTC").upper()
                 v32 = analyze_series_v32(vals)
                 sizing = kelly_prediction_sizing(vals[-1], fair_p, v32["volatility_sigma"], v32["organic_trust_score"])
-                return self._send(200, {"engine": "SwarmV32 Volatility-Adjusted Kelly + Whale Shield", "a2a_discount": "50% OFF", "sizing": sizing, "telemetry": v32})
+                try:
+                    crps_out = predict_crps_v10(asset=_asset)
+                except Exception as _ce:
+                    crps_out = {"ok": False, "error": str(_ce)}
+                return self._send(200, {"engine": "SwarmV32 Volatility-Adjusted Kelly + Whale Shield", "a2a_discount": "50% OFF", "sizing": sizing, "telemetry": v32, "crunchdao_crps_v10": crps_out})
             if self.path == "/v1/arbitrage":
                 lim = max(1, min(int(data.get("limit", 5)), 10))
                 arb = scan_polymarket_vs_kalshi(limit=lim)
