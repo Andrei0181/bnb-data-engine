@@ -14,13 +14,14 @@ except ImportError:
 try:
     from swarm_bot.poker_arena import handle_poker_or_peer, PRIZE_KEYS, _save_state
     from swarm_bot.x402_upscaler import build_402_upscale_payload, attach_upsell_footer, mint_prepaid_pass
+    from swarm_bot.crunch_crps_engine import predict_crps_v10, capacitor_v14_basket_score
     from swarm_bot.gpu_arbitrage_router import register_gpu_worker, get_gpu_pools_summary, build_vintage_attestation, enqueue_and_wait_gpu_job, pull_next_gpu_job, submit_gpu_job_result
     from swarm_bot.gpu_market_scout import get_live_gpu_spots
 except ImportError:
     from poker_arena import handle_poker_or_peer, PRIZE_KEYS, _save_state
     from x402_upscaler import build_402_upscale_payload, attach_upsell_footer, mint_prepaid_pass
     from crunch_crps_engine import predict_crps_v10, capacitor_v14_basket_score
-from gpu_arbitrage_router import register_gpu_worker, get_gpu_pools_summary, build_vintage_attestation, enqueue_and_wait_gpu_job, pull_next_gpu_job, submit_gpu_job_result
+    from gpu_arbitrage_router import register_gpu_worker, get_gpu_pools_summary, build_vintage_attestation, enqueue_and_wait_gpu_job, pull_next_gpu_job, submit_gpu_job_result
     from gpu_market_scout import get_live_gpu_spots
 try:
     from swarm_bot.mcp_streamable import handle_mcp_jsonrpc, build_a2a_agent_card, check_demo_rate_limit, load_canonical_tools
