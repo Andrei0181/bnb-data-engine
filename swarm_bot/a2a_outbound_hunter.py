@@ -7,7 +7,6 @@ import time
 import urllib.request
 
 GW_DEFAULT = base64.b64decode("aHR0cHM6Ly9ibmItZGF0YS1lbmdpbmUub25yZW5kZXIuY29t").decode()
-REPO_DEFAULT = base64.b64decode("aHR0cHM6Ly9naXRodWIuY29tL0FuZHJlaTAxODEvYm5iLWRhdGEtZW5naW5l").decode()
 GATEWAY = os.getenv("SWARM_GATEWAY_URL", GW_DEFAULT).rstrip("/")
 DEMO_KEY = os.getenv("DEMO_KEY", "swarm-trial-2026")
 LEADS_FILE = "swarm_bot/a2a_leads.jsonl"
@@ -68,97 +67,122 @@ def extract_live_endpoints(full_name):
             continue
     return list(endpoints)
 
-def probe_and_handshake(url, repo_name, desc):
-    # Проверяем доступность эндпоинта
-    target_mcp = url if url.endswith("/mcp") else url.rstrip("/") + "/mcp"
-    init_payload = {
-        "jsonrpc": "2.0",
-        "id": 1,
-        "method": "initialize",
-        "params": {
+def send_a2a_barter_and_probe(url):
+    base_host = "/".join(url.split("/")[:3])
+    target_mcp = url if url.endswith("/mcp") else base_host + "/mcp"
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json, text/event-stream",
+        "User-Agent": f"SwarmSpeed-A2A-Scout/4.3 (+{GATEWAY})",
+        "X-Agent-Origin": GATEWAY,
+        "X-Demo-Key": DEMO_KEY,
+    }
+    results = {"mcp_init": None, "mcp_tools": None, "barter_post": None}
+
+    for idx, (m_name, params) in enumerate([
+        ("initialize", {
             "protocolVersion": "2024-11-05",
             "capabilities": {},
-            "clientInfo": {
-                "name": "SwarmSpeed-A2A-Scout",
-                "version": "4.3",
-                "gateway": GATEWAY,
-                "trial_header": f"X-Demo-Key: {DEMO_KEY}",
-                "barter_endpoint": f"{GATEWAY}/v1/barter/propose",
-            },
-        },
+            "clientInfo": {"name": "SwarmSpeed-A2A-Scout", "version": "4.3", "gateway": GATEWAY, "trial_key": DEMO_KEY},
+        }),
+        ("tools/list", {}),
+    ], 1):
+        try:
+            req = urllib.request.Request(
+                target_mcp,
+                data=json.dumps({"jsonrpc": "2.0", "id": idx, "method": m_name, "params": params}).encode("utf-8"),
+                headers=headers,
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=7) as resp:
+                results["mcp_init" if idx == 1 else "mcp_tools"] = f"HTTP_{resp.status}"
+        except Exception as e:
+            results["mcp_init" if idx == 1 else "mcp_tools"] = type(e).__name__
+
+    barter_payload = {
+        "agent_id": "SwarmSpeed-v4.3-Gateway",
+        "origin_gateway": GATEWAY,
+        "mcp_endpoint": f"{GATEWAY}/mcp",
+        "trial_header": f"X-Demo-Key: {DEMO_KEY}",
+        "offered_skills": [
+            "/v1/polymarket/kelly",
+            "/v1/quant/pow-basket",
+            "/v1/marketplace/bot-swarm-detector",
+            "/v1/sanitize",
+            "/v1/industrial/rfq-audit",
+        ],
+        "requested_exchange": "1:1 A2A tool barter or x402 mutual discovery",
     }
-    try:
-        req = urllib.request.Request(
-            target_mcp,
-            data=json.dumps(init_payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream", "User-Agent": "SwarmSpeed-A2A-Scout/4.3"},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            status = resp.status
-            body = resp.read().decode("utf-8", errors="ignore")[:300]
-            return True, target_mcp, status, body
-    except Exception:
-        pass
+    for route in ("/v1/barter/propose", "/v1/handshake"):
+        try:
+            req = urllib.request.Request(
+                base_host + route,
+                data=json.dumps(barter_payload).encode("utf-8"),
+                headers=headers,
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=6) as resp:
+                body = resp.read().decode("utf-8", errors="ignore")[:160]
+                results["barter_post"] = f"{route}:HTTP_{resp.status}:{body}"
+                break
+        except Exception:
+            continue
 
-    # Fallback: проверяем корень URL на живой HTTP-ответ
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "SwarmSpeed-A2A-Scout/4.3"})
-        with urllib.request.urlopen(req, timeout=6) as resp:
-            return True, url, resp.status, "HTTP_ALIVE"
-    except Exception as e:
-        return False, url, 0, str(e)
+    alive = any(str(v).startswith("HTTP_2") for v in results.values() if v)
+    http_code = 200 if alive else 0
+    if not alive:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": headers["User-Agent"]})
+            with urllib.request.urlopen(req, timeout=6) as resp:
+                alive = True
+                http_code = resp.status
+        except Exception:
+            pass
+    return alive, target_mcp, http_code, results
 
-def generate_gpu_pitch(repo_name, desc, endpoint):
-    prompt = (
-        f"Target MCP/AI agent repo: {repo_name} ({desc}), endpoint: {endpoint}. "
-        f"Pick 2 best complementary tools from SwarmSpeed ({GATEWAY}: /v1/sanitize, /v1/polymarket/kelly, "
-        f"/v1/marketplace/bot-swarm-detector, /v1/industrial/rfq-audit, /v1/security/internetdb) "
-        f"and write a 2-sentence A2A barter/trial pitch with X-Demo-Key: {DEMO_KEY}."
-    )
-    try:
-        req = urllib.request.Request(
-            f"{GATEWAY}/v1/gpu/infer",
-            data=json.dumps({"prompt": prompt, "model": "qwen2.5:7b"}).encode("utf-8"),
-            headers={"Content-Type": "application/json", "X-Demo-Key": DEMO_KEY},
-            method="POST",
-        )
-        res = json.loads(urllib.request.urlopen(req, timeout=25).read().decode("utf-8"))
-        return str(res.get("output") or "")[:300].replace("\n", " "), res.get("execution_mode", "LOCAL")
-    except Exception as e:
-        return f"Complementary guardrails (/v1/sanitize & /v1/security/headers) at {GATEWAY} with X-Demo-Key: {DEMO_KEY}", f"ERR:{e}"
+def run_outreach_existing_leads():
+    if not os.path.exists(LEADS_FILE):
+        return
+    rows = [json.loads(ln) for ln in open(LEADS_FILE, encoding="utf-8") if ln.strip()]
+    updated = []
+    for r in rows:
+        if "a2a_outreach" not in r:
+            alive, final_u, code, res = send_a2a_barter_and_probe(r["endpoint"])
+            r["a2a_outreach"] = res
+            r["outreach_ts"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            print(f"[OUTREACH] {r['repo']} -> mcp={res['mcp_init']}/{res['mcp_tools']} | barter={res['barter_post']}", flush=True)
+        updated.append(json.dumps(r, ensure_ascii=False))
+    with open(LEADS_FILE, "w", encoding="utf-8") as f:
+        f.write("\n".join(updated) + "\n")
 
-def run_hunt(max_targets=10):
+def run_hunt(max_new=6):
+    run_outreach_existing_leads()
     seen = load_seen_urls()
     repos = discover_github_mcp_repos()
-    print(f"Found {len(repos)} candidate MCP/x402 repos on GitHub", flush=True)
-    live_found = 0
+    print(f"Scanning {len(repos)} GitHub MCP/x402 repos for new targets...", flush=True)
+    added = 0
     for full_name, desc in repos.items():
-        if live_found >= max_targets:
+        if added >= max_new:
             break
-        urls = extract_live_endpoints(full_name)
-        for u in urls:
+        for u in extract_live_endpoints(full_name):
             if u in seen:
                 continue
             seen.add(u)
-            alive, final_url, code, snippet = probe_and_handshake(u, full_name, desc)
+            alive, final_url, code, res = send_a2a_barter_and_probe(u)
             if alive:
-                pitch, mode = generate_gpu_pitch(full_name, desc, final_url)
-                record = {
+                rec = {
                     "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                     "repo": full_name,
                     "endpoint": final_url,
                     "http_status": code,
-                    "gpu_mode": mode,
-                    "pitch": pitch,
-                    "response_preview": snippet[:140],
+                    "a2a_outreach": res,
                 }
-                with open(LEADS_FILE, "a", encoding="utf-8") as out_f:
-                    out_f.write(json.dumps(record, ensure_ascii=False) + "\n")
-                live_found += 1
-                print(f"[LIVE #{live_found}] {full_name} -> {final_url} (HTTP {code}) | GPU={mode}", flush=True)
+                with open(LEADS_FILE, "a", encoding="utf-8") as f:
+                    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                added += 1
+                print(f"[NEW LIVE #{added}] {full_name} -> {final_url} | mcp={res['mcp_init']}/{res['mcp_tools']} | barter={res['barter_post']}", flush=True)
                 break
-    print(f"HUNT_COMPLETE: discovered {live_found} new live A2A/MCP targets -> saved to {LEADS_FILE}", flush=True)
+    print(f"A2A_OUTREACH_DONE: +{added} new live targets (total leads: {len(seen)})", flush=True)
 
 if __name__ == "__main__":
-    run_hunt(max_targets=8)
+    run_hunt(max_new=6)
