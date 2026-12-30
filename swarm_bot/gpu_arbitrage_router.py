@@ -122,6 +122,7 @@ def enqueue_and_wait_gpu_job(body: dict, wait_sec: float = 25.0, shop_route: str
     conn = _db(); _ensure_job_table(conn)
     conn.execute("INSERT INTO gpu_jobs VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (jid, tagged_prompt, model, "pending", "", "", now, 0))
     conn.commit(); conn.close()
+    if int(get_gpu_pools_summary().get("total_workers") or 0) == 0: return None
     deadline = time.time() + wait_sec
     while time.time() < deadline:
         time.sleep(0.35)
