@@ -1096,9 +1096,9 @@ def _render_global_storefront_html(route="/"):
         <h1>SwarmSpeed Tool Registry</h1>
         <p class="sub">High-speed quantitative swarm intelligence, multi-country marketplace anti-sniper forensics, and deterministic utilities for autonomous AI agents &amp; B2B teams.</p>
         <div class="grid">
-          <div class="card"><h3>Starter Pack</h3><div class="price">$9 <span>/ 500 API credits</span></div><p>Full access to all 40 endpoints, SHA-256 audit stamps, and MCP integration.</p><a class="btn" target="_blank" rel="noopener" href="https://buy.moonpay.com://moonpay.com0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a&amp;baseCurrencyAmount=20">Pay with Card / Apple Pay</a></div>
-          <div class="card feat"><h3>Pro Quant &amp; Scanner</h3><div class="price">$29 <span>/ 2,500 API credits</span></div><p>100-Agent Orthogonal Swarm, Polymarket Brier benchmark, and 9-region AI photo/sniper scanner.</p><a class="btn" target="_blank" rel="noopener" href="https://buy.moonpay.com://moonpay.com0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a&amp;baseCurrencyAmount=29">Pay with Card / Apple Pay</a></div>
-          <div class="card"><h3>Enterprise Swarm</h3><div class="price">$99 <span>/ 12,000 API credits</span></div><p>Priority throughput, custom B2B RFQ/OEM sourcing, and dedicated A2A webhook routing.</p><a class="btn" target="_blank" rel="noopener" href="https://buy.moonpay.com://moonpay.com0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a&amp;baseCurrencyAmount=99">Pay with Card / Apple Pay</a></div>
+          <div class="card"><h3>Starter Pack</h3><div class="price">$9 <span>/ 500 API credits</span></div><p>Full access to all 40 endpoints, SHA-256 audit stamps, and MCP integration.</p><a class="btn" target="_blank" rel="noopener" href="https://buy.moonpay.com://moonpay.com0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a&amp;baseCurrencyAmount=20">Get Instant Access (USDC / USDT / x402)</a></div>
+          <div class="card feat"><h3>Pro Quant &amp; Scanner</h3><div class="price">$29 <span>/ 2,500 API credits</span></div><p>100-Agent Orthogonal Swarm, Polymarket Brier benchmark, and 9-region AI photo/sniper scanner.</p><a class="btn" target="_blank" rel="noopener" href="https://buy.moonpay.com://moonpay.com0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a&amp;baseCurrencyAmount=29">Get Instant Access (USDC / USDT / x402)</a></div>
+          <div class="card"><h3>Enterprise Swarm</h3><div class="price">$99 <span>/ 12,000 API credits</span></div><p>Priority throughput, custom B2B RFQ/OEM sourcing, and dedicated A2A webhook routing.</p><a class="btn" target="_blank" rel="noopener" href="https://buy.moonpay.com://moonpay.com0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a&amp;baseCurrencyAmount=99">Get Instant Access (USDC / USDT / x402)</a></div>
         </div>
         <h2>Included API Endpoints (Pay-Per-Call $0.00 &ndash; $0.15)</h2>
         <ul>
@@ -1108,7 +1108,7 @@ def _render_global_storefront_html(route="/"):
           <li><strong>Free Discovery &amp; Barter:</strong> <code>GET /v1/radar</code>, <code>GET /v1/wall</code>, <code>POST /v1/barter/propose</code></li>
         </ul>
         <div id="checkout" class="box">
-          <h3>Instant Activation (Card via Merchant of Record or Direct On-Chain x402)</h3>
+          <h3 id="checkout">Instant Activation (Card via Merchant of Record or Direct On-Chain x402)</h3>
           <p><strong>1. Global Card &amp; Apple Pay Checkout (No Merchant Account Needed):</strong> Click any plan button above to pay via Visa / Mastercard / Apple Pay (powered by MoonPay On-Ramp) &mdash; USDC settles directly to <code>0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a</code> on Base.</p>
           <p><strong>2. PayPal &amp; Venmo Checkout (PYUSD on Solana):</strong> Send <code>PYUSD</code> or <code>USDC</code> from your PayPal app to Solana wallet <code>74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT</code>.</p>
           <p><strong>2. Instant On-Chain x402 Settlement (Zero KYC):</strong> Send USDC/USDT and pass header <code>X-Payment-Tx: 0x...</code><br>
