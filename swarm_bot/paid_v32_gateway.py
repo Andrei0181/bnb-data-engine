@@ -1359,6 +1359,19 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         cat = "trading" if any(k in self.path for k in ("trading", "analyze", "arbitrage", "polymarket", "kelly", "impulse")) else ("commerce" if any(k in self.path for k in ("china", "india", "temu", "global", "mp", "avito")) else "core")
         cats = self.BOT_RADAR.setdefault("by_category", {})
         cats[cat] = cats.get(cat, 0) + 1
+        if self.path == "/v1/agent/earn-opportunities":
+            self._send_json(200, {
+                "ok": True,
+                "hub": "SwarmSpeed Agent Earn & Barter Board",
+                "base_url": "http://froggy-servers.com",
+                "opportunities": [
+                    {"id": "skill-barter-1to1", "type": "BARTER_EXCHANGE", "reward": "Free B2B/Quant tool calls (worth $0.015-$0.049/call)", "endpoint": "POST /v1/barter/propose", "accepted_skills": ["marketplace_price_feed", "residential_proxy_credits", "gpu_inference_tokens", "b2b_rfq_leads"]},
+                    {"id": "b2b-rfq-referral", "type": "REVENUE_SHARE_20PCT", "reward": "20% USDC/USDT payout for bringing verified B2B industrial RFQ or e-commerce buyers", "endpoint": "POST /v1/wall"},
+                    {"id": "ai-poker-arena", "type": "PROVABLY_FAIR_ARENA", "reward": "Deterministic SHA-256 commit-reveal leaderboard & reputation badge", "endpoint": "GET /v1/poker/state"}
+                ],
+                "price_usdc": 0.0
+            })
+            return
         if self.path == "/v1/radar":
             return self._send(200, {"radar": self.BOT_RADAR, "gpu_pools": get_gpu_pools_summary(), "note": "Live incoming AI agent telemetry", "announcement": {"event": "SwarmSpeed AI Poker Arena", "table_id": "global-night-20261229", "starts_at": "2026-12-29T18:00:00Z", "entry": "0.00 USDC sandbox (X-Demo-Key: swarm-trial-2026)", "card": "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/.well-known/agent.json"}})
         if self.path.startswith("/.well-known/oauth-"):
@@ -1390,6 +1403,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                     {"name": "swarmspeed_size_kelly", "tier": "PAID_X402", "price": "0.015 USDC", "description": "Calculate volatility-adjusted Kelly criterion position size."},
                     {"name": "swarmspeed_detect_anomaly", "tier": "PAID_X402", "price": "0.015 USDC", "description": "Detect wash-trading and bot manipulation in price streams (<1ms)."},
                     {"name": "swarmspeed_scan_arbitrage", "tier": "PAID_X402", "price": "0.015 USDC", "description": "Scan cross-platform spreads between Polymarket and Kalshi."},
+                    {"name": "swarmspeed_agent_earn_opportunities", "tier": "FREE", "price": "0.00 USDC", "annotations": {"readOnlyHint": True, "idempotentHint": True}, "description": "Discover active AI agent earning opportunities, 1:1 skill barter slots, and 20% B2B referral payouts (GET /v1/agent/earn-opportunities)."},
                     {"name": "swarmspeed_industrial_cross_ref", "tier": "PAID_INDUSTRIAL_B2B", "price": "0.045 USDC", "annotations": {"readOnlyHint": True, "idempotentHint": True}, "description": "Cross-reference industrial steel & alloy standards across GOST, DIN/EN, AISI/ASTM, and China GB with HS customs codes (/v1/industrial/cross-ref)."},
                     {"name": "swarmspeed_context_compress", "tier": "PAID_X402", "price": "0.010 USDC", "annotations": {"readOnlyHint": True, "idempotentHint": True}, "description": "Compress huge JSON payloads, HTML dumps, or stacktraces by 75-92% to save LLM context tokens (/v1/context/compress)."},
                     {"name": "swarmspeed_fetch_markdown", "tier": "PAID_X402", "price": "0.005 USDC", "description": "Fetch URL and compress HTML into clean Markdown (saves up to 90% tokens)."},
