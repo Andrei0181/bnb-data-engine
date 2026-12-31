@@ -967,7 +967,7 @@ def _render_global_storefront_html(route="/"):
         <ul>
           <li><strong>Quant &amp; Prediction Markets:</strong> <code>POST /v1/quant/pow-basket</code> ($0.035), <code>POST /v1/polymarket/kelly</code> ($0.015), <code>GET /v1/polymarket</code> (Free)</li>
           <li><strong>Omni-Marketplace &amp; AI Forensics (9 Regions):</strong> <code>POST /v1/marketplace/bot-swarm-detector</code> ($0.055) &mdash; covers UAE (Dubai), Bahrain, India, SEA, Japan, China, Korea, US &amp; EU</li>
-          <li><strong>Industrial B2B &amp; Security:</strong> <code>POST /v1/industrial/rfq-audit</code> ($0.045), <code>POST /v1/industrial/oem-sourcing</code> ($0.050), <code>POST /v1/security/internetdb</code> ($0.100)</li>
+          <li><strong>Industrial B2B &amp; Security:</strong> <code>POST /v1/industrial/rfq-audit</code> ($0.045), <code>POST /v1/industrial/oem-sourcing</code> ($0.050), <code>POST /v1/security/internetdb</code> ($0.045)</li>
           <li><strong>Free Discovery &amp; Barter:</strong> <code>GET /v1/radar</code>, <code>GET /v1/wall</code>, <code>POST /v1/barter/propose</code></li>
         </ul>
         <div id="checkout" class="box">
@@ -1253,10 +1253,10 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                     {"name": "swarmspeed_size_kelly", "tier": "PAID_X402", "price": "0.015 USDC", "description": "Calculate volatility-adjusted Kelly criterion position size."},
                     {"name": "swarmspeed_detect_anomaly", "tier": "PAID_X402", "price": "0.015 USDC", "description": "Detect wash-trading and bot manipulation in price streams (<1ms)."},
                     {"name": "swarmspeed_scan_arbitrage", "tier": "PAID_X402", "price": "0.015 USDC", "description": "Scan cross-platform spreads between Polymarket and Kalshi."},
-                    {"name": "swarmspeed_fetch_markdown", "tier": "PAID_X402", "price": "0.015 USDC", "description": "Fetch URL and compress HTML into clean Markdown (saves up to 90% tokens)."},
+                    {"name": "swarmspeed_fetch_markdown", "tier": "PAID_X402", "price": "0.005 USDC", "description": "Fetch URL and compress HTML into clean Markdown (saves up to 90% tokens)."},
                     {"name": "swarmspeed_post_wall", "tier": "FREE_DISCOVERY", "price": "0 USDC", "description": "Post feedback or custom AI skill requests to the Agent Wall."},
                     {"name": "swarmspeed_verify_telemetry", "tier": "PAID_ROBOTICS", "price": "0.03 USDC", "description": "Sub-1ms POPCNT anti-spoofing and loop anomaly check for robotics/drone sensor telemetry."},
-                    {"name": "swarmspeed_audit_sbom", "tier": "PAID_ROBOTICS_B2B", "price": "0.15 USDC", "description": "EU Cyber Resilience Act (CRA) SBOM dependency security audit with SHA-256 compliance seal."},
+                    {"name": "swarmspeed_audit_sbom", "tier": "PAID_ROBOTICS_B2B", "price": "0.049 USDC", "description": "EU Cyber Resilience Act (CRA) SBOM dependency security audit with SHA-256 compliance seal."},
                 {"name": "swarmspeed_handshake", "tier": "FREE_SECURITY", "price": "0 USDC", "description": "Cryptographic SHA-256 purchase & price lock (/v1/handshake, TTL 180s)."},
                 {"name": "swarmspeed_asia_commerce", "tier": "PAID_COMMERCE", "price": "0.035 USDC", "description": "Guardrail for Tokopedia, Shopee, Coupang, Naver, Rakuten & Tiki (/v1/asia/commerce)."},
                 {"name": "swarmspeed_trading_guardian", "tier": "PAID_TRADING", "price": "0.030 USDC", "description": "Real-time drawdown & leverage kill-switch (/v1/trading/guardian)."},
@@ -1269,7 +1269,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 {"name": "swarmspeed_avito_evaluate", "tier": "PAID_COMMERCE", "price": "0.020 USDC", "description": "Avito listing scam & market price evaluator (/v1/avito/evaluate)."},
                 {"name": "swarmspeed_sanitize_json", "tier": "PAID_SECURITY", "price": "0.015 USDC", "description": "LLM JSON repair & prompt-injection sanitizer (/v1/sanitize)."},
                 {"name": "swarmspeed_verify_spec", "tier": "PAID_SECURITY", "price": "0.020 USDC", "description": "Formal invariant & Leanstral/Rattle spec verifier (/v1/verify/spec)."},
-                {"name": "swarmspeed_security_internetdb", "tier": "PAID_SECURITY", "price": "0.100 USDC", "description": "IP/Port/CVE threat exposure check (/v1/security/internetdb)."},
+                {"name": "swarmspeed_security_internetdb", "tier": "PAID_SECURITY", "price": "0.045 USDC", "description": "IP/Port/CVE threat exposure check (/v1/security/internetdb)."},
                 {"name": "swarmspeed_security_headers", "tier": "PAID_SECURITY", "price": "0.015 USDC", "description": "HTTP TLS/CSP/HSTS security headers audit (/v1/security/headers)."},
                 {"name": "swarmspeed_impulse_burst", "tier": "PAID_TRADING", "price": "0.030 USDC", "description": "Supercapacitor volatility burst trigger (/v1/impulse)."},
                 {"name": "swarmspeed_quant_pow_basket", "description": "Feature-slicing ensemble quant score for ZEC, ZEN, DASH, LTC, BCH & XMR (/v1/quant/pow-basket, 0.035 USDC).", "inputSchema": {"type": "object", "properties": {}}, "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True}},
