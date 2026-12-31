@@ -77,7 +77,7 @@
 ## Платёжные каналы
 
 - **BNB Smart Chain Mainnet (`USDT BEP-20` / `BNB`):** приёмный кошелёк `0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a` (контракт USDT: `0x55d398326f99059fF775485246999027B3197955`).
-- **Solana Mainnet (`USDC` / протокол `x402`):** адрес приёма `7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i`.
+- **Solana Mainnet (`USDC` / протокол `x402`):** адрес приёма `74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT`.
 - **BSC Testnet (Chain ID 97 — тестовый эскроу-контракт):** `0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085` — верифицированный байткод в тестнете: `https://testnet.bscscan.com/address/0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085`
 
 ---
