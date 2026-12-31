@@ -1096,7 +1096,7 @@ def _render_global_storefront_html(route="/"):
         <h1>SwarmSpeed Tool Registry</h1>
         <p class="sub">High-speed quantitative swarm intelligence, multi-country marketplace anti-sniper forensics, and deterministic utilities for autonomous AI agents &amp; B2B teams.</p>
         <div class="grid">
-          <div class="card"><h3>Starter Pack</h3><div class="price">$9 <span>/ 500 API credits</span></div><p>Full access to all 31 endpoints, SHA-256 audit stamps, and MCP integration.</p><a class="btn" target="_blank" rel="noopener" href="https://buy.moonpay.com://moonpay.com0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a&amp;baseCurrencyAmount=20">Pay with Card / Apple Pay</a></div>
+          <div class="card"><h3>Starter Pack</h3><div class="price">$9 <span>/ 500 API credits</span></div><p>Full access to all 40 endpoints, SHA-256 audit stamps, and MCP integration.</p><a class="btn" target="_blank" rel="noopener" href="https://buy.moonpay.com://moonpay.com0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a&amp;baseCurrencyAmount=20">Pay with Card / Apple Pay</a></div>
           <div class="card feat"><h3>Pro Quant &amp; Scanner</h3><div class="price">$29 <span>/ 2,500 API credits</span></div><p>100-Agent Orthogonal Swarm, Polymarket Brier benchmark, and 9-region AI photo/sniper scanner.</p><a class="btn" target="_blank" rel="noopener" href="https://buy.moonpay.com://moonpay.com0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a&amp;baseCurrencyAmount=29">Pay with Card / Apple Pay</a></div>
           <div class="card"><h3>Enterprise Swarm</h3><div class="price">$99 <span>/ 12,000 API credits</span></div><p>Priority throughput, custom B2B RFQ/OEM sourcing, and dedicated A2A webhook routing.</p><a class="btn" target="_blank" rel="noopener" href="https://buy.moonpay.com://moonpay.com0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a&amp;baseCurrencyAmount=99">Pay with Card / Apple Pay</a></div>
         </div>
@@ -1679,7 +1679,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         self._send(200, {
             "$schema": "https://json-schema.org",
             "maintainers": ["Andrei0181"],
-            "service": "SwarmSpeed Tool Registry (v4.3 — 38 Deterministic MCP & x402 Tools + 100-Agent Quant Swarm + 9-Region Scanner)",
+            "service": "SwarmSpeed Tool Registry (v4.3 — 40 Deterministic MCP & x402 Tools + 100-Agent Quant Swarm + 9-Region Scanner)",
             "escrow_contract": ESCROW_ADDRESS,
             "solana_x402": SOL_RECEIVER,
             "settlement": ["Coinbase x402 (Solana/Base)", "BNB DisputeEscrow (BSC Testnet 97)", "OpenRouter (X-OpenRouter-Key)", "Sandbox (X-Demo-Key: swarm-trial-2026)"],
@@ -2040,7 +2040,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     }
                 ]
                 failover_snippet = (
-                    "for url in ['https://onrender.com', 'https://koyeb.app']:\n"
+                    "for url in ['http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com', 'https://koyeb.app']:\n"
                     "    try:\n"
                     "        return call_api(url + endpoint, payload)\n"
                     "    except Exception:\n"
@@ -2134,6 +2134,20 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     ranked.sort(key=lambda x: x["swarm_score"], reverse=True)
                 res_obj = {"ok": True, "engine": "SwarmSpeed Feature-Slicing Quant v3.6", "basket": ranked}
                 self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(_j.dumps(_swarm_v4_boost(self.path, res_obj)).encode()); return
+            if self.path == "/v1/compliance/tnved-duty":
+                val = float(body.get("customs_value_usd", 1000))
+                duty_rate = float(body.get("duty_pct", 5.0)) / 100.0
+                vat_rate = float(body.get("vat_pct", 20.0)) / 100.0
+                duty = round(val * duty_rate, 2)
+                vat = round((val + duty) * vat_rate, 2)
+                self._send_json(200, {"ok": True, "hs_code": body.get("hs_code", "8542319000"), "duty_usd": duty, "vat_usd": vat, "total_tax_usd": round(duty + vat, 2), "price_usdc": 0.045})
+                return
+            if self.path == "/v1/quant/orderbook-skew":
+                bid_v = float(body.get("bid_vol", 100.0))
+                ask_v = float(body.get("ask_vol", 80.0))
+                imb = round((bid_v - ask_v) / max(bid_v + ask_v, 1e-9), 4)
+                self._send_json(200, {"ok": True, "imbalance": imb, "bias": "BULLISH" if imb > 0.1 else ("BEARISH" if imb < -0.1 else "NEUTRAL"), "price_usdc": 0.030})
+                return
             if self.path == "/v1/industrial/rfq-audit":
                 _sap_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sap_analog_index.json")
                 _sap_matches = []
