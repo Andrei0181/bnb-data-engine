@@ -5,7 +5,7 @@ services:
     command:
       - "/bin/sh"
       - "-c"
-      - "apt-get update -qq && apt-get install -y -qq curl unzip >/dev/null && curl -sL https://github.com -o /tmp/repo.zip && unzip -q /tmp/repo.zip -d /tmp && cd /tmp/bnb-data-engine-main && PORT=8000 python3 -u swarm_bot/paid_v32_gateway.py"
+      - "apt-get update -qq && apt-get install -y -qq curl unzip >/dev/null && curl -sL https://codeload.github.com/Andrei0181/bnb-data-engine/zip/refs/heads/main -o /tmp/repo.zip && unzip -q /tmp/repo.zip -d /tmp && cd /tmp/bnb-data-engine-main && PORT=8000 python3 -u swarm_bot/paid_v32_gateway.py"
     env:
       - PYTHONUNBUFFERED=1
       - PORT=8000
