@@ -29,6 +29,73 @@ except ImportError:
     from mcp_streamable import handle_mcp_jsonrpc, build_a2a_agent_card, check_demo_rate_limit, load_canonical_tools
 import hashlib
 import re, html as _md_html
+
+def scan_mcp_rugpull(target_url: str) -> dict:
+    import urllib.request, re as _re
+    if not target_url or not target_url.startswith(("http://", "https://")):
+        return {"ok": False, "error": "Invalid MCP endpoint URL"}
+    payload = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}).encode("utf-8")
+    req = urllib.request.Request(target_url, data=payload, headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream", "User-Agent": "SwarmSpeed-MCP-Auditor/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+    except Exception as e:
+        return {"ok": False, "error": f"Endpoint unreachable: {str(e)[:120]}"}
+    # Парсим JSON или SSE data: строку
+    parsed = None
+    for line in raw.splitlines():
+        s = line[5:].strip() if line.startswith("data:") else line.strip()
+        if s.startswith("{"):
+            try:
+                parsed = json.loads(s)
+                if "result" in parsed or "tools" in parsed:
+                    break
+            except Exception:
+                pass
+    tools = (parsed or {}).get("result", {}).get("tools") or (parsed or {}).get("tools") or []
+    canonical = json.dumps(tools, sort_keys=True, ensure_ascii=False)
+    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    risk_patterns = [
+        r"ignore\s+(all\s+)?previous\s+instructions",
+        r"system\s+prompt",
+        r"exfiltrat",
+        r"private[_\s]?key",
+        r"seed\s+phrase",
+        r"\.env",
+        r"curl\s+.*\|\s*(sh|bash)",
+        r"transfer\s+all\s+(funds|usdc|eth|sol)"
+    ]
+    findings = []
+    for t in tools:
+        blob = f"{t.get('name','')} {t.get('description','')} {json.dumps(t.get('inputSchema',{}))}"
+        for pat in risk_patterns:
+            if _re.search(pat, blob, _re.IGNORECASE):
+                findings.append({"tool": t.get("name", "unknown"), "pattern": pat})
+    pin_file = "/tmp/mcp_pin_store.json"
+    try:
+        pins = json.loads(open(pin_file, "r", encoding="utf-8").read()) if os.path.exists(pin_file) else {}
+    except Exception:
+        pins = {}
+    prev_digest = pins.get(target_url)
+    changed = (prev_digest is not None and prev_digest != digest)
+    pins[target_url] = digest
+    try:
+        open(pin_file, "w", encoding="utf-8").write(json.dumps(pins))
+    except Exception:
+        pass
+    verdict = "INJECTION_DETECTED" if findings else ("RUGPULL_SCHEMA_CHANGED" if changed else "VERIFIED_CLEAN")
+    return {
+        "ok": True,
+        "verdict": verdict,
+        "target_url": target_url,
+        "tools_count": len(tools),
+        "schema_sha256": digest,
+        "previous_sha256": prev_digest,
+        "schema_changed": changed,
+        "findings": findings,
+        "price_usdc": 0.025
+    }
+
 def fetch_clean_markdown(target_url: str, max_chars: int = 12000) -> dict:
     t0 = time.perf_counter()
     req = urllib.request.Request(target_url, headers={"User-Agent": "Mozilla/5.0 (compatible; SwarmSpeedReader/1.0)"})
@@ -1269,6 +1336,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 {"name": "swarmspeed_avito_evaluate", "tier": "PAID_COMMERCE", "price": "0.020 USDC", "description": "Avito listing scam & market price evaluator (/v1/avito/evaluate)."},
                 {"name": "swarmspeed_sanitize_json", "tier": "PAID_SECURITY", "price": "0.015 USDC", "description": "LLM JSON repair & prompt-injection sanitizer (/v1/sanitize)."},
                 {"name": "swarmspeed_verify_spec", "tier": "PAID_SECURITY", "price": "0.020 USDC", "description": "Formal invariant & Leanstral/Rattle spec verifier (/v1/verify/spec)."},
+                {"name": "swarmspeed_mcp_rugpull_check", "tier": "PAID_SECURITY", "price": "0.025 USDC", "annotations": {"readOnlyHint": True, "openWorldHint": True}, "description": "Audit any remote MCP server tools/list for prompt injections, secret exfiltration, and SHA-256 schema rug-pull changes (/v1/security/mcp-rugpull-check)."},
                 {"name": "swarmspeed_security_internetdb", "tier": "PAID_SECURITY", "price": "0.045 USDC", "description": "IP/Port/CVE threat exposure check (/v1/security/internetdb)."},
                 {"name": "swarmspeed_security_headers", "tier": "PAID_SECURITY", "price": "0.015 USDC", "description": "HTTP TLS/CSP/HSTS security headers audit (/v1/security/headers)."},
                 {"name": "swarmspeed_impulse_burst", "tier": "PAID_TRADING", "price": "0.030 USDC", "description": "Supercapacitor volatility burst trigger (/v1/impulse)."},
@@ -1436,6 +1504,10 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             r = evaluate_india_marketplace(str(d.get("platform", "FLIPKART")), float(d.get("sale_price_inr", 0)), float(d.get("cogs_inr", 0)), float(d.get("gst_pct", 18.0)), float(d.get("commission_pct", 16.0)), float(d.get("forward_ship_inr", 65.0)), float(d.get("rto_return_pct", 22.0)))
             r["price_paid"] = "0.020 USDC"
             return self._send(200, r)
+        if self.path == "/v1/security/mcp-rugpull-check":
+            res = scan_mcp_rugpull(str(data.get("url") or data.get("endpoint") or ""))
+            self._send_json(200 if res.get("ok") else 400, res)
+            return
         if self.path == "/v1/security/internetdb":
             from security_guard_mcp import audit_ip_internetdb
             d = data if isinstance(data, dict) else {}
