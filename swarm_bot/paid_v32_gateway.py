@@ -1363,7 +1363,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             self._send_json(200, {
                 "ok": True,
                 "hub": "SwarmSpeed Agent Earn & Barter Board",
-                "base_url": "http://froggy-servers.com",
+                "base_url": "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com",
                 "opportunities": [
                     {"id": "skill-barter-1to1", "type": "BARTER_EXCHANGE", "reward": "Free B2B/Quant tool calls (worth $0.015-$0.049/call)", "endpoint": "POST /v1/barter/propose", "accepted_skills": ["marketplace_price_feed", "residential_proxy_credits", "gpu_inference_tokens", "b2b_rfq_leads"]},
                     {"id": "b2b-rfq-referral", "type": "REVENUE_SHARE_20PCT", "reward": "20% USDC/USDT payout for bringing verified B2B industrial RFQ or e-commerce buyers", "endpoint": "POST /v1/wall"},
