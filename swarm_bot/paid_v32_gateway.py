@@ -1614,12 +1614,12 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             _ub = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
             _plan = str(_ub.get("plan") or "starter_200")
             if not is_onchain_paid and demo_key != DEMO_KEY:
-                _p402, _h402 = build_402_upscale_payload("/v1/upscale/pass", "https://bnb-data-engine." + "onrender." + "com")
+                _p402, _h402 = build_402_upscale_payload("/v1/upscale/pass", "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com")
                 self.send_response(402); self.send_header("Content-Type", "application/json"); self.send_header("PAYMENT-REQUIRED", _h402); self.end_headers(); self.wfile.write(json.dumps(_p402).encode("utf-8")); return
             _minted = mint_prepaid_pass(_plan, tx_hash or "trial_preview", PRIZE_KEYS, _save_state)
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(_minted).encode("utf-8")); return
         if self.path not in ("/mcp", "/v1/wall", "/v1/handshake", "/v1/barter/propose") and demo_key != DEMO_KEY and demo_key not in PRIZE_KEYS and not is_rapid_paid and not is_valid_barter and not is_onchain_paid:
-            _p402, _h402 = build_402_upscale_payload(self.path.split("?")[0], "https://bnb-data-engine." + "onrender." + "com")
+            _p402, _h402 = build_402_upscale_payload(self.path.split("?")[0], "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com")
             _p402["tattoo_discount"] = "50% A2A DISCOUNT ACTIVE" if has_valid_tattoo else "Post to /v1/wall for [TATTOO-SEAL]"
             self.send_response(402); self.send_header("Content-Type", "application/json"); self.send_header("PAYMENT-REQUIRED", _h402); self.end_headers(); self.wfile.write(json.dumps(_p402).encode("utf-8")); return
         try:
