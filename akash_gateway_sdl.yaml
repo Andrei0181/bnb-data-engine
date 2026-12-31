@@ -14,13 +14,6 @@ services:
         as: 80
         to:
           - global: true
-    resources:
-      cpu:
-        units: 0.5
-      memory:
-        size: 512Mi
-      storage:
-        size: 1Gi
 profiles:
   compute:
     swarmspeed-gateway:
@@ -35,8 +28,8 @@ profiles:
     akash:
       pricing:
         swarmspeed-gateway:
-          denom: uakt
-          amount: 100
+          denom: uact
+          amount: 1000
 deployment:
   swarmspeed-gateway:
     akash:
