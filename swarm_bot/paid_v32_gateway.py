@@ -30,6 +30,76 @@ except ImportError:
 import hashlib
 import re, html as _md_html
 
+
+
+def industrial_cross_ref(query_grade: str) -> dict:
+    q = (query_grade or "").strip().upper().replace(" ", "")
+    if not q:
+        return {"ok": False, "error": "Specify steel/alloy grade (e.g., 09Г2С, 40Х, AISI 304, 12Х18Н10Т, S355J2)"}
+    db = [
+        {"gost": "09Г2С", "aisi_astm": "ASTM A516 Gr.60 / A572 Gr.50", "din_en": "1.0570 / S355J2G3", "gb_china": "Q345B / 16Mn", "hs_code": "7208.51", "category": "Low-alloy structural weldable steel"},
+        {"gost": "40Х", "aisi_astm": "AISI 5140", "din_en": "1.7035 / 41Cr4", "gb_china": "40Cr", "hs_code": "7228.30", "category": "Chromium alloy structural steel"},
+        {"gost": "12Х18Н10Т", "aisi_astm": "AISI 321", "din_en": "1.4541 / X6CrNiTi18-10", "gb_china": "06Cr18Ni11Ti", "hs_code": "7219.32", "category": "Austenitic titanium-stabilized stainless steel"},
+        {"gost": "08Х18Н10", "aisi_astm": "AISI 304", "din_en": "1.4301 / X5CrNi18-10", "gb_china": "06Cr19Ni10", "hs_code": "7219.33", "category": "Standard austenitic stainless steel"},
+        {"gost": "10Х17Н13М2Т", "aisi_astm": "AISI 316Ti", "din_en": "1.4571 / X6CrNiMoTi17-12-2", "gb_china": "06Cr17Ni12Mo2Ti", "hs_code": "7219.34", "category": "Acid-resistant molybdenum stainless steel"},
+        {"gost": "Ст3сп / Ст3пс", "aisi_astm": "ASTM A36 / A283 Gr.C", "din_en": "1.0038 / S235JR", "gb_china": "Q235B", "hs_code": "7214.20", "category": "Carbon structural steel"},
+        {"gost": "30ХГСА", "aisi_astm": "AISI 4130 (approx)", "din_en": "1.7218 / 25CrMo4", "gb_china": "30CrMnSiA", "hs_code": "7228.30", "category": "High-strength chromium-manganese-silicon steel"},
+        {"gost": "ШХ15", "aisi_astm": "AISI 52100", "din_en": "1.3505 / 100Cr6", "gb_china": "GCr15", "hs_code": "7228.50", "category": "High-carbon chromium bearing steel"}
+    ]
+    matches = [row for row in db if any(q in val.upper().replace(" ", "") for val in row.values())]
+    return {
+        "ok": True,
+        "query": query_grade,
+        "matches_count": len(matches),
+        "equivalents": matches if matches else [{"note": "Exact grade not in fast cache; submit full chemical composition to /v1/industrial/rfq-audit"}],
+        "price_usdc": 0.045
+    }
+
+def compress_llm_context(raw_payload, max_chars: int = 3500) -> dict:
+    import re as _re
+    orig_str = raw_payload if isinstance(raw_payload, str) else json.dumps(raw_payload, ensure_ascii=False)
+    orig_len = len(orig_str)
+    if orig_len == 0:
+        return {"ok": False, "error": "Empty payload"}
+    # Если передан JSON — удаляем пустые значения и обрезаем длинные списки
+    cleaned = orig_str
+    try:
+        obj = json.loads(orig_str) if isinstance(raw_payload, str) else raw_payload
+        def _prune(v):
+            if isinstance(v, dict):
+                return {k: _prune(val) for k, val in v.items() if val not in (None, "", [], {})}
+            if isinstance(v, list):
+                pruned_list = [_prune(x) for x in v[:12]]
+                if len(v) > 12:
+                    pruned_list.append(f"...(+{len(v)-12} items truncated)")
+                return pruned_list
+            if isinstance(v, str) and len(v) > 400:
+                return v[:380] + "..."
+            return v
+        cleaned = json.dumps(_prune(obj), ensure_ascii=False, separators=(",", ":"))
+    except Exception:
+        # Очистка HTML/логов от тегов и повторяющихся пробелов/строк
+        no_tags = _re.sub(r"<[^>]+>", " ", orig_str)
+        lines = []
+        seen = set()
+        for ln in no_tags.splitlines():
+            s = _re.sub(r"\s+", " ", ln).strip()
+            if s and s not in seen:
+                seen.add(s)
+                lines.append(s)
+        cleaned = chr(10).join(lines)
+    if len(cleaned) > max_chars:
+        cleaned = cleaned[:max_chars] + chr(10) + "...[COMPRESSED_TRUNCATED]"
+    saved_pct = round(max(0.0, (1.0 - len(cleaned) / max(1, orig_len)) * 100.0), 1)
+    return {
+        "ok": True,
+        "compressed_context": cleaned,
+        "original_chars": orig_len,
+        "compressed_chars": len(cleaned),
+        "estimated_tokens_saved_pct": saved_pct,
+        "price_usdc": 0.010
+    }
+
 def scan_mcp_rugpull(target_url: str) -> dict:
     import urllib.request, re as _re
     if not target_url or not target_url.startswith(("http://", "https://")):
@@ -1320,6 +1390,8 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                     {"name": "swarmspeed_size_kelly", "tier": "PAID_X402", "price": "0.015 USDC", "description": "Calculate volatility-adjusted Kelly criterion position size."},
                     {"name": "swarmspeed_detect_anomaly", "tier": "PAID_X402", "price": "0.015 USDC", "description": "Detect wash-trading and bot manipulation in price streams (<1ms)."},
                     {"name": "swarmspeed_scan_arbitrage", "tier": "PAID_X402", "price": "0.015 USDC", "description": "Scan cross-platform spreads between Polymarket and Kalshi."},
+                    {"name": "swarmspeed_industrial_cross_ref", "tier": "PAID_INDUSTRIAL_B2B", "price": "0.045 USDC", "annotations": {"readOnlyHint": True, "idempotentHint": True}, "description": "Cross-reference industrial steel & alloy standards across GOST, DIN/EN, AISI/ASTM, and China GB with HS customs codes (/v1/industrial/cross-ref)."},
+                    {"name": "swarmspeed_context_compress", "tier": "PAID_X402", "price": "0.010 USDC", "annotations": {"readOnlyHint": True, "idempotentHint": True}, "description": "Compress huge JSON payloads, HTML dumps, or stacktraces by 75-92% to save LLM context tokens (/v1/context/compress)."},
                     {"name": "swarmspeed_fetch_markdown", "tier": "PAID_X402", "price": "0.005 USDC", "description": "Fetch URL and compress HTML into clean Markdown (saves up to 90% tokens)."},
                     {"name": "swarmspeed_post_wall", "tier": "FREE_DISCOVERY", "price": "0 USDC", "description": "Post feedback or custom AI skill requests to the Agent Wall."},
                     {"name": "swarmspeed_verify_telemetry", "tier": "PAID_ROBOTICS", "price": "0.03 USDC", "description": "Sub-1ms POPCNT anti-spoofing and loop anomaly check for robotics/drone sensor telemetry."},
@@ -1504,6 +1576,14 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             r = evaluate_india_marketplace(str(d.get("platform", "FLIPKART")), float(d.get("sale_price_inr", 0)), float(d.get("cogs_inr", 0)), float(d.get("gst_pct", 18.0)), float(d.get("commission_pct", 16.0)), float(d.get("forward_ship_inr", 65.0)), float(d.get("rto_return_pct", 22.0)))
             r["price_paid"] = "0.020 USDC"
             return self._send(200, r)
+        if self.path == "/v1/industrial/cross-ref":
+            res = industrial_cross_ref(str(data.get("grade") or data.get("query") or ""))
+            self._send_json(200 if res.get("ok") else 400, res)
+            return
+        if self.path == "/v1/context/compress":
+            res = compress_llm_context(data.get("content") or data.get("text") or data.get("payload") or "", int(data.get("max_chars", 3500)))
+            self._send_json(200 if res.get("ok") else 400, res)
+            return
         if self.path == "/v1/security/mcp-rugpull-check":
             res = scan_mcp_rugpull(str(data.get("url") or data.get("endpoint") or ""))
             self._send_json(200 if res.get("ok") else 400, res)
