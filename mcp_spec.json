@@ -62,7 +62,7 @@
     {
       "method": "POST",
       "path": "/v1/markdown",
-      "price_usdc": 0.01,
+      "price_usdc": 0.005,
       "summary": "Extract page to clean Markdown",
       "input_schema": {
         "url": "string"
