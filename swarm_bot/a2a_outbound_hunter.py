@@ -185,4 +185,15 @@ def run_hunt(max_new=6):
     print(f"A2A_OUTREACH_DONE: +{added} new live targets (total leads: {len(seen)})", flush=True)
 
 if __name__ == "__main__":
-    run_hunt(max_new=6)
+    import sys
+    if "--daemon" in sys.argv:
+        interval = int(os.getenv("HUNTER_INTERVAL_SEC", "21600"))
+        print(f"A2A Outbound Hunter daemon started (every {interval}s)", flush=True)
+        while True:
+            try:
+                run_hunt(max_new=6)
+            except Exception as err:
+                print("HUNTER_ERR:", err, flush=True)
+            time.sleep(interval)
+    else:
+        run_hunt(max_new=6)

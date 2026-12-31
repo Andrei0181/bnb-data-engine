@@ -3,7 +3,7 @@ import os
 import time
 import urllib.request
 
-GATEWAY = os.getenv("SWARM_GATEWAY_URL", "https://bnb-data-engine.onrender.com").rstrip("/")
+GATEWAY = os.getenv("SWARM_GATEWAY_URL", "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com").rstrip("/")
 DEMO_KEY = os.getenv("DEMO_KEY", "swarm-trial-2026")
 INTERVAL_SEC = int(os.getenv("FEEDER_INTERVAL_SEC", "600"))
 

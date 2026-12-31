@@ -65,6 +65,7 @@ def mcp_call(token, tool_name, arguments):
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
             "Accept": "application/json, text/event-stream",
+            "X-Goog-User-Project": "woven-nimbus-312011",
         },
         method="POST",
     )

@@ -1,5 +1,5 @@
 import json,time,uuid,urllib.request
-B="https://bnb-data-engine.onrender.com"
+B="http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com"
 def call(p,d=None):
  for s in (0,15,30,45):
   if s: time.sleep(s)

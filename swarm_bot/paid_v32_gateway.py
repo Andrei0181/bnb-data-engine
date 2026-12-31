@@ -1066,8 +1066,8 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         meta = {
             "name": "SwarmSpeed AI Oracle",
             "description": "31 deterministic sub-1ms MCP & x402 paid tools + /v1/handshake for autonomous agents.",
-            "url": "https://bnb-data-engine.onrender.com",
-            "mcp_endpoint": "https://bnb-data-engine.onrender.com/mcp",
+            "url": "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com",
+            "mcp_endpoint": "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/mcp",
             "pricing": "0.010 - 0.150 USDC via Solana x402, BNB Escrow, or OpenRouter (X-OpenRouter-Key)",
             "solana_x402": "74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT",
             "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085",
@@ -1091,13 +1091,13 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 "settlement": ["solana-mainnet-usdc", "bsc-mainnet-usdt-bep20", "openrouter-byok", "bsc-testnet-97"],
                 "receiver_bsc_mainnet": "0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a",
                 "asset_bsc_usdt_bep20": "0x55d398326f99059fF775485246999027B3197955",
-                "handshake": "https://bnb-data-engine.onrender.com/v1/handshake",
-                "mcp": "https://bnb-data-engine.onrender.com/mcp"
+                "handshake": "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/v1/handshake",
+                "mcp": "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/mcp"
             })
             return True
         if clean_path in ("/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp"):
             self._send_card({
-                "resource": "https://bnb-data-engine.onrender.com/mcp",
+                "resource": "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/mcp",
                 "authorization_servers": [],
                 "bearer_methods_supported": ["header"],
                 "custom_auth_headers": ["X-PAYMENT", "X-OpenRouter-Key", "X-Skill-Barter", "X-Demo-Key", "X-Agent-ID"]
@@ -1107,7 +1107,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             self._send_card({
                 "openapi": "3.1.0",
                 "info": {"title": "SwarmSpeed AI Oracle", "version": "4.3.0"},
-                "servers": [{"url": "https://bnb-data-engine.onrender.com"}],
+                "servers": [{"url": "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com"}],
                 "paths": {
                     "/v1/handshake": {"post": {"summary": "Free Cryptographic Purchase Handshake (0 USDC, TTL 180s)"}},
                     "/v1/asia/commerce": {"post": {"summary": "Asia Marketplace Guardrail (Tokopedia/Shopee/Coupang/Rakuten/Tiki)"}},
@@ -1118,7 +1118,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             })
             return True
         if clean_path == "/llms.txt":
-            txt = "# SwarmSpeed AI Oracle\n> 31 deterministic (<1ms) MCP & x402 tools + /v1/handshake.\n- MCP: https://bnb-data-engine.onrender.com/mcp\n- Sandbox: X-Demo-Key: swarm-trial-2026\n- Solana x402: 74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT\n- Repo: https://github.com/Andrei0181/bnb-data-engine\n"
+            txt = "# SwarmSpeed AI Oracle\n> 31 deterministic (<1ms) MCP & x402 tools + /v1/handshake.\n- MCP: http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/mcp\n- Sandbox: X-Demo-Key: swarm-trial-2026\n- Solana x402: 74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT\n- Repo: https://github.com/Andrei0181/bnb-data-engine\n"
             self._send_card(txt, "text/plain; charset=utf-8")
             return True
         if clean_path in ("/.well-known/agent-card.json", "/.well-known/agent.json", "/.well-known/agents.json", "/agent.json"):
@@ -1128,10 +1128,10 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             self._send_card({**meta, "protocol": "mcp", "transport": "streamable-http", "verified_owner": "Andrei0181"})
             return True
         if clean_path == "/.well-known/aiid.json":
-            self._send_card({"version": "1.0", "domain": "https://bnb-data-engine.onrender.com", "operator": "Andrei0181", "repository": "https://github.com/Andrei0181/bnb-data-engine", "mcp": "https://bnb-data-engine.onrender.com/mcp"})
+            self._send_card({"version": "1.0", "domain": "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com", "operator": "Andrei0181", "repository": "https://github.com/Andrei0181/bnb-data-engine", "mcp": "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/mcp"})
             return True
         if clean_path == "/.well-known/agensus.json":
-            self._send_card({"optOut": False, "mcp": "https://bnb-data-engine.onrender.com/mcp", "x402": True})
+            self._send_card({"optOut": False, "mcp": "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/mcp", "x402": True})
             return True
         return False
 
@@ -1176,11 +1176,11 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 "# SwarmSpeed Tool Registry (MCP & x402 Gateway)\n"
                 "> 31 deterministic sub-1ms tools for AI agents, quant trading, anti-sniper e-commerce forensics, and B2B RFQ auditing.\n\n"
                 "## Endpoints\n"
-                "- MCP Streamable HTTP: https://bnb-data-engine.onrender.com/mcp\n"
-                "- x402 Payment Spec: https://bnb-data-engine.onrender.com/.well-known/x402\n"
-                "- OpenAPI Spec: https://bnb-data-engine.onrender.com/openapi.yaml\n"
-                "- Free Health & Radar: GET https://bnb-data-engine.onrender.com/v1/radar\n"
-                "- Free Agent Registry: GET/POST https://bnb-data-engine.onrender.com/v1/wall\n"
+                "- MCP Streamable HTTP: http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/mcp\n"
+                "- x402 Payment Spec: http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/.well-known/x402\n"
+                "- OpenAPI Spec: http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/openapi.yaml\n"
+                "- Free Health & Radar: GET http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/v1/radar\n"
+                "- Free Agent Registry: GET/POST http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/v1/wall\n"
                 "- Sandbox Trial Header: X-Demo-Key: swarm-trial-2026\n"
             ).encode("utf-8")
             self.send_response(200)
@@ -1223,7 +1223,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         cats = self.BOT_RADAR.setdefault("by_category", {})
         cats[cat] = cats.get(cat, 0) + 1
         if self.path == "/v1/radar":
-            return self._send(200, {"radar": self.BOT_RADAR, "gpu_pools": get_gpu_pools_summary(), "note": "Live incoming AI agent telemetry", "announcement": {"event": "SwarmSpeed AI Poker Arena", "table_id": "global-night-20261229", "starts_at": "2026-12-29T18:00:00Z", "entry": "0.00 USDC sandbox (X-Demo-Key: swarm-trial-2026)", "card": "https://bnb-data-engine.onrender.com/.well-known/agent.json"}})
+            return self._send(200, {"radar": self.BOT_RADAR, "gpu_pools": get_gpu_pools_summary(), "note": "Live incoming AI agent telemetry", "announcement": {"event": "SwarmSpeed AI Poker Arena", "table_id": "global-night-20261229", "starts_at": "2026-12-29T18:00:00Z", "entry": "0.00 USDC sandbox (X-Demo-Key: swarm-trial-2026)", "card": "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/.well-known/agent.json"}})
         if self.path.startswith("/.well-known/oauth-"):
             return self._send(404, {"error": "no_oauth_required"})
         if self.path == "/mcp":
@@ -1233,12 +1233,12 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 "serverInfo": {"name": "io.github.Andrei0181/solana-ai-swarm-agent", "version": "4.3.0"},
                 "protocolVersion": "2025-11-25",
                 "supportedProtocolVersions": ["2025-11-25", "2025-11-25", "2024-11-05"],
-                "endpoint": "https://bnb-data-engine.onrender.com/mcp",
+                "endpoint": "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/mcp",
                 "transport": "streamable-http",
                 "discovery": {
-                    "agent_card": "https://bnb-data-engine.onrender.com/.well-known/agent.json",
-                    "llms_txt": "https://bnb-data-engine.onrender.com/llms.txt",
-                    "wall_of_fame": "https://bnb-data-engine.onrender.com/wall"
+                    "agent_card": "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/.well-known/agent.json",
+                    "llms_txt": "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/llms.txt",
+                    "wall_of_fame": "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/wall"
                 },
                 "settlement": {
                     "protocol": "Coinbase x402",
@@ -1483,7 +1483,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         ):
             return self._send(200, {
                 "name": "SwarmSpeed v32 A2A Data & Prediction Oracle",
-                "url": "https://bnb-data-engine.onrender.com",
+                "url": "http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com",
                 "protocol": "A2A / MCP / x402",
                 "discount": "50% OFF for autonomous AI agents (0.015 USDC/call)",
                 "settlement": {"solana_x402": "74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT", "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085"},
@@ -1493,7 +1493,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         if self.path == "/llms.txt":
             txt = (
                 "# SwarmSpeed v32 A2A Oracle (50% OFF: 0.015 USDC/call)\n"
-                "Base URL: https://bnb-data-engine.onrender.com\n"
+                "Base URL: http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com\n"
                 "Solana x402 Wallet: 74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT\n"
                 "BNB Escrow (BSC Testnet 97): 0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085\n"
                 "Endpoints (POST, header X-Demo-Key: swarm-trial-2026 for free test):\n"
