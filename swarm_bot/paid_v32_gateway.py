@@ -91,7 +91,7 @@ BSC_RPC_URL = os.environ.get("BSC_RPC_URL", "https://bnbchain.org")
 DEMO_KEY = os.environ.get("DEMO_KEY", "swarm-trial-2026")
 VERIFIED_TX = set()
 
-SOL_RECEIVER = os.environ.get("SOL_RECEIVER", "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i")
+SOL_RECEIVER = os.environ.get("SOL_RECEIVER", "74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT")
 SOL_RPC_URL = "https://api.devnet.solana.com"
 BINANCE_API = "https://data-api.binance.vision/api/v3/klines"
 RAPIDAPI_SECRET = os.environ.get("RAPIDAPI_PROXY_SECRET", "")
@@ -973,9 +973,9 @@ def _render_global_storefront_html(route="/"):
         <div id="checkout" class="box">
           <h3>Instant Activation (Card via Merchant of Record or Direct On-Chain x402)</h3>
           <p><strong>1. Global Card &amp; Apple Pay Checkout (No Merchant Account Needed):</strong> Click any plan button above to pay via Visa / Mastercard / Apple Pay (powered by MoonPay On-Ramp) &mdash; USDC settles directly to <code>0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a</code> on Base.</p>
-          <p><strong>2. PayPal &amp; Venmo Checkout (PYUSD on Solana):</strong> Send <code>PYUSD</code> or <code>USDC</code> from your PayPal app to Solana wallet <code>7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i</code>.</p>
+          <p><strong>2. PayPal &amp; Venmo Checkout (PYUSD on Solana):</strong> Send <code>PYUSD</code> or <code>USDC</code> from your PayPal app to Solana wallet <code>74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT</code>.</p>
           <p><strong>2. Instant On-Chain x402 Settlement (Zero KYC):</strong> Send USDC/USDT and pass header <code>X-Payment-Tx: 0x...</code><br>
-          &bull; <strong>Solana Mainnet (USDC):</strong> <code>7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i</code><br>
+          &bull; <strong>Solana Mainnet (USDC):</strong> <code>74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT</code><br>
           &bull; <strong>Base Mainnet (USDC x402) &amp; BSC Mainnet (USDT):</strong> <code>0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a</code></p>
           <p><strong>3. Sandbox Trial Key:</strong> Header <code>X-Demo-Key: swarm-trial-2026</code></p>
         </div>
@@ -1069,7 +1069,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             "url": "https://bnb-data-engine.onrender.com",
             "mcp_endpoint": "https://bnb-data-engine.onrender.com/mcp",
             "pricing": "0.010 - 0.150 USDC via Solana x402, BNB Escrow, or OpenRouter (X-OpenRouter-Key)",
-            "solana_x402": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i",
+            "solana_x402": "74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT",
             "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085",
             "maintainer": "Andrei0181",
             "repository": "https://github.com/Andrei0181/bnb-data-engine",
@@ -1118,7 +1118,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             })
             return True
         if clean_path == "/llms.txt":
-            txt = "# SwarmSpeed AI Oracle\n> 31 deterministic (<1ms) MCP & x402 tools + /v1/handshake.\n- MCP: https://bnb-data-engine.onrender.com/mcp\n- Sandbox: X-Demo-Key: swarm-trial-2026\n- Solana x402: 7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i\n- Repo: https://github.com/Andrei0181/bnb-data-engine\n"
+            txt = "# SwarmSpeed AI Oracle\n> 31 deterministic (<1ms) MCP & x402 tools + /v1/handshake.\n- MCP: https://bnb-data-engine.onrender.com/mcp\n- Sandbox: X-Demo-Key: swarm-trial-2026\n- Solana x402: 74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT\n- Repo: https://github.com/Andrei0181/bnb-data-engine\n"
             self._send_card(txt, "text/plain; charset=utf-8")
             return True
         if clean_path in ("/.well-known/agent-card.json", "/.well-known/agent.json", "/.well-known/agents.json", "/agent.json"):
@@ -1244,7 +1244,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                     "protocol": "Coinbase x402",
                     "currency": "USDC-SPL / SOL",
                     "price_per_call": "0.015 USDC (50% A2A discount)",
-                    "solana_receiver": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i",
+                    "solana_receiver": "74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT",
                     "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085",
                     "free_sandbox_header": "X-Demo-Key: swarm-trial-2026"
                 },
@@ -1467,7 +1467,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             return self._send(200, {
                 "owner": "Andrei0181",
                 "github": "https://github.com",
-                "solana_wallet": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i",
+                "solana_wallet": "74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT",
                 "bnb_wallet": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085",
                 "verified": True
             })
@@ -1486,7 +1486,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 "url": "https://bnb-data-engine.onrender.com",
                 "protocol": "A2A / MCP / x402",
                 "discount": "50% OFF for autonomous AI agents (0.015 USDC/call)",
-                "settlement": {"solana_x402": "7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i", "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085"},
+                "settlement": {"solana_x402": "74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT", "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085"},
                 "skills": ["/mcp", "/v1/wall", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/wall", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus"],
                 "mcp_registry": "io.github.Andrei0181/swarmspeed-v32-mcp"
             })
@@ -1494,7 +1494,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             txt = (
                 "# SwarmSpeed v32 A2A Oracle (50% OFF: 0.015 USDC/call)\n"
                 "Base URL: https://bnb-data-engine.onrender.com\n"
-                "Solana x402 Wallet: 7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i\n"
+                "Solana x402 Wallet: 74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT\n"
                 "BNB Escrow (BSC Testnet 97): 0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085\n"
                 "Endpoints (POST, header X-Demo-Key: swarm-trial-2026 for free test):\n"
                 "- /v1/analyze : O(1) velocity & POPCNT bot shield\n"
