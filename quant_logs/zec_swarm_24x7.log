@@ -187,3 +187,9 @@
   • BCHUSDT  [OKX-SWAP  ] | Цена: $184.68   | 24ч:  -2.64% | Размах:  5.05% | Объём: $  18.2M | SwarmScore: -0.3922 -> HEDGE_OR_SHORT_LEG
   • DASHUSDT [OKX-SWAP  ] | Цена: $33.86    | 24ч:  -5.37% | Размах: 10.23% | Объём: $   9.5M | SwarmScore: -0.4129 -> HEDGE_OR_SHORT_LEG
   • LTCUSDT  [OKX-SWAP  ] | Цена: $39.83    | 24ч:  -3.54% | Размах:  5.88% | Объём: $  22.7M | SwarmScore: -0.4154 -> HEDGE_OR_SHORT_LEG
+=== ИИ-РОЙ НАРЕЗКИ ВЕСОВ: КОРЗИНА ZCASH & АНАЛОГОВ (2027-01-01 18:01 UTC) ===
+  • ZECUSDT  [OKX-SWAP  ] | Цена: $1044.99  | 24ч:  +2.44% | Размах:  8.89% | Объём: $1816.1M | SwarmScore: +1.5120 -> STRONG_LONG_IMPULSE
+  • DASHUSDT [OKX-SWAP  ] | Цена: $34.65    | 24ч:  +2.42% | Размах:  5.99% | Объём: $   7.8M | SwarmScore: -0.2178 -> HEDGE_OR_SHORT_LEG
+  • LTCUSDT  [OKX-SWAP  ] | Цена: $40.69    | 24ч:  +1.85% | Размах:  3.45% | Объём: $  15.7M | SwarmScore: -0.3519 -> HEDGE_OR_SHORT_LEG
+  • BCHUSDT  [OKX-SWAP  ] | Цена: $185.91   | 24ч:  +1.74% | Размах:  2.41% | Объём: $  12.9M | SwarmScore: -0.4022 -> HEDGE_OR_SHORT_LEG
+  • ZENUSDT  [OKX-SWAP  ] | Цена: $3.819    | 24ч:  -1.32% | Размах:  5.75% | Объём: $   2.0M | SwarmScore: -0.5401 -> HEDGE_OR_SHORT_LEG
