@@ -1092,11 +1092,11 @@ def _render_global_storefront_html(route="/"):
         """
     else:
         body = f"""
-        <div class="badge">GLOBAL EDITION &bull; v4.3 &bull; 40 DETERMINISTIC API &amp; MCP TOOLS</div>
+        <div class="badge">GLOBAL EDITION &bull; v4.4 &bull; 45 DETERMINISTIC API &amp; MCP TOOLS</div>
         <h1>SwarmSpeed Tool Registry</h1>
         <p class="sub">High-speed quantitative swarm intelligence, multi-country marketplace anti-sniper forensics, and deterministic utilities for autonomous AI agents &amp; B2B teams.</p>
         <div class="grid">
-          <div class="card"><h3>Starter Pack</h3><div class="price">$9 <span>/ 500 API credits</span></div><p>Full access to all 40 endpoints, SHA-256 audit stamps, and MCP integration.</p><a class="btn" href="#checkout" style="display:block;width:100%;box-sizing:border-box;text-align:center;cursor:pointer">Get Instant Access (USDC / USDT / x402)</a></div>
+          <div class="card"><h3>Starter Pack</h3><div class="price">$9 <span>/ 500 API credits</span></div><p>Full access to all 45 endpoints, SHA-256 audit stamps, and MCP integration.</p><a class="btn" href="#checkout" style="display:block;width:100%;box-sizing:border-box;text-align:center;cursor:pointer">Get Instant Access (USDC / USDT / x402)</a></div>
           <div class="card feat"><h3>Pro Quant &amp; Scanner</h3><div class="price">$29 <span>/ 2,500 API credits</span></div><p>100-Agent Orthogonal Swarm, Polymarket Brier benchmark, and 9-region AI photo/sniper scanner.</p><a class="btn" href="#checkout" style="display:block;width:100%;box-sizing:border-box;text-align:center;cursor:pointer">Get Instant Access (USDC / USDT / x402)</a></div>
           <div class="card"><h3>Enterprise Swarm</h3><div class="price">$99 <span>/ 12,000 API credits</span></div><p>Priority throughput, custom B2B RFQ/OEM sourcing, and dedicated A2A webhook routing.</p><a class="btn" href="#checkout" style="display:block;width:100%;box-sizing:border-box;text-align:center;cursor:pointer">Get Instant Access (USDC / USDT / x402)</a></div>
         </div>
@@ -1172,7 +1172,7 @@ def _render_global_storefront_html(route="/"):
         </ul>
         <div id="checkout" class="box">
           <h3 id="checkout">Instant Activation (Card via Merchant of Record or Direct On-Chain x402)</h3>
-          <p><strong>1. Global Card &amp; Apple Pay Checkout (No Merchant Account Needed):</strong> Click any plan button above to pay via Visa / Mastercard / Apple Pay (powered by MoonPay On-Ramp) &mdash; USDC settles directly to <code>0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a</code> on Base.</p>
+          <p><strong>1. Instant Crypto Transfer (Base USDC / BSC USDT):</strong> Send $9, $29, or $99 directly to <code>0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a</code> <button onclick="navigator.clipboard.writeText('0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a');this.innerText='Copied!'" style="cursor:pointer;padding:2px 8px;border-radius:4px;border:1px solid #38bdf8;background:#0f172a;color:#38bdf8;font-size:12px">Copy EVM</button></p>
           <p><strong>2. PayPal &amp; Venmo Checkout (PYUSD on Solana):</strong> Send <code>PYUSD</code> or <code>USDC</code> from your PayPal app to Solana wallet <code>74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT</code>.</p>
           <p><strong>3. Instant On-Chain x402 Settlement (Zero KYC):</strong> Send USDC/USDT and pass header <code>X-Payment-Tx: 0x...</code><br>
           &bull; <strong>Solana Mainnet (USDC):</strong> <code>74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT</code><br>
@@ -1192,7 +1192,7 @@ def _render_global_storefront_html(route="/"):
     .box{{background:#111827;border:1px solid #374151;border-radius:12px;padding:20px;margin-top:28px}}
     code{{background:#1f2937;padding:2px 6px;border-radius:4px;color:#7dd3fc;font-size:0.88rem}} a{{color:#38bdf8}}
     footer{{margin-top:40px;padding-top:16px;border-top:1px solid #1f2937;font-size:0.88rem;color:#9ca3af;display:flex;gap:18px;flex-wrap:wrap}}</style>
-    </head><body>{body}<footer><span>&copy; 2026 SwarmSpeed Tool Registry</span><a href="/">Storefront</a><a href="/terms">Terms of Service (Fiat ramps available only in supported jurisdictions) &amp; Refunds</a><a href="/privacy">Privacy Policy</a><a href="/mcp_spec.json">MCP Spec</a><a href="{gh_repo}">GitHub</a></footer></body></html>"""
+    </head><body>{body}<footer><span>&copy; 2027 SwarmSpeed Tool Registry</span><a href="/">Storefront</a><a href="/terms">Terms of Service (Fiat ramps available only in supported jurisdictions) &amp; Refunds</a><a href="/privacy">Privacy Policy</a><a href="/mcp_spec.json">MCP Spec</a><a href="{gh_repo}">GitHub</a></footer></body></html>"""
 
 class PaidGatewayHandler(BaseHTTPRequestHandler):
     def _send(self, code: int, body: dict):
