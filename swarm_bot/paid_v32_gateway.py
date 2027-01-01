@@ -1374,7 +1374,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         if _p == "/llms.txt":
             llms_body = (
                 "# SwarmSpeed Tool Registry (MCP & x402 Gateway)\n"
-                "> 31 deterministic sub-1ms tools for AI agents, quant trading, anti-sniper e-commerce forensics, and B2B RFQ auditing.\n\n"
+                "> 45 deterministic sub-1ms tools for AI agents, quant trading, anti-sniper e-commerce forensics, and B2B RFQ auditing.\n\n"
                 "## Endpoints\n"
                 "- MCP Streamable HTTP: https://bnb-data-engine.onrender.com/mcp\n"
                 "- x402 Payment Spec: https://bnb-data-engine.onrender.com/.well-known/x402\n"
@@ -1730,7 +1730,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         self._send(200, {
             "$schema": "https://json-schema.org",
             "maintainers": ["Andrei0181"],
-            "service": "SwarmSpeed Tool Registry (v4.3 — 40 Deterministic MCP & x402 Tools + 100-Agent Quant Swarm + 9-Region Scanner)",
+            "service": "SwarmSpeed Tool Registry (v4.4 — 45 Deterministic MCP & x402 Tools + 100-Agent Quant Swarm + 9-Region Scanner)",
             "escrow_contract": ESCROW_ADDRESS,
             "solana_x402": SOL_RECEIVER,
             "settlement": ["Coinbase x402 (Solana/Base)", "BNB DisputeEscrow (BSC Testnet 97)", "OpenRouter (X-OpenRouter-Key)", "Sandbox (X-Demo-Key: swarm-trial-2026)"],
