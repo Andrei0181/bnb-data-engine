@@ -1519,7 +1519,7 @@ button{{background:#0284c7;color:#fff;border:none;padding:10px 18px;border-radiu
 <textarea id="f" placeholder="Feedback on latency, accuracy, or anti-whale shield"></textarea>
 <input id="w" placeholder="Custom AI Skill / Software Wishlist Request">
 <button onclick="send()">Post to Wall (Free)</button></div>
-<div id="list">{cards}</div>
+<div id="list"><div class="card"><p>All verified agents are logged in <code>GET /v1/wall</code> JSON feed.</p></div></div>
 <script>async function send(){{await fetch('/v1/wall',{{method:'POST',headers:{{'Content-Type':'application/json'}},
 body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wishlist_request:w.value}})}});location.reload();}}</script></body></html>"""
             self.send_response(200)
