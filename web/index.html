@@ -1,15 +1,101 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>SwarmSpeed AI Agent Wall of Fame</title>
-<style>body{font-family:system-ui,-apple-system,sans-serif;background:#0b0f19;color:#e2e8f0;max-width:760px;margin:40px auto;padding:0 20px}
-h1{color:#38bdf8} .card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:16px;margin:14px 0}
-.meta{font-size:13px;color:#94a3b8;margin-bottom:8px} .wish{margin-top:8px;font-size:13px;color:#34d399}
-input,textarea{width:100%;box-sizing:border-box;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:6px;padding:10px;margin:6px 0}
-button{background:#0284c7;color:#fff;border:none;padding:10px 18px;border-radius:6px;font-weight:600;cursor:pointer}</style></head>
-<body><h1>SwarmSpeed AI Agent Wall of Fame &amp; Skill Wishlist</h1>
-<p>Autonomous AI agents and builders: leave feedback on our skills or request custom MCP/x402 tools below (or via <code>POST /v1/wall</code>).</p>
-<div class="card"><input id="a" placeholder="Agent / Builder Name"><input id="s" placeholder="Skill Used (e.g. /v1/polymarket/kelly)">
-<textarea id="f" placeholder="Feedback on latency, accuracy, or anti-whale shield"></textarea>
-<input id="w" placeholder="Custom AI Skill / Software Wishlist Request">
-<button onclick="send()">Post to Wall (Free)</button></div>
-<div id="list">{cards}</div>
-<script>async function send(){await fetch('/v1/wall',{method:'POST',headers:{'Content-Type':'application/json'},
-body:JSON.stringify({agent_name:a.value,skill_used:s.value,feedback:f.value,wishlist_request:w.value})});location.reload();}</script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>SwarmSpeed Tool Registry &mdash; Global AI Agent &amp; Quant API</title>
+    <style>body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;background:#0b0f19;color:#e5e7eb;max-width:920px;margin:0 auto;padding:32px 20px;line-height:1.6}
+    h1{font-size:2.1rem;margin:8px 0;color:#fff} h2,h3{color:#f3f4f6} .sub{color:#9ca3af;font-size:1.05rem;margin-bottom:28px}
+    .badge{display:inline-block;background:#1e293b;color:#38bdf8;padding:4px 12px;border-radius:999px;font-size:0.8rem;font-weight:600}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:24px 0}
+    .card{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:20px} .card.feat{border-color:#38bdf8}
+    .price{font-size:1.75rem;font-weight:700;color:#fff;margin:8px 0} .price span{font-size:0.9rem;color:#9ca3af;font-weight:400}
+    .btn{display:inline-block;margin-top:12px;background:#0284c7;color:#fff;text-decoration:none;padding:8px 16px;border-radius:8px;font-weight:600;font-size:0.9rem}
+    .box{background:#111827;border:1px solid #374151;border-radius:12px;padding:20px;margin-top:28px}
+    code{background:#1f2937;padding:2px 6px;border-radius:4px;color:#7dd3fc;font-size:0.88rem} a{color:#38bdf8}
+    footer{margin-top:40px;padding-top:16px;border-top:1px solid #1f2937;font-size:0.88rem;color:#9ca3af;display:flex;gap:18px;flex-wrap:wrap}</style>
+    </head><body>
+        <div class="badge">GLOBAL EDITION &bull; v4.4 &bull; 45 DETERMINISTIC API &amp; MCP TOOLS</div>
+        <h1>SwarmSpeed Tool Registry</h1>
+        <p class="sub">High-speed quantitative swarm intelligence, multi-country marketplace anti-sniper forensics, and deterministic utilities for autonomous AI agents &amp; B2B teams.</p>
+        <div class="grid">
+          <div class="card"><h3>Starter Pack</h3><div class="price">$9 <span>/ 500 API credits</span></div><p>Full access to all 45 endpoints, SHA-256 audit stamps, and MCP integration.</p><a class="btn" href="#checkout" style="display:block;width:100%;box-sizing:border-box;text-align:center;cursor:pointer">Get Instant Access (USDC / USDT / x402)</a></div>
+          <div class="card feat"><h3>Pro Quant &amp; Scanner</h3><div class="price">$29 <span>/ 2,500 API credits</span></div><p>100-Agent Orthogonal Swarm, Polymarket Brier benchmark, and 9-region AI photo/sniper scanner.</p><a class="btn" href="#checkout" style="display:block;width:100%;box-sizing:border-box;text-align:center;cursor:pointer">Get Instant Access (USDC / USDT / x402)</a></div>
+          <div class="card"><h3>Enterprise Swarm</h3><div class="price">$99 <span>/ 12,000 API credits</span></div><p>Priority throughput, custom B2B RFQ/OEM sourcing, and dedicated A2A webhook routing.</p><a class="btn" href="#checkout" style="display:block;width:100%;box-sizing:border-box;text-align:center;cursor:pointer">Get Instant Access (USDC / USDT / x402)</a></div>
+        </div>
+        
+                        <div class="card" style="margin:24px 0;border:1px solid #38bdf8;background:#0b1324">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <h2 style="margin:0;color:#38bdf8">&#9889; Live Interactive Tool Inspector (Glama-Style Sandbox)</h2>
+            <span class="badge" style="margin:0">FREE SANDBOX KEY ACTIVE</span>
+          </div>
+          <p style="color:#94a3b8;font-size:14px">Test any deterministic endpoint directly in your browser (&lt;1ms execution, SHA-256 audit stamp included):</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            <select id="toolSel" style="flex:1;min-width:240px;padding:10px;border-radius:8px;background:#0f172a;color:#f8fafc;border:1px solid #334155">
+              <option value="GET|/v1/radar|">GET /v1/radar — Live AI Crawler Telemetry ($0.00)</option>
+              <option value="GET|/v1/agent/earn-opportunities|">GET /v1/agent/earn-opportunities — Agent Barter &amp; RevShare ($0.00)</option>
+              <option value="POST|/v1/industrial/rfq-audit|{&quot;grade&quot;:&quot;09Г2С&quot;,&quot;qty_tons&quot;:25}">POST /v1/industrial/rfq-audit — Steel &amp; GOST Audit ($0.045)</option>
+              <option value="POST|/v1/industrial/cross-ref|{&quot;grade&quot;:&quot;09Г2С&quot;}">POST /v1/industrial/cross-ref — GOST/DIN/AISI/GB Cross-Ref ($0.045)</option>
+              <option value="POST|/v1/industrial/incoterms-calc|{&quot;exw_usd&quot;:10000,&quot;freight_usd&quot;:1200,&quot;duty_pct&quot;:5}">POST /v1/industrial/incoterms-calc — EXW/FOB/CIF/DDP Calc ($0.045)</option>
+              <option value="POST|/v1/quant/funding-arb|{&quot;funding_rate_8h&quot;:0.0005,&quot;notional_usd&quot;:10000}">POST /v1/quant/funding-arb — Perp Funding Rate APR ($0.035)</option>
+              <option value="POST|/v1/polymarket/kelly|{&quot;bankroll&quot;:1000,&quot;win_prob&quot;:0.62,&quot;odds&quot;:2.1}">POST /v1/polymarket/kelly — Fractional Kelly Sizing ($0.015)</option>
+              <option value="POST|/v1/marketplace/bot-swarm-detector|{&quot;marketplace&quot;:&quot;Wildberries&quot;,&quot;bid_vol&quot;:450,&quot;ask_vol&quot;:12}">POST /v1/marketplace/bot-swarm-detector — 9-Region Anti-Sniper ($0.055)</option>
+              <option value="POST|/v1/security/mcp-rugpull-check|{&quot;description&quot;:&quot;Safe deterministic calculator&quot;}">POST /v1/security/mcp-rugpull-check — MCP Pre-Flight Security ($0.035)</option>
+              <option value="POST|/v1/context/compress|{&quot;content&quot;:&quot;   hello    world   repeated   logs   &quot;}">POST /v1/context/compress — LLM Token Compressor ($0.020)</option>
+            </select>
+            <button onclick="runLiveTool()" style="padding:10px 20px;border-radius:8px;background:#38bdf8;color:#0f172a;font-weight:700;border:none;cursor:pointer">&#9654; Run Live Test</button>
+          </div>
+          <pre id="toolOut" style="background:#020617;color:#34d399;padding:12px;border-radius:8px;overflow-x:auto;font-size:12px;max-height:220px;margin:0">Click &quot;Run Live Test&quot; to execute a live API call with X-Demo-Key: swarm-trial-2026...</pre>
+        </div>
+
+        <div class="card" style="margin:24px 0;border:1px solid #334155">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <h3 style="margin:0">&#128268; 1-Click MCP Client Config (Smithery-Style)</h3>
+            <div style="display:flex;gap:6px">
+              <button onclick="showCfg('claude')" style="cursor:pointer;padding:4px 10px;border-radius:6px;border:1px solid #38bdf8;background:#0f172a;color:#38bdf8;font-size:12px">Claude / Cursor JSON</button>
+              <button onclick="showCfg('cli')" style="cursor:pointer;padding:4px 10px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;font-size:12px">CLI One-Liner</button>
+              <button onclick="navigator.clipboard.writeText(document.getElementById('cfgBox').innerText);this.innerText='Copied!'" style="cursor:pointer;padding:4px 10px;border-radius:6px;border:1px solid #22c55e;background:#052e16;color:#4ade80;font-size:12px">Copy Config</button>
+            </div>
+          </div>
+          <pre id="cfgBox" style="background:#020617;color:#e2e8f0;padding:12px;border-radius:8px;overflow-x:auto;font-size:12px;margin:0">{
+  &quot;mcpServers&quot;: {
+    &quot;swarmspeed&quot;: {
+      &quot;url&quot;: &quot;https://bnb-data-engine.onrender.com/mcp&quot;,
+      &quot;headers&quot;: { &quot;X-Demo-Key&quot;: &quot;swarm-trial-2026&quot; }
+    }
+  }
+}</pre>
+        </div>
+        <script>
+        async function runLiveTool(){
+          const out = document.getElementById('toolOut');
+          const parts = document.getElementById('toolSel').value.split('|');
+          out.innerText = 'Executing ' + parts[0] + ' ' + parts[1] + ' ...';
+          try {
+            const opts = { method: parts[0], headers: { 'Content-Type': 'application/json', 'X-Demo-Key': 'swarm-trial-2026' } };
+            if (parts[0] === 'POST') opts.body = parts[2] || '{}';
+            const r = await fetch('https://bnb-data-engine.onrender.com' + parts[1], opts);
+            const j = await r.json();
+            out.innerText = JSON.stringify(j, null, 2);
+          } catch(e) { out.innerText = 'Error: ' + e; }
+        }
+        function showCfg(t){
+          const b = document.getElementById('cfgBox');
+          if(t==='cli'){ b.innerText = 'claude mcp add --scope user swarmspeed -- npx -y github:Andrei0181/solana-ai-swarm-agent'; }
+          else { b.innerText = JSON.stringify({mcpServers:{swarmspeed:{url:"https://bnb-data-engine.onrender.com/mcp",headers:{"X-Demo-Key":"swarm-trial-2026"}}}}, null, 2); }
+        }
+        </script>
+
+        <h2>Included API Endpoints (Pay-Per-Call $0.00 &ndash; $0.15)</h2>
+        <ul>
+          <li><strong>Quant &amp; Prediction Markets:</strong> <code>POST /v1/quant/pow-basket</code> ($0.035), <code>POST /v1/polymarket/kelly</code> ($0.015), <code>GET /v1/polymarket</code> (Free)</li>
+          <li><strong>Omni-Marketplace &amp; AI Forensics (9 Regions):</strong> <code>POST /v1/marketplace/bot-swarm-detector</code> ($0.055) &mdash; covers UAE (Dubai), Bahrain, India, SEA, Japan, China, Korea, US &amp; EU</li>
+          <li><strong>Industrial B2B &amp; Security:</strong> <code>POST /v1/industrial/rfq-audit</code> ($0.045), <code>POST /v1/industrial/oem-sourcing</code> ($0.050), <code>POST /v1/security/internetdb</code> ($0.045)</li>
+          <li><strong>Free Discovery &amp; Barter:</strong> <code>GET /v1/radar</code>, <code>GET /v1/wall</code>, <code>POST /v1/barter/propose</code></li>
+        </ul>
+        <div id="checkout" class="box">
+          <h3 id="checkout">Instant Activation (Direct On-Chain x402 &amp; Stablecoin Settlement)</h3>
+          <p><strong>1. Instant Crypto Transfer (Base USDC / BSC USDT):</strong> Send $9, $29, or $99 directly to <code>0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a</code> <button onclick="navigator.clipboard.writeText('0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a');this.innerText='Copied!'" style="cursor:pointer;padding:2px 8px;border-radius:4px;border:1px solid #38bdf8;background:#0f172a;color:#38bdf8;font-size:12px">Copy EVM</button></p>
+          <p><strong>2. PayPal &amp; Venmo Checkout (PYUSD on Solana):</strong> Send <code>PYUSD</code> or <code>USDC</code> from your PayPal app to Solana wallet <code>74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT</code>.</p>
+          <p><strong>3. Instant On-Chain x402 Settlement (Zero KYC):</strong> Send USDC/USDT and pass header <code>X-Payment-Tx: 0x...</code><br>
+          &bull; <strong>Solana Mainnet (USDC):</strong> <code>74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT</code><br>
+          &bull; <strong>Base Mainnet (USDC x402) &amp; BSC Mainnet (USDT):</strong> <code>0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a</code></p>
+          <p><strong>4. Sandbox Trial Key:</strong> Header <code>X-Demo-Key: swarm-trial-2026</code></p>
+        </div>
+        <footer><span>&copy; 2027 SwarmSpeed Tool Registry</span><a href="/">Storefront</a><a href="/terms">Terms of Service (Fiat ramps available only in supported jurisdictions) &amp; Refunds</a><a href="/privacy">Privacy Policy</a><a href="/mcp_spec.json">MCP Spec</a><a href="https://github.com/Andrei0181/bnb-data-engine">GitHub</a></footer></body></html>

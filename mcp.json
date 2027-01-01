@@ -1,18 +1,18 @@
 {
   "ok": true,
   "server": "SwarmSpeed Tool Registry",
-  "version": "4.4.0",
+  "version": "4.5.0",
   "tools_count": 45,
-  "trust_verdict": "SAFE",
-  "trust_score": 100,
+  "audit_mode": "self-audited deterministic tools with SHA-256 stamps",
   "standards": [
     "MCP-2025-12-11",
     "Coinbase-x402",
     "ERC-8004",
     "ERC-8183"
   ],
-  "storefront_url": "https://andrei0181.github.io/bnb-data-engine/",
+  "storefront_url": "https://andrei0181-swarmspeed.static.hf.space/",
+  "mirror_url": "https://andrei0181.github.io/bnb-data-engine/",
   "mcp_endpoint": "https://bnb-data-engine.onrender.com/mcp",
-  "llms_txt": "https://andrei0181.github.io/bnb-data-engine/llms.txt",
+  "llms_txt": "https://andrei0181-swarmspeed.static.hf.space/llms.txt",
   "radar_endpoint": "https://bnb-data-engine.onrender.com/v1/radar"
 }
