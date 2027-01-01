@@ -1,3 +1,13 @@
+---
+title: SwarmSpeed Tool Registry
+emoji: ⚡
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # SwarmSpeed Tool Registry (v4.3 — 100-Agent Orthogonal Swarm & 64-bit POPCNT Registry)
 
 Детерминированные инструменты с оплатой за вызов (`0.00–0.15 USDC`). Без подписок, без регистрации, без передачи постоянных API-ключей третьим сторонам.
