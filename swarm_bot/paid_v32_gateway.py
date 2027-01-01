@@ -1100,6 +1100,69 @@ def _render_global_storefront_html(route="/"):
           <div class="card feat"><h3>Pro Quant &amp; Scanner</h3><div class="price">$29 <span>/ 2,500 API credits</span></div><p>100-Agent Orthogonal Swarm, Polymarket Brier benchmark, and 9-region AI photo/sniper scanner.</p><a class="btn" href="#checkout" style="display:block;width:100%;box-sizing:border-box;text-align:center;cursor:pointer">Get Instant Access (USDC / USDT / x402)</a></div>
           <div class="card"><h3>Enterprise Swarm</h3><div class="price">$99 <span>/ 12,000 API credits</span></div><p>Priority throughput, custom B2B RFQ/OEM sourcing, and dedicated A2A webhook routing.</p><a class="btn" href="#checkout" style="display:block;width:100%;box-sizing:border-box;text-align:center;cursor:pointer">Get Instant Access (USDC / USDT / x402)</a></div>
         </div>
+        
+                        <div class="card" style="margin:24px 0;border:1px solid #38bdf8;background:#0b1324">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <h2 style="margin:0;color:#38bdf8">&#9889; Live Interactive Tool Inspector (Glama-Style Sandbox)</h2>
+            <span class="badge" style="margin:0">FREE SANDBOX KEY ACTIVE</span>
+          </div>
+          <p style="color:#94a3b8;font-size:14px">Test any deterministic endpoint directly in your browser (&lt;1ms execution, SHA-256 audit stamp included):</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            <select id="toolSel" style="flex:1;min-width:240px;padding:10px;border-radius:8px;background:#0f172a;color:#f8fafc;border:1px solid #334155">
+              <option value="GET|/v1/radar|">GET /v1/radar — Live AI Crawler Telemetry ($0.00)</option>
+              <option value="GET|/v1/agent/earn-opportunities|">GET /v1/agent/earn-opportunities — Agent Barter &amp; RevShare ($0.00)</option>
+              <option value="POST|/v1/industrial/rfq-audit|{{&quot;grade&quot;:&quot;09Г2С&quot;,&quot;qty_tons&quot;:25}}">POST /v1/industrial/rfq-audit — Steel &amp; GOST Audit ($0.045)</option>
+              <option value="POST|/v1/industrial/cross-ref|{{&quot;grade&quot;:&quot;09Г2С&quot;}}">POST /v1/industrial/cross-ref — GOST/DIN/AISI/GB Cross-Ref ($0.045)</option>
+              <option value="POST|/v1/industrial/incoterms-calc|{{&quot;exw_usd&quot;:10000,&quot;freight_usd&quot;:1200,&quot;duty_pct&quot;:5}}">POST /v1/industrial/incoterms-calc — EXW/FOB/CIF/DDP Calc ($0.045)</option>
+              <option value="POST|/v1/quant/funding-arb|{{&quot;funding_rate_8h&quot;:0.0005,&quot;notional_usd&quot;:10000}}">POST /v1/quant/funding-arb — Perp Funding Rate APR ($0.035)</option>
+              <option value="POST|/v1/polymarket/kelly|{{&quot;bankroll&quot;:1000,&quot;win_prob&quot;:0.62,&quot;odds&quot;:2.1}}">POST /v1/polymarket/kelly — Fractional Kelly Sizing ($0.015)</option>
+              <option value="POST|/v1/marketplace/bot-swarm-detector|{{&quot;marketplace&quot;:&quot;Wildberries&quot;,&quot;bid_vol&quot;:450,&quot;ask_vol&quot;:12}}">POST /v1/marketplace/bot-swarm-detector — 9-Region Anti-Sniper ($0.055)</option>
+              <option value="POST|/v1/security/mcp-rugpull-check|{{&quot;description&quot;:&quot;Safe deterministic calculator&quot;}}">POST /v1/security/mcp-rugpull-check — MCP Pre-Flight Security ($0.035)</option>
+              <option value="POST|/v1/context/compress|{{&quot;content&quot;:&quot;   hello    world   repeated   logs   &quot;}}">POST /v1/context/compress — LLM Token Compressor ($0.020)</option>
+            </select>
+            <button onclick="runLiveTool()" style="padding:10px 20px;border-radius:8px;background:#38bdf8;color:#0f172a;font-weight:700;border:none;cursor:pointer">&#9654; Run Live Test</button>
+          </div>
+          <pre id="toolOut" style="background:#020617;color:#34d399;padding:12px;border-radius:8px;overflow-x:auto;font-size:12px;max-height:220px;margin:0">Click &quot;Run Live Test&quot; to execute a live API call with X-Demo-Key: swarm-trial-2026...</pre>
+        </div>
+
+        <div class="card" style="margin:24px 0;border:1px solid #334155">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <h3 style="margin:0">&#128268; 1-Click MCP Client Config (Smithery-Style)</h3>
+            <div style="display:flex;gap:6px">
+              <button onclick="showCfg('claude')" style="cursor:pointer;padding:4px 10px;border-radius:6px;border:1px solid #38bdf8;background:#0f172a;color:#38bdf8;font-size:12px">Claude / Cursor JSON</button>
+              <button onclick="showCfg('cli')" style="cursor:pointer;padding:4px 10px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;font-size:12px">CLI One-Liner</button>
+              <button onclick="navigator.clipboard.writeText(document.getElementById('cfgBox').innerText);this.innerText='Copied!'" style="cursor:pointer;padding:4px 10px;border-radius:6px;border:1px solid #22c55e;background:#052e16;color:#4ade80;font-size:12px">Copy Config</button>
+            </div>
+          </div>
+          <pre id="cfgBox" style="background:#020617;color:#e2e8f0;padding:12px;border-radius:8px;overflow-x:auto;font-size:12px;margin:0">{{
+  &quot;mcpServers&quot;: {{
+    &quot;swarmspeed&quot;: {{
+      &quot;url&quot;: &quot;https://bnb-data-engine.onrender.com/mcp&quot;,
+      &quot;headers&quot;: {{ &quot;X-Demo-Key&quot;: &quot;swarm-trial-2026&quot; }}
+    }}
+  }}
+}}</pre>
+        </div>
+        <script>
+        async function runLiveTool(){{
+          const out = document.getElementById('toolOut');
+          const parts = document.getElementById('toolSel').value.split('|');
+          out.innerText = 'Executing ' + parts[0] + ' ' + parts[1] + ' ...';
+          try {{
+            const opts = {{ method: parts[0], headers: {{ 'Content-Type': 'application/json', 'X-Demo-Key': 'swarm-trial-2026' }} }};
+            if (parts[0] === 'POST') opts.body = parts[2] || '{{}}';
+            const r = await fetch(parts[1], opts);
+            const j = await r.json();
+            out.innerText = JSON.stringify(j, null, 2);
+          }} catch(e) {{ out.innerText = 'Error: ' + e; }}
+        }}
+        function showCfg(t){{
+          const b = document.getElementById('cfgBox');
+          if(t==='cli'){{ b.innerText = 'claude mcp add --scope user swarmspeed -- npx -y github:Andrei0181/solana-ai-swarm-agent'; }}
+          else {{ b.innerText = JSON.stringify({{mcpServers:{{swarmspeed:{{url:"https://bnb-data-engine.onrender.com/mcp",headers:{{"X-Demo-Key":"swarm-trial-2026"}}}}}}}}, null, 2); }}
+        }}
+        </script>
+
         <h2>Included API Endpoints (Pay-Per-Call $0.00 &ndash; $0.15)</h2>
         <ul>
           <li><strong>Quant &amp; Prediction Markets:</strong> <code>POST /v1/quant/pow-basket</code> ($0.035), <code>POST /v1/polymarket/kelly</code> ($0.015), <code>GET /v1/polymarket</code> (Free)</li>
