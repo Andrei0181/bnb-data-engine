@@ -2,7 +2,7 @@
   "ok": true,
   "server": "SwarmSpeed Tool Registry",
   "version": "4.5.0",
-  "tools_count": 45,
+  "tools_count": 49,
   "audit_mode": "self-audited deterministic tools with SHA-256 stamps",
   "standards": [
     "MCP-2025-12-11",

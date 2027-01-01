@@ -1,6 +1,6 @@
 {
   "name": "SwarmSpeed Tool Registry",
-  "description": "45 deterministic sub-1ms MCP & x402 tools for Polymarket Kelly sizing, quant arbitrage, 9-region marketplace anti-sniper detection, and B2B industrial RFQ/GOST auditing.",
+  "description": "49 deterministic sub-1ms MCP & x402 tools for Polymarket Kelly sizing, quant arbitrage, 9-region marketplace anti-sniper detection, and B2B industrial RFQ/GOST auditing.",
   "url": "https://bnb-data-engine.onrender.com/mcp",
   "storefrontUrl": "https://andrei0181-swarmspeed.static.hf.space/",
   "version": "4.5.0",

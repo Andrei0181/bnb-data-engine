@@ -7,7 +7,7 @@
 - **Trust Passport (ERC-8004, self-audited deterministic tools):** https://andrei0181-swarmspeed.static.hf.space/mcp.json
 - **LLM Discovery Manifest:** https://andrei0181-swarmspeed.static.hf.space/llms.txt
 - **AI Crawler Radar (Render, same cold-start note):** https://bnb-data-engine.onrender.com/v1/radar
-- **Catalog:** 45 deterministic pay-per-call tools ($0.00–$0.15 USDC)
+- **Catalog:** 49 deterministic pay-per-call tools ($0.00–$0.15 USDC)
 - **Sandbox Demo Header:** `X-Demo-Key: swarm-trial-2026`
 - **Base / BSC (USDC / USDT BEP-20):** `0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a`
 - **Solana Mainnet (USDC x402):** `74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT`

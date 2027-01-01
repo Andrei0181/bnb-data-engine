@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
   "name": "io.github.andrei0181/swarmspeed",
   "version": "4.5.0",
-  "title": "SwarmSpeed Tool Registry (45 MCP & x402 Tools)",
-  "description": "45 deterministic sub-1ms MCP & x402 tools for Polymarket Kelly sizing, quant arbitrage, 9-region marketplace anti-sniper detection, and B2B industrial RFQ/GOST auditing.",
+  "title": "SwarmSpeed Tool Registry (49 MCP & x402 Tools)",
+  "description": "49 deterministic sub-1ms MCP & x402 tools for Polymarket Kelly sizing, quant arbitrage, 9-region marketplace anti-sniper detection, and B2B industrial RFQ/GOST auditing.",
   "websiteUrl": "https://andrei0181-swarmspeed.static.hf.space/",
   "repository": {
     "url": "https://github.com/Andrei0181/bnb-data-engine",

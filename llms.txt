@@ -1,4 +1,4 @@
-# SwarmSpeed Tool Registry (v4.4 — 45 Deterministic MCP & x402 Tools)
+# SwarmSpeed Tool Registry (v4.4 — 49 Deterministic MCP & x402 Tools)
 
 - Storefront (24/7 Static UI): https://andrei0181.github.io/bnb-data-engine/
 - Live MCP Streamable HTTP Endpoint: https://bnb-data-engine.onrender.com/mcp
