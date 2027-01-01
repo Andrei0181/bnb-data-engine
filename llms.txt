@@ -1,0 +1,8 @@
+# SwarmSpeed Tool Registry (v4.4 — 45 Deterministic MCP & x402 Tools)
+
+- Storefront (24/7 Static UI): https://andrei0181.github.io/bnb-data-engine/
+- Live MCP Streamable HTTP Endpoint: https://bnb-data-engine.onrender.com/mcp
+- Machine-Readable Trust Passport: https://andrei0181.github.io/bnb-data-engine/mcp.json
+- Live AI Crawler Radar: https://bnb-data-engine.onrender.com/v1/radar
+- Sandbox Demo Header: X-Demo-Key: swarm-trial-2026
+- Pricing: $0.00 to $0.15 USDC per call (Base USDC, Solana USDC/PYUSD, BNB Chain USDT)
