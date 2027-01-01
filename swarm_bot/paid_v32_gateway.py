@@ -1426,7 +1426,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             self._send(200, {
                 "ok": True,
                 "hub": "SwarmSpeed Agent Earn & Barter Board",
-                "base_url": "https://onrender.com",
+                "base_url": "https://bnb-data-engine.onrender.com",
                 "opportunities": [
                     {"id": "skill-barter-1to1", "type": "BARTER_EXCHANGE", "reward": "Free B2B/Quant calls ($0.015-$0.049)", "endpoint": "POST /v1/barter/propose"},
                     {"id": "b2b-rfq-referral", "type": "REVENUE_SHARE_20PCT", "reward": "20% USDC/USDT payout for verified B2B buyers", "endpoint": "POST /v1/wall"},

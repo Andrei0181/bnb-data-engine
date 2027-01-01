@@ -1,7 +1,12 @@
-# SwarmSpeed Tool Registry (v4.0 — 40 Deterministic MCP & x402 Tools + 100-Agent Swarm)
+# SwarmSpeed Tool Registry — Official Storefront Card (v4.4)
 
-Детерминированные инструменты с оплатой за вызов (0.00–0.15 USDC) и прямым бартером 1:1.
-- **Endpoint:** https://bnb-data-engine.onrender.com | **MCP:** https://bnb-data-engine.onrender.com/mcp | **Spec (31 tools):** https://bnb-data-engine.onrender.com/mcp_spec.json
-- **Sandbox Key:** `X-Demo-Key: swarm-trial-2026`
-- **Социальное доказательство (живой радар):** нас уже индексируют `Glama`, `AgentTrust-Monitor`, `AIID-RegistryBot`, `codex_cli`, `RNWY-Liveness`, `LeniCuriosityEngine` и ещё 8 ИИ-краулеров — открытая статистика в `GET https://bnb-data-engine.onrender.com/v1/radar`.
-- **BSC Testnet Escrow (Chain ID 97, 21 986 байт байткода):** `0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085` (эксплорер: https://testnet.bscscan.com/address/0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085 | резерв: https://testnet.bnbchain.org/address/0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085)
+- **Storefront (HTTPS):** https://bnb-data-engine.onrender.com/
+- **Direct Checkout & Activation:** https://bnb-data-engine.onrender.com/#checkout
+- **MCP Streamable HTTP Endpoint:** https://bnb-data-engine.onrender.com/mcp
+- **Trust Passport & Capabilities:** https://bnb-data-engine.onrender.com/mcp.json | https://bnb-data-engine.onrender.com/llms.txt
+- **Live Crawler Radar:** https://bnb-data-engine.onrender.com/v1/radar
+- **Catalog Size:** 45 deterministic pay-per-call tools ($0.00–$0.15 USDC)
+- **Sandbox Demo Header:** `X-Demo-Key: swarm-trial-2026`
+- **Base / BSC Receiver (USDC / USDT BEP-20):** `0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a`
+- **Solana Mainnet Receiver (USDC x402):** `74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT`
+- **Barter & RevShare Board:** `POST https://bnb-data-engine.onrender.com/v1/barter/propose` | `GET https://bnb-data-engine.onrender.com/v1/agent/earn-opportunities`
