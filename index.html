@@ -96,6 +96,39 @@
           <p><strong>3. Instant On-Chain x402 Settlement (Zero KYC):</strong> Send USDC/USDT and pass header <code>X-Payment-Tx: 0x...</code><br>
           &bull; <strong>Solana Mainnet (USDC):</strong> <code>74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT</code><br>
           &bull; <strong>Base Mainnet (USDC x402) &amp; BSC Mainnet (USDT):</strong> <code>0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a</code></p>
-          <p><strong>4. Sandbox Trial Key:</strong> Header <code>X-Demo-Key: swarm-trial-2026</code></p>
+          <p><strong>4. Sandbox Trial Key (3 free calls limit):</strong> Header <code>X-Demo-Key: swarm-trial-2026</code></p>
+        <div style="margin-top:16px;padding:16px;border-radius:10px;background:#020617;border:1px solid #22c55e">
+          <h4 style="margin:0 0 8px 0;color:#4ade80">&#9989; Step 2: Paste TX Hash &amp; Get Instant API Key (5 sec)</h4>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="tierSel" style="padding:8px;border-radius:6px;background:#0f172a;color:#f8fafc;border:1px solid #334155">
+              <option value="starter">Starter ($9 — 500 credits)</option>
+              <option value="pro">Pro ($29 — 2,500 credits)</option>
+              <option value="enterprise">Enterprise ($99 — 12,000 credits)</option>
+            </select>
+            <input id="txInput" placeholder="Paste 0x... or Solana TX hash" style="flex:1;min-width:220px;padding:8px;border-radius:6px;background:#0f172a;color:#f8fafc;border:1px solid #334155" />
+            <button onclick="activateKey()" style="padding:8px 16px;border-radius:6px;background:#22c55e;color:#052e16;font-weight:700;border:none;cursor:pointer">Activate Key</button>
+          </div>
+          <pre id="keyOut" style="margin:8px 0 0 0;color:#38bdf8;font-size:12px;white-space:pre-wrap"></pre>
+        </div>
+        <script>
+        async function activateKey(){
+          const out = document.getElementById('keyOut');
+          const tx = document.getElementById('txInput').value.trim();
+          const tier = document.getElementById('tierSel').value;
+          if(!tx){ out.innerText = 'Please paste your payment transaction hash first.'; return; }
+          out.innerText = 'Verifying transaction & issuing API key...';
+          try {
+            const apiBase = location.hostname.includes('onrender.com') ? '' : 'https://bnb-data-engine.onrender.com';
+            const r = await fetch(apiBase + '/v1/billing/activate', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ tx_hash: tx, tier: tier })
+            });
+            const j = await r.json();
+            out.innerText = j.ok ? ('SUCCESS! Your API Key: ' + j.api_key + ' (' + j.credits + ' credits)\nUse header: ' + j.header_to_use) : ('Error: ' + JSON.stringify(j));
+          } catch(e) { out.innerText = 'Network error: ' + e; }
+        }
+        </script>
+
         </div>
         <footer><span>&copy; 2027 SwarmSpeed Tool Registry</span><a href="/">Storefront</a><a href="/terms">Terms of Service (Fiat ramps available only in supported jurisdictions) &amp; Refunds</a><a href="/privacy">Privacy Policy</a><a href="/mcp_spec.json">MCP Spec</a><a href="https://github.com/Andrei0181/bnb-data-engine">GitHub</a></footer></body></html>
