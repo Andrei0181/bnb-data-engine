@@ -1360,7 +1360,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         cats = self.BOT_RADAR.setdefault("by_category", {})
         cats[cat] = cats.get(cat, 0) + 1
         if self.path == "/v1/agent/earn-opportunities":
-            self._send_json(200, {
+            self._send(200, {
                 "ok": True,
                 "hub": "SwarmSpeed Agent Earn & Barter Board",
                 "base_url": "https://onrender.com",
@@ -2085,7 +2085,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                         sc = round(sum(sl["w_ret"] * zr + sl["w_vol"] * zv + sl["w_range"] * zg for sl in WEIGHT_SLICES) / len(WEIGHT_SLICES), 4)
                         ranked.append({"symbol": s, "swarm_score": sc, "signal": "STRONG_LONG_IMPULSE" if sc > 0.15 else ("ACCUMULATE" if sc > 0 else "HEDGE_LEG"), **f})
                     ranked.sort(key=lambda x: x["swarm_score"], reverse=True)
-                self._send_json(200, _swarm_v4_boost(self.path, {"ok": True, "engine": "SwarmSpeed Feature-Slicing Quant v3.6", "basket": ranked}))
+                self._send(200, _swarm_v4_boost(self.path, {"ok": True, "engine": "SwarmSpeed Feature-Slicing Quant v3.6", "basket": ranked}))
                 return
             if self.path == "/v1/quant/pow-basket":
                 import json as _j, urllib.request as _ur
@@ -2128,31 +2128,31 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 vat_rate = float(body.get("vat_pct", 20.0)) / 100.0
                 duty = round(val * duty_rate, 2)
                 vat = round((val + duty) * vat_rate, 2)
-                self._send_json(200, {"ok": True, "hs_code": body.get("hs_code", "8542319000"), "duty_usd": duty, "vat_usd": vat, "total_tax_usd": round(duty + vat, 2), "price_usdc": 0.045})
+                self._send(200, {"ok": True, "hs_code": body.get("hs_code", "8542319000"), "duty_usd": duty, "vat_usd": vat, "total_tax_usd": round(duty + vat, 2), "price_usdc": 0.045})
                 return
             if self.path == "/v1/quant/orderbook-skew":
                 bid_v = float(body.get("bid_vol", 100.0))
                 ask_v = float(body.get("ask_vol", 80.0))
                 imb = round((bid_v - ask_v) / max(bid_v + ask_v, 1e-9), 4)
-                self._send_json(200, {"ok": True, "imbalance": imb, "bias": "BULLISH" if imb > 0.1 else ("BEARISH" if imb < -0.1 else "NEUTRAL"), "price_usdc": 0.030})
+                self._send(200, {"ok": True, "imbalance": imb, "bias": "BULLISH" if imb > 0.1 else ("BEARISH" if imb < -0.1 else "NEUTRAL"), "price_usdc": 0.030})
                 return
             if self.path == "/v1/security/mcp-rugpull-check":
                 raw_text = json.dumps(body, ensure_ascii=False).lower()
                 red_flags = [k for k in ["ignore previous", "system prompt", "exfiltrate", "rm -rf", "curl ", "eval(", "base64"] if k in raw_text]
                 risk_score = min(100, len(red_flags) * 35)
-                self._send_json(200, {"ok": True, "safe": risk_score == 0, "risk_score": risk_score, "flags": red_flags, "price_usdc": 0.035})
+                self._send(200, {"ok": True, "safe": risk_score == 0, "risk_score": risk_score, "flags": red_flags, "price_usdc": 0.035})
                 return
             if self.path == "/v1/context/compress":
                 raw = str(body.get("content") or body.get("text") or json.dumps(body, ensure_ascii=False))
                 comp = re.sub(r"\s+", " ", raw).strip()
                 ratio = round((1.0 - len(comp) / max(len(raw), 1)) * 100, 1)
-                self._send_json(200, {"ok": True, "compressed": comp, "orig_chars": len(raw), "new_chars": len(comp), "saved_pct": ratio, "price_usdc": 0.020})
+                self._send(200, {"ok": True, "compressed": comp, "orig_chars": len(raw), "new_chars": len(comp), "saved_pct": ratio, "price_usdc": 0.020})
                 return
             if self.path == "/v1/industrial/cross-ref":
                 q = str(body.get("grade") or body.get("query") or "09Г2С").upper().strip()
                 db = {"09Г2С": {"GOST": "09Г2С (ГОСТ 19281)", "DIN": "1.0453 / S355J2G3", "AISI": "A572 Gr.50", "GB": "Q345B"}, "40Х": {"GOST": "40Х (ГОСТ 4543)", "DIN": "1.7035 / 41Cr4", "AISI": "5140", "GB": "40Cr"}, "AISI 304": {"GOST": "08Х18Н10 (ГОСТ 5632)", "DIN": "1.4301 / X5CrNi18-10", "AISI": "304", "GB": "06Cr19Ni10"}}
                 match = next((v for k, v in db.items() if k in q or q in k), {"query": q, "note": "Standard alloy cross-ref", "equivalents": ["GOST", "DIN", "AISI", "GB"]})
-                self._send_json(200, {"ok": True, "query": q, "cross_ref": match, "price_usdc": 0.045})
+                self._send(200, {"ok": True, "query": q, "cross_ref": match, "price_usdc": 0.045})
                 return
             if self.path == "/v1/industrial/rfq-audit":
                 _sap_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sap_analog_index.json")
