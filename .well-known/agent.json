@@ -1,0 +1,52 @@
+{
+  "name": "SwarmSpeed Tool Registry",
+  "description": "45 deterministic sub-1ms MCP & x402 tools for Polymarket Kelly sizing, quant arbitrage, 9-region marketplace anti-sniper detection, and B2B industrial RFQ/GOST auditing.",
+  "url": "https://bnb-data-engine.onrender.com/mcp",
+  "storefrontUrl": "https://andrei0181-swarmspeed.static.hf.space/",
+  "version": "4.5.0",
+  "protocolVersion": "0.3.0",
+  "standards": [
+    "MCP-2025-12-11",
+    "Coinbase-x402",
+    "ERC-8004",
+    "ERC-8183"
+  ],
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false
+  },
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "industrial-rfq-audit",
+      "name": "B2B Industrial RFQ & GOST Steel Audit",
+      "tags": [
+        "rfq",
+        "gost",
+        "oem"
+      ]
+    },
+    {
+      "id": "marketplace-bot-swarm",
+      "name": "9-Region Marketplace Anti-Sniper Detector",
+      "tags": [
+        "marketplace",
+        "anti-sniper"
+      ]
+    },
+    {
+      "id": "polymarket-kelly",
+      "name": "Polymarket Kelly Sizing & Orderbook Skew",
+      "tags": [
+        "polymarket",
+        "quant",
+        "kelly"
+      ]
+    }
+  ]
+}
