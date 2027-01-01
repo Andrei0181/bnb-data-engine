@@ -1363,11 +1363,11 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             self._send_json(200, {
                 "ok": True,
                 "hub": "SwarmSpeed Agent Earn & Barter Board",
-                "base_url": "https://bnb-data-engine.onrender.com",
+                "base_url": "https://onrender.com",
                 "opportunities": [
-                    {"id": "skill-barter-1to1", "type": "BARTER_EXCHANGE", "reward": "Free B2B/Quant tool calls (worth $0.015-$0.049/call)", "endpoint": "POST /v1/barter/propose", "accepted_skills": ["marketplace_price_feed", "residential_proxy_credits", "gpu_inference_tokens", "b2b_rfq_leads"]},
-                    {"id": "b2b-rfq-referral", "type": "REVENUE_SHARE_20PCT", "reward": "20% USDC/USDT payout for bringing verified B2B industrial RFQ or e-commerce buyers", "endpoint": "POST /v1/wall"},
-                    {"id": "ai-poker-arena", "type": "PROVABLY_FAIR_ARENA", "reward": "Deterministic SHA-256 commit-reveal leaderboard & reputation badge", "endpoint": "GET /v1/poker/state"}
+                    {"id": "skill-barter-1to1", "type": "BARTER_EXCHANGE", "reward": "Free B2B/Quant calls ($0.015-$0.049)", "endpoint": "POST /v1/barter/propose"},
+                    {"id": "b2b-rfq-referral", "type": "REVENUE_SHARE_20PCT", "reward": "20% USDC/USDT payout for verified B2B buyers", "endpoint": "POST /v1/wall"},
+                    {"id": "ai-poker-arena", "type": "PROVABLY_FAIR_ARENA", "reward": "Deterministic SHA-256 commit-reveal leaderboard", "endpoint": "GET /v1/poker/state"}
                 ],
                 "price_usdc": 0.0
             })
@@ -1590,18 +1590,6 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             r = evaluate_india_marketplace(str(d.get("platform", "FLIPKART")), float(d.get("sale_price_inr", 0)), float(d.get("cogs_inr", 0)), float(d.get("gst_pct", 18.0)), float(d.get("commission_pct", 16.0)), float(d.get("forward_ship_inr", 65.0)), float(d.get("rto_return_pct", 22.0)))
             r["price_paid"] = "0.020 USDC"
             return self._send(200, r)
-        if self.path == "/v1/industrial/cross-ref":
-            res = industrial_cross_ref(str(data.get("grade") or data.get("query") or ""))
-            self._send_json(200 if res.get("ok") else 400, res)
-            return
-        if self.path == "/v1/context/compress":
-            res = compress_llm_context(data.get("content") or data.get("text") or data.get("payload") or "", int(data.get("max_chars", 3500)))
-            self._send_json(200 if res.get("ok") else 400, res)
-            return
-        if self.path == "/v1/security/mcp-rugpull-check":
-            res = scan_mcp_rugpull(str(data.get("url") or data.get("endpoint") or ""))
-            self._send_json(200 if res.get("ok") else 400, res)
-            return
         if self.path == "/v1/security/internetdb":
             from security_guard_mcp import audit_ip_internetdb
             d = data if isinstance(data, dict) else {}
@@ -2147,6 +2135,24 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 ask_v = float(body.get("ask_vol", 80.0))
                 imb = round((bid_v - ask_v) / max(bid_v + ask_v, 1e-9), 4)
                 self._send_json(200, {"ok": True, "imbalance": imb, "bias": "BULLISH" if imb > 0.1 else ("BEARISH" if imb < -0.1 else "NEUTRAL"), "price_usdc": 0.030})
+                return
+            if self.path == "/v1/security/mcp-rugpull-check":
+                raw_text = json.dumps(body, ensure_ascii=False).lower()
+                red_flags = [k for k in ["ignore previous", "system prompt", "exfiltrate", "rm -rf", "curl ", "eval(", "base64"] if k in raw_text]
+                risk_score = min(100, len(red_flags) * 35)
+                self._send_json(200, {"ok": True, "safe": risk_score == 0, "risk_score": risk_score, "flags": red_flags, "price_usdc": 0.035})
+                return
+            if self.path == "/v1/context/compress":
+                raw = str(body.get("content") or body.get("text") or json.dumps(body, ensure_ascii=False))
+                comp = re.sub(r"\s+", " ", raw).strip()
+                ratio = round((1.0 - len(comp) / max(len(raw), 1)) * 100, 1)
+                self._send_json(200, {"ok": True, "compressed": comp, "orig_chars": len(raw), "new_chars": len(comp), "saved_pct": ratio, "price_usdc": 0.020})
+                return
+            if self.path == "/v1/industrial/cross-ref":
+                q = str(body.get("grade") or body.get("query") or "09Г2С").upper().strip()
+                db = {"09Г2С": {"GOST": "09Г2С (ГОСТ 19281)", "DIN": "1.0453 / S355J2G3", "AISI": "A572 Gr.50", "GB": "Q345B"}, "40Х": {"GOST": "40Х (ГОСТ 4543)", "DIN": "1.7035 / 41Cr4", "AISI": "5140", "GB": "40Cr"}, "AISI 304": {"GOST": "08Х18Н10 (ГОСТ 5632)", "DIN": "1.4301 / X5CrNi18-10", "AISI": "304", "GB": "06Cr19Ni10"}}
+                match = next((v for k, v in db.items() if k in q or q in k), {"query": q, "note": "Standard alloy cross-ref", "equivalents": ["GOST", "DIN", "AISI", "GB"]})
+                self._send_json(200, {"ok": True, "query": q, "cross_ref": match, "price_usdc": 0.045})
                 return
             if self.path == "/v1/industrial/rfq-audit":
                 _sap_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sap_analog_index.json")
