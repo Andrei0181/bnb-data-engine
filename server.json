@@ -1,5 +1,5 @@
 {
-  "$schema": "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/schemas/tool-registry.json",
+  "$schema": "https://bnb-data-engine.onrender.com/schemas/tool-registry.json",
   "service": "SwarmSpeed Tool Registry",
   "version": "4.3.0",
   "protocolVersion": "2025-11-25",

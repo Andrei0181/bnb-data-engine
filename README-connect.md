@@ -1,7 +1,7 @@
 # Connection
-- Endpoint: http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es
-- MCP: http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/mcp
-- Spec: http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/mcp_spec.json
+- Endpoint: https://bnb-data-engine.onrender.com
+- MCP: https://bnb-data-engine.onrender.com/mcp
+- Spec: https://bnb-data-engine.onrender.com/mcp_spec.json
 - Key: X-Demo-Key: swarm-trial-2026
 - Retry: 15s -> 30s -> 45s
 

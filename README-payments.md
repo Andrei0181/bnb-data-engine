@@ -5,5 +5,5 @@
 - BYOK: X-OpenRouter-Key
 
 ## Верификация и социальное доказательство
-- **Социальное доказательство (живой радар):** нас уже индексируют `Glama`, `AgentTrust-Monitor`, `AIID-RegistryBot`, `codex_cli`, `RNWY-Liveness`, `LeniCuriosityEngine` и ещё 8 ИИ-краулеров — открытая статистика в `GET http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/v1/radar`.
+- **Социальное доказательство (живой радар):** нас уже индексируют `Glama`, `AgentTrust-Monitor`, `AIID-RegistryBot`, `codex_cli`, `RNWY-Liveness`, `LeniCuriosityEngine` и ещё 8 ИИ-краулеров — открытая статистика в `GET https://bnb-data-engine.onrender.com/v1/radar`.
 - **BSC Testnet Escrow (Chain ID 97, 21 986 байт байткода):** `0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085` (эксплорер: https://testnet.bscscan.com/address/0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085 | резерв: https://testnet.bnbchain.org/address/0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085)
