@@ -1,10 +1,13 @@
-name: Keep Render A2A Server Awake
+name: Keep API Warm 24/7
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: '*/10 * * * *'
   workflow_dispatch:
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - run: curl -fsS -m 45 "https://bnb-data-engine.onrender.com/llms.txt" > /dev/null
+      - name: Ping SwarmSpeed Health & Radar
+        run: |
+          curl -sS -m 55 "https://bnb-data-engine.onrender.com/health" || true
+          curl -sS -m 55 "https://bnb-data-engine.onrender.com/v1/radar" >/dev/null || true
