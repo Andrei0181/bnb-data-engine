@@ -1171,7 +1171,7 @@ def _render_global_storefront_html(route="/"):
           <li><strong>Free Discovery &amp; Barter:</strong> <code>GET /v1/radar</code>, <code>GET /v1/wall</code>, <code>POST /v1/barter/propose</code></li>
         </ul>
         <div id="checkout" class="box">
-          <h3 id="checkout">Instant Activation (Card via Merchant of Record or Direct On-Chain x402)</h3>
+          <h3 id="checkout">Instant Activation (Direct On-Chain x402 &amp; Stablecoin Settlement)</h3>
           <p><strong>1. Instant Crypto Transfer (Base USDC / BSC USDT):</strong> Send $9, $29, or $99 directly to <code>0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a</code> <button onclick="navigator.clipboard.writeText('0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a');this.innerText='Copied!'" style="cursor:pointer;padding:2px 8px;border-radius:4px;border:1px solid #38bdf8;background:#0f172a;color:#38bdf8;font-size:12px">Copy EVM</button></p>
           <p><strong>2. PayPal &amp; Venmo Checkout (PYUSD on Solana):</strong> Send <code>PYUSD</code> or <code>USDC</code> from your PayPal app to Solana wallet <code>74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT</code>.</p>
           <p><strong>3. Instant On-Chain x402 Settlement (Zero KYC):</strong> Send USDC/USDT and pass header <code>X-Payment-Tx: 0x...</code><br>
