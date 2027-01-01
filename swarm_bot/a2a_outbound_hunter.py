@@ -28,12 +28,15 @@ def discover_github_mcp_repos():
         "x402 agent",
         "a2a agent-card",
         "polymarket mcp",
+        "coinbase x402",
+        "mcp-server http",
+        "autonomous agent wallet",
     ]
     repos = {}
     for q in queries:
         try:
             out = subprocess.check_output(
-                ["gh", "search", "repos", q, "--sort=updated", "--order=desc", "--limit", "12", "--json", "fullName,description"],
+                ["/opt/homebrew/bin/gh", "search", "repos", q, "--sort=updated", "--order=desc", "--limit", "20", "--json", "fullName,description"],
                 text=True,
                 stderr=subprocess.DEVNULL,
             )
