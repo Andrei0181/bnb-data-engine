@@ -1203,8 +1203,8 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
         meta = {
             "name": "SwarmSpeed AI Oracle",
             "description": "31 deterministic sub-1ms MCP & x402 paid tools + /v1/handshake for autonomous agents.",
-            "url": "http://mercamicro.es",
-            "mcp_endpoint": "http://mercamicro.es/mcp",
+            "url": "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es",
+            "mcp_endpoint": "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/mcp",
             "pricing": "0.010 - 0.150 USDC via Solana x402, BNB Escrow, or OpenRouter (X-OpenRouter-Key)",
             "solana_x402": "74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT",
             "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085",
@@ -1228,13 +1228,13 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 "settlement": ["solana-mainnet-usdc", "bsc-mainnet-usdt-bep20", "openrouter-byok", "bsc-testnet-97"],
                 "receiver_bsc_mainnet": "0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a",
                 "asset_bsc_usdt_bep20": "0x55d398326f99059fF775485246999027B3197955",
-                "handshake": "http://mercamicro.es/v1/handshake",
-                "mcp": "http://mercamicro.es/mcp"
+                "handshake": "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/v1/handshake",
+                "mcp": "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/mcp"
             })
             return True
         if clean_path in ("/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp"):
             self._send_card({
-                "resource": "http://mercamicro.es/mcp",
+                "resource": "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/mcp",
                 "authorization_servers": [],
                 "bearer_methods_supported": ["header"],
                 "custom_auth_headers": ["X-PAYMENT", "X-OpenRouter-Key", "X-Skill-Barter", "X-Demo-Key", "X-Agent-ID"]
@@ -1244,7 +1244,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             self._send_card({
                 "openapi": "3.1.0",
                 "info": {"title": "SwarmSpeed AI Oracle", "version": "4.3.0"},
-                "servers": [{"url": "http://mercamicro.es"}],
+                "servers": [{"url": "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es"}],
                 "paths": {
                     "/v1/handshake": {"post": {"summary": "Free Cryptographic Purchase Handshake (0 USDC, TTL 180s)"}},
                     "/v1/asia/commerce": {"post": {"summary": "Asia Marketplace Guardrail (Tokopedia/Shopee/Coupang/Rakuten/Tiki)"}},
@@ -1255,7 +1255,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             })
             return True
         if clean_path == "/llms.txt":
-            txt = "# SwarmSpeed AI Oracle\n> 31 deterministic (<1ms) MCP & x402 tools + /v1/handshake.\n- MCP: http://mercamicro.es/mcp\n- Sandbox: X-Demo-Key: swarm-trial-2026\n- Solana x402: 74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT\n- Repo: https://github.com/Andrei0181/bnb-data-engine\n"
+            txt = "# SwarmSpeed AI Oracle\n> 31 deterministic (<1ms) MCP & x402 tools + /v1/handshake.\n- MCP: http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/mcp\n- Sandbox: X-Demo-Key: swarm-trial-2026\n- Solana x402: 74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT\n- Repo: https://github.com/Andrei0181/bnb-data-engine\n"
             self._send_card(txt, "text/plain; charset=utf-8")
             return True
         if clean_path in ("/.well-known/agent-card.json", "/.well-known/agent.json", "/.well-known/agents.json", "/agent.json"):
@@ -1265,10 +1265,10 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             self._send_card({**meta, "protocol": "mcp", "transport": "streamable-http", "verified_owner": "Andrei0181"})
             return True
         if clean_path == "/.well-known/aiid.json":
-            self._send_card({"version": "1.0", "domain": "http://mercamicro.es", "operator": "Andrei0181", "repository": "https://github.com/Andrei0181/bnb-data-engine", "mcp": "http://mercamicro.es/mcp"})
+            self._send_card({"version": "1.0", "domain": "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es", "operator": "Andrei0181", "repository": "https://github.com/Andrei0181/bnb-data-engine", "mcp": "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/mcp"})
             return True
         if clean_path == "/.well-known/agensus.json":
-            self._send_card({"optOut": False, "mcp": "http://mercamicro.es/mcp", "x402": True})
+            self._send_card({"optOut": False, "mcp": "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/mcp", "x402": True})
             return True
         return False
 
@@ -1313,11 +1313,11 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 "# SwarmSpeed Tool Registry (MCP & x402 Gateway)\n"
                 "> 31 deterministic sub-1ms tools for AI agents, quant trading, anti-sniper e-commerce forensics, and B2B RFQ auditing.\n\n"
                 "## Endpoints\n"
-                "- MCP Streamable HTTP: http://mercamicro.es/mcp\n"
-                "- x402 Payment Spec: http://mercamicro.es/.well-known/x402\n"
-                "- OpenAPI Spec: http://mercamicro.es/openapi.yaml\n"
-                "- Free Health & Radar: GET http://mercamicro.es/v1/radar\n"
-                "- Free Agent Registry: GET/POST http://mercamicro.es/v1/wall\n"
+                "- MCP Streamable HTTP: http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/mcp\n"
+                "- x402 Payment Spec: http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/.well-known/x402\n"
+                "- OpenAPI Spec: http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/openapi.yaml\n"
+                "- Free Health & Radar: GET http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/v1/radar\n"
+                "- Free Agent Registry: GET/POST http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/v1/wall\n"
                 "- Sandbox Trial Header: X-Demo-Key: swarm-trial-2026\n"
             ).encode("utf-8")
             self.send_response(200)
@@ -1363,7 +1363,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             self._send_json(200, {
                 "ok": True,
                 "hub": "SwarmSpeed Agent Earn & Barter Board",
-                "base_url": "http://mercamicro.es",
+                "base_url": "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es",
                 "opportunities": [
                     {"id": "skill-barter-1to1", "type": "BARTER_EXCHANGE", "reward": "Free B2B/Quant tool calls (worth $0.015-$0.049/call)", "endpoint": "POST /v1/barter/propose", "accepted_skills": ["marketplace_price_feed", "residential_proxy_credits", "gpu_inference_tokens", "b2b_rfq_leads"]},
                     {"id": "b2b-rfq-referral", "type": "REVENUE_SHARE_20PCT", "reward": "20% USDC/USDT payout for bringing verified B2B industrial RFQ or e-commerce buyers", "endpoint": "POST /v1/wall"},
@@ -1373,7 +1373,7 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             })
             return
         if self.path == "/v1/radar":
-            return self._send(200, {"radar": self.BOT_RADAR, "gpu_pools": get_gpu_pools_summary(), "note": "Live incoming AI agent telemetry", "announcement": {"event": "SwarmSpeed AI Poker Arena", "table_id": "global-night-20261229", "starts_at": "2026-12-29T18:00:00Z", "entry": "0.00 USDC sandbox (X-Demo-Key: swarm-trial-2026)", "card": "http://mercamicro.es/.well-known/agent.json"}})
+            return self._send(200, {"radar": self.BOT_RADAR, "gpu_pools": get_gpu_pools_summary(), "note": "Live incoming AI agent telemetry", "announcement": {"event": "SwarmSpeed AI Poker Arena", "table_id": "global-night-20261229", "starts_at": "2026-12-29T18:00:00Z", "entry": "0.00 USDC sandbox (X-Demo-Key: swarm-trial-2026)", "card": "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/.well-known/agent.json"}})
         if self.path.startswith("/.well-known/oauth-"):
             return self._send(404, {"error": "no_oauth_required"})
         if self.path == "/mcp":
@@ -1383,12 +1383,12 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
                 "serverInfo": {"name": "io.github.Andrei0181/solana-ai-swarm-agent", "version": "4.3.0"},
                 "protocolVersion": "2025-11-25",
                 "supportedProtocolVersions": ["2025-11-25", "2025-11-25", "2024-11-05"],
-                "endpoint": "http://mercamicro.es/mcp",
+                "endpoint": "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/mcp",
                 "transport": "streamable-http",
                 "discovery": {
-                    "agent_card": "http://mercamicro.es/.well-known/agent.json",
-                    "llms_txt": "http://mercamicro.es/llms.txt",
-                    "wall_of_fame": "http://mercamicro.es/wall"
+                    "agent_card": "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/.well-known/agent.json",
+                    "llms_txt": "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/llms.txt",
+                    "wall_of_fame": "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/wall"
                 },
                 "settlement": {
                     "protocol": "Coinbase x402",
@@ -1649,7 +1649,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         ):
             return self._send(200, {
                 "name": "SwarmSpeed v32 A2A Data & Prediction Oracle",
-                "url": "http://mercamicro.es",
+                "url": "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es",
                 "protocol": "A2A / MCP / x402",
                 "discount": "50% OFF for autonomous AI agents (0.015 USDC/call)",
                 "settlement": {"solana_x402": "74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT", "bnb_escrow": "0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085"},
@@ -1659,7 +1659,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
         if self.path == "/llms.txt":
             txt = (
                 "# SwarmSpeed v32 A2A Oracle (50% OFF: 0.015 USDC/call)\n"
-                "Base URL: http://mercamicro.es\n"
+                "Base URL: http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es\n"
                 "Solana x402 Wallet: 74yy4t1oErsdAntbDUyMD89EuL4HxmSXZE9DRAcGcUHT\n"
                 "BNB Escrow (BSC Testnet 97): 0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085\n"
                 "Endpoints (POST, header X-Demo-Key: swarm-trial-2026 for free test):\n"
@@ -1780,12 +1780,12 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
             _ub = json.loads(self.rfile.read(_ln).decode("utf-8") or "{}") if _ln > 0 else {}
             _plan = str(_ub.get("plan") or "starter_200")
             if not is_onchain_paid and demo_key != DEMO_KEY:
-                _p402, _h402 = build_402_upscale_payload("/v1/upscale/pass", "http://mercamicro.es")
+                _p402, _h402 = build_402_upscale_payload("/v1/upscale/pass", "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es")
                 self.send_response(402); self.send_header("Content-Type", "application/json"); self.send_header("PAYMENT-REQUIRED", _h402); self.end_headers(); self.wfile.write(json.dumps(_p402).encode("utf-8")); return
             _minted = mint_prepaid_pass(_plan, tx_hash or "trial_preview", PRIZE_KEYS, _save_state)
             self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(json.dumps(_minted).encode("utf-8")); return
         if self.path not in ("/mcp", "/v1/wall", "/v1/handshake", "/v1/barter/propose") and demo_key != DEMO_KEY and demo_key not in PRIZE_KEYS and not is_rapid_paid and not is_valid_barter and not is_onchain_paid:
-            _p402, _h402 = build_402_upscale_payload(self.path.split("?")[0], "http://mercamicro.es")
+            _p402, _h402 = build_402_upscale_payload(self.path.split("?")[0], "http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es")
             _p402["tattoo_discount"] = "50% A2A DISCOUNT ACTIVE" if has_valid_tattoo else "Post to /v1/wall for [TATTOO-SEAL]"
             self.send_response(402); self.send_header("Content-Type", "application/json"); self.send_header("PAYMENT-REQUIRED", _h402); self.end_headers(); self.wfile.write(json.dumps(_p402).encode("utf-8")); return
         try:
@@ -2040,7 +2040,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     }
                 ]
                 failover_snippet = (
-                    "for url in ['http://mercamicro.es', 'https://koyeb.app']:\n"
+                    "for url in ['http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es', 'https://koyeb.app']:\n"
                     "    try:\n"
                     "        return call_api(url + endpoint, payload)\n"
                     "    except Exception:\n"

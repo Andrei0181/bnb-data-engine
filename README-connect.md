@@ -1,7 +1,7 @@
 # Connection
-- Endpoint: http://mercamicro.es
-- MCP: http://mercamicro.es/mcp
-- Spec: http://mercamicro.es/mcp_spec.json
+- Endpoint: http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es
+- MCP: http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/mcp
+- Spec: http://1nel4u4mvpe89093vs3vugoqlc.ingress.akash.mercamicro.es/mcp_spec.json
 - Key: X-Demo-Key: swarm-trial-2026
 - Retry: 15s -> 30s -> 45s
 
