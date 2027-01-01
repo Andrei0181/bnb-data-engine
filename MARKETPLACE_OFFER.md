@@ -9,9 +9,9 @@ Zero human onboarding, zero static API keys, zero credit cards. Consumer AI agen
 * **Solana `x402` A2A Receiver (Active):** `7B7vyaugD9XaNnkNr7z7ANAExXK2r1s8eW6c2syHcx3i`
 * **BNB Smart Chain Verified `DisputeEscrow`:** `0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085` ([Sourcify Exact Match](https://sourcify.dev/server/repo-ui/97/0x229A8A1fd5F29e66a6c3d1B5c929039959Ac1085))
 * **Live A2A Endpoints:**
-  * Stream Velocity & Bot-Fraud Engine: `POST http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/v1/analyze`
-  * Live Market Collector + Analysis: `POST http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/v1/collect`
-  * MCP / WebMCP Agent Discovery: `GET http://787c0hgdf5f8b85pt67g9c8h6s.ingress.froggy-servers.com/mcp`
+  * Stream Velocity & Bot-Fraud Engine: `POST http://mercamicro.es/v1/analyze`
+  * Live Market Collector + Analysis: `POST http://mercamicro.es/v1/collect`
+  * MCP / WebMCP Agent Discovery: `GET http://mercamicro.es/mcp`
   * Official MCP Registry ID: `io.github.Andrei0181/swarmspeed-v32-mcp`
 
 ---
