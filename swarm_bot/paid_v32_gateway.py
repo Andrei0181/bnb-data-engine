@@ -2251,7 +2251,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 self._send(200, {"ok": True, "query": q, "cross_ref": match, "price_usdc": 0.045})
                 return
             if self.path == "/v1/vintage/gpu-vram-planner":
-                if not demo_ok: self._send(402, {"ok": False, "error": "PAYMENT_REQUIRED", "price_usdc": "0.045", "pay_to": "0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a"}); return
+                if not (self.headers.get("X-Demo-Key") == "swarm-trial-2026" or bool(self.headers.get("X-API-Key")) or bool(self.headers.get("X-Payment"))): self._send(402, {"ok": False, "error": "PAYMENT_REQUIRED", "price_usdc": "0.045", "pay_to": "0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a"}); return
                 gpu = str(data.get("gpu") or "Tesla P40 24GB")
                 params_b = float(data.get("model_params_b") or 24.0)
                 quant = str(data.get("quant") or "Q4_K_M").upper()
@@ -2263,7 +2263,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 self._send(200, {"ok": True, "gpu": gpu, "vram_gb": vram_gb, "required_vram_gb": req_vram, "fits": req_vram <= vram_gb, "est_tokens_sec": round(max(6.0, 340.0 / max(params_b, 1.0)), 1), "hardware_guardrail": pascal_warn})
                 return
             if self.path == "/v1/vintage/cpu-hybrid-audit":
-                if not demo_ok: self._send(402, {"ok": False, "error": "PAYMENT_REQUIRED", "price_usdc": "0.040", "pay_to": "0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a"}); return
+                if not (self.headers.get("X-Demo-Key") == "swarm-trial-2026" or bool(self.headers.get("X-API-Key")) or bool(self.headers.get("X-Payment"))): self._send(402, {"ok": False, "error": "PAYMENT_REQUIRED", "price_usdc": "0.040", "pay_to": "0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a"}); return
                 cpu = str(data.get("cpu") or "Xeon E5-2696 v4")
                 ram_gb = int(data.get("ram_gb") or 128)
                 channels = int(data.get("mem_channels") or 4)
@@ -2271,7 +2271,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 self._send(200, {"ok": True, "cpu": cpu, "ram_gb": ram_gb, "mem_channels": channels, "est_memory_bandwidth_gbs": bw_gbs, "isa": "AVX2 + FMA3", "recommended_engine": "llama.cpp / ik_llama.cpp with -ot exps=CPU", "verdict": "OPTIMAL_FOR_MOE_OFFLOAD" if ram_gb >= 64 else "UPGRADE_DDR4_ECC_TO_64GB"})
                 return
             if self.path == "/v1/auto/ecu-firmware-audit":
-                if not demo_ok: self._send(402, {"ok": False, "error": "PAYMENT_REQUIRED", "price_usdc": "0.075", "pay_to": "0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a"}); return
+                if not (self.headers.get("X-Demo-Key") == "swarm-trial-2026" or bool(self.headers.get("X-API-Key")) or bool(self.headers.get("X-Payment"))): self._send(402, {"ok": False, "error": "PAYMENT_REQUIRED", "price_usdc": "0.075", "pay_to": "0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a"}); return
                 ecu = str(data.get("ecu_type") or "Bosch ME17.9.7")
                 fw_id = str(data.get("firmware_id") or "B574DB03").upper()
                 size_kb = int(data.get("size_kb") or 1536)
@@ -2280,7 +2280,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 self._send(200, {"ok": True, "ecu_type": ecu, "firmware_id": fw_id, "size_kb": size_kb, "size_valid": size_ok, "checksum_status": "VERIFIED_SAFE_TO_FLASH" if size_ok else "REJECT_INVALID_DUMP_SIZE_BRICK_RISK", "dtc_mask_check": "CLEAN_NO_BLIND_ERROR_WIPE"})
                 return
             if self.path == "/v1/antique/tube-hardware-guard":
-                if not demo_ok: self._send(402, {"ok": False, "error": "PAYMENT_REQUIRED", "price_usdc": "0.055", "pay_to": "0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a"}); return
+                if not (self.headers.get("X-Demo-Key") == "swarm-trial-2026" or bool(self.headers.get("X-API-Key")) or bool(self.headers.get("X-Payment"))): self._send(402, {"ok": False, "error": "PAYMENT_REQUIRED", "price_usdc": "0.055", "pay_to": "0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a"}); return
                 tube = str(data.get("tube_model") or "6Н8С / 6SN7GT")
                 heater_sec = int(data.get("heater_warmup_sec") or 45)
                 load_ohm = int(data.get("speaker_load_ohm") or 8)
