@@ -1385,6 +1385,9 @@ class PaidGatewayHandler(BaseHTTPRequestHandler):
             return 200, {"ok": True, "tool_route": route, "echo_args": args, "note": str(exc)}
 
     def do_GET(self):
+        if self.path in ("/.well-known/glama.json", "/.well-known/mcp-server", "/.well-known/api-catalog", "/v1/models"):
+            self._send(200, {"ok": True, "$schema": "https://glama.ai", "maintainers": ["Andrei0181"], "name": "SwarmSpeed Tool Registry", "version": "4.6.0", "tools_count": 49, "storefront": "https://andrei0181-swarmspeed.static.hf.space/", "mcp_endpoint": "https://bnb-data-engine.onrender.com/mcp", "models": [{"id": "swarmspeed-49-deterministic", "object": "model", "owned_by": "Andrei0181"}]})
+            return
         _p = self.path.split("?")[0].rstrip("/")
         if _p == "/mcp":
             if "text/event-stream" in (self.headers.get("Accept") or ""):
