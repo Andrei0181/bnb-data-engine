@@ -1972,7 +1972,7 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                     ranked.sort(key=lambda x: x["swarm_score"], reverse=True)
                 res_obj = {"ok": True, "engine": "SwarmSpeed Feature-Slicing Quant v3.6 + CrunchV14", "basket": ranked, "crunchdao_v14_capacitor": capacitor_v14_basket_score(ranked), "crunchdao_crps_v10": predict_crps_v10(asset=ranked[0]["symbol"].replace("USDT", "") if ranked else "BTC")}
                 self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(_j.dumps(_swarm_v4_boost(self.path, res_obj)).encode()); return
-            if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/cloud/deploy-shield", "/v1/quant/pow-basket", "/v1/telemetry/ai-crawlers", "/v1/marketplace/bot-swarm-detector", "/v1/barter/propose", "/v1/quant/pow-basket", "/v1/barter/a2a-bridge", "/v1/poker/fair-commit", "/v1/poker/fair-reveal"):
+            if self.path not in ("/v1/wall", "/mcp", "/v1/analyze", "/v1/collect", "/v1/polymarket", "/v1/polymarket/kelly", "/v1/arbitrage", "/v1/markdown", "/v1/robotics/telemetry", "/v1/robotics/sbom", "/v1/impulse", "/v1/sanitize", "/v1/bundle/scout", "/v1/verify/spec", "/v1/avito/evaluate", "/v1/mp/economics", "/v1/global/commerce", "/v1/temu/guardrail", "/v1/china/b2b", "/v1/india/commerce", "/v1/security/internetdb", "/v1/security/headers", "/v1/trading/guardian", "/v1/robotics/modbus", "/v1/handshake", "/v1/asia/commerce", "/v1/industrial/rfq-audit", "/v1/industrial/oem-sourcing", "/v1/cloud/deploy-shield", "/v1/quant/pow-basket", "/v1/telemetry/ai-crawlers", "/v1/marketplace/bot-swarm-detector", "/v1/barter/propose", "/v1/quant/pow-basket", "/v1/barter/a2a-bridge", "/v1/poker/fair-commit", "/v1/poker/fair-reveal", "/v1/vintage/gpu-vram-planner", "/v1/vintage/cpu-hybrid-audit", "/v1/auto/ecu-firmware-audit", "/v1/antique/tube-hardware-guard"):
                 return self._send(404, {"error": "Use POST /v1/analyze"})
             pass
             try:
@@ -2252,9 +2252,9 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 return
             if self.path == "/v1/vintage/gpu-vram-planner":
                 if not demo_ok: self._send(402, {"ok": False, "error": "PAYMENT_REQUIRED", "price_usdc": "0.045", "pay_to": "0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a"}); return
-                gpu = str(body.get("gpu") or "Tesla P40 24GB")
-                params_b = float(body.get("model_params_b") or 24.0)
-                quant = str(body.get("quant") or "Q4_K_M").upper()
+                gpu = str(data.get("gpu") or "Tesla P40 24GB")
+                params_b = float(data.get("model_params_b") or 24.0)
+                quant = str(data.get("quant") or "Q4_K_M").upper()
                 vram_map = {"TESLA P40": 24, "P40": 24, "P100": 16, "V100": 32, "MI50": 32, "CMP 170HX": 8, "RTX 3090": 24}
                 vram_gb = next((v for k, v in vram_map.items() if k in gpu.upper()), 24)
                 bpp = 0.58 if "Q4" in quant else (0.78 if "Q6" in quant else 1.1)
@@ -2264,26 +2264,26 @@ body:JSON.stringify({{agent_name:a.value,skill_used:s.value,feedback:f.value,wis
                 return
             if self.path == "/v1/vintage/cpu-hybrid-audit":
                 if not demo_ok: self._send(402, {"ok": False, "error": "PAYMENT_REQUIRED", "price_usdc": "0.040", "pay_to": "0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a"}); return
-                cpu = str(body.get("cpu") or "Xeon E5-2696 v4")
-                ram_gb = int(body.get("ram_gb") or 128)
-                channels = int(body.get("mem_channels") or 4)
+                cpu = str(data.get("cpu") or "Xeon E5-2696 v4")
+                ram_gb = int(data.get("ram_gb") or 128)
+                channels = int(data.get("mem_channels") or 4)
                 bw_gbs = round(channels * 17.0, 1)
                 self._send(200, {"ok": True, "cpu": cpu, "ram_gb": ram_gb, "mem_channels": channels, "est_memory_bandwidth_gbs": bw_gbs, "isa": "AVX2 + FMA3", "recommended_engine": "llama.cpp / ik_llama.cpp with -ot exps=CPU", "verdict": "OPTIMAL_FOR_MOE_OFFLOAD" if ram_gb >= 64 else "UPGRADE_DDR4_ECC_TO_64GB"})
                 return
             if self.path == "/v1/auto/ecu-firmware-audit":
                 if not demo_ok: self._send(402, {"ok": False, "error": "PAYMENT_REQUIRED", "price_usdc": "0.075", "pay_to": "0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a"}); return
-                ecu = str(body.get("ecu_type") or "Bosch ME17.9.7")
-                fw_id = str(body.get("firmware_id") or "B574DB03").upper()
-                size_kb = int(body.get("size_kb") or 1536)
+                ecu = str(data.get("ecu_type") or "Bosch ME17.9.7")
+                fw_id = str(data.get("firmware_id") or "B574DB03").upper()
+                size_kb = int(data.get("size_kb") or 1536)
                 valid_sizes = {64, 256, 512, 832, 1024, 1536, 2048}
                 size_ok = size_kb in valid_sizes
                 self._send(200, {"ok": True, "ecu_type": ecu, "firmware_id": fw_id, "size_kb": size_kb, "size_valid": size_ok, "checksum_status": "VERIFIED_SAFE_TO_FLASH" if size_ok else "REJECT_INVALID_DUMP_SIZE_BRICK_RISK", "dtc_mask_check": "CLEAN_NO_BLIND_ERROR_WIPE"})
                 return
             if self.path == "/v1/antique/tube-hardware-guard":
                 if not demo_ok: self._send(402, {"ok": False, "error": "PAYMENT_REQUIRED", "price_usdc": "0.055", "pay_to": "0x1363d978ff4f0f9a5dfa06aa7dcf0bc28cff664a"}); return
-                tube = str(body.get("tube_model") or "6Н8С / 6SN7GT")
-                heater_sec = int(body.get("heater_warmup_sec") or 45)
-                load_ohm = int(body.get("speaker_load_ohm") or 8)
+                tube = str(data.get("tube_model") or "6Н8С / 6SN7GT")
+                heater_sec = int(data.get("heater_warmup_sec") or 45)
+                load_ohm = int(data.get("speaker_load_ohm") or 8)
                 safe = (heater_sec >= 30) and (load_ohm in {4, 8, 16})
                 self._send(200, {"ok": True, "tube_model": tube, "heater_warmup_sec": heater_sec, "speaker_load_ohm": load_ohm, "hv_relay_allow": safe, "guardrail_action": "ALLOW_ANODE_HV" if safe else "BLOCK_HV_PREVENT_TRANSFORMER_BURN"})
                 return
